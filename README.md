@@ -63,9 +63,12 @@ Agents need something else: what is true now, what was replaced, and where each 
 ## Privacy
 
 Bedrock has no cloud and no online account.
-Your data stays in a folder on your disk, and the server listens only on `127.0.0.1`.
-Nothing is sent anywhere by default.
-Everything that can touch the network will be listed in [SECURITY.md](SECURITY.md) when the code lands.
+Your notes stay in a folder on your disk, and the local server listens only on `127.0.0.1`.
+Bedrock never uploads your notes on its own.
+Two things reach the network automatically: the app checks GitHub Releases for a new version when it opens and every hour, and the search model is downloaded once from Hugging Face the first time you search.
+Neither sends your notes.
+Your AI agent sees what Bedrock's tools return to it, as in any conversation with that agent.
+Every network call, with what it sends and where, is listed in [SECURITY.md](SECURITY.md).
 
 ## Contributing
 

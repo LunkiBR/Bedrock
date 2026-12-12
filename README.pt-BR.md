@@ -63,9 +63,12 @@ Agentes precisam de outra coisa: saber o que vale agora, o que foi substituído 
 ## Privacidade
 
 O Bedrock não tem nuvem nem conta online.
-Seus dados ficam numa pasta do seu disco, e o servidor escuta só em `127.0.0.1`.
-Nada é enviado para lugar nenhum por padrão.
-Tudo o que pode usar a rede vai estar listado no [SECURITY.md](SECURITY.md) quando o código chegar.
+Suas notas ficam numa pasta do seu disco, e o servidor local escuta só em `127.0.0.1`.
+O Bedrock nunca envia as suas notas por conta própria.
+Duas coisas usam a rede sozinhas: o app procura versão nova nos Releases do GitHub ao abrir e a cada hora, e o modelo de busca é baixado uma vez do Hugging Face na primeira busca.
+Nenhuma delas envia as suas notas.
+O seu agente de IA vê o que as ferramentas do Bedrock devolvem a ele, como em qualquer conversa com esse agente.
+Cada uso da rede, com o que vai e para onde, está listado no [SECURITY.md](SECURITY.md).
 
 ## Contribuir
 
