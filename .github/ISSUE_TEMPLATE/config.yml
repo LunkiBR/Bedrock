@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/LunkiBR/Bedrock/discussions
+    about: Ask, suggest or share how you use Bedrock in Discussions.
+  - name: Security vulnerability
+    url: https://github.com/LunkiBR/Bedrock/security/advisories/new
+    about: Report it privately. Never open a public issue for a security problem.

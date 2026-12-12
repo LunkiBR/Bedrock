@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest something Bedrock should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: The idea
+      description: How you imagine it working. Rough is fine.
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: What you do today instead

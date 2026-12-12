@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in Bedrock does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Before sending, remove anything private from what you paste: note contents, names, paths and tokens.
+  - type: textarea
+    id: o-que
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Bedrock version
+      description: Shown in Settings > About (Ajustes > Sobre).
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: input
+    id: agente
+    attributes:
+      label: AI client, if the bug involves the MCP server
+      placeholder: Claude Desktop, Claude Code, Codex, Cursor...
+  - type: textarea
+    id: diagnostico
+    attributes:
+      label: Diagnostics
+      description: In Settings > About (Ajustes > Sobre), click "Copy diagnostics" (Copiar diagnóstico) and paste here. It holds versions and recent errors with secrets removed; read it before pasting.
+      render: text

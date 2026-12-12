@@ -1,0 +1,25 @@
+Bedrock
+Copyright (C) 2026 Leonardo Ramos and the Bedrock contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, version 3.
+See the LICENSE file for the full text.
+
+Bedrock includes or downloads third-party components that keep their own licenses.
+The main ones are listed below; each package also ships its own license file.
+
+Fonts
+- Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, Copyright The Atkinson Hyperlegible Next and Mono Project Authors (https://github.com/googlefonts), SIL Open Font License 1.1.
+- Gloock, Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock), SIL Open Font License 1.1.
+  The fonts are bundled through the Fontsource packages (@fontsource-variable/atkinson-hyperlegible-next, @fontsource-variable/atkinson-hyperlegible-mono, @fontsource/gloock).
+
+Models (downloaded on first use, not bundled)
+- multilingual-e5-small (Xenova/multilingual-e5-small, ONNX conversion of intfloat/multilingual-e5-small), MIT License, used for local search vectors.
+- Granite-Docling (ibm-granite/granite-docling-v2-2b), Apache License 2.0, used by the optional document reader service.
+
+Libraries with notable licenses
+- sharp and its prebuilt libvips binaries (pulled in by @huggingface/transformers): sharp is Apache License 2.0; the libvips binaries are LGPL-3.0-or-later and are dynamically linked.
+- pdf.js (pdfjs-dist), Apache License 2.0.
+- Electron and Chromium, MIT License and the Chromium licenses shipped in the app's LICENSES.chromium.html.
+
+Bedrock is an independent project and is not affiliated with Amazon Web Services, Mojang, Microsoft, Anthropic, OpenAI or Obsidian.
+Product names are trademarks of their owners.
