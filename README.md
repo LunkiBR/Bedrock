@@ -56,7 +56,7 @@ Bedrock is designed around that:
 - 🤝 **The agent organizes, you decide:** it creates, moves (updating links), renames (keeping the old name as an alias) and archives. Every write shows what changed, what gets deleted goes to a reversible trash, known passwords and keys are blocked before they reach the disk, and anything uncertain becomes a card for you to confirm or discard.
 - 🗂️ **Leave Obsidian without risk:** your own agent reads your vaults, talks with you and reorganizes everything. Your vaults are never changed.
 - 📁 **Real files, only yours:** Markdown in folders and JSON on your disk, no cloud and no account, and the server works with the app closed. If you stop using Bedrock, your notes are still yours. Everything that can touch the network is listed in [SECURITY.md](SECURITY.md).
-- 🔌 **Works with your agent:** Claude Desktop, Claude Code and Codex today, with more clients planned. The desktop app (tree, graph, search with <kbd>Ctrl</kbd> <kbd>K</kbd>, light and dark themes, local profiles) sees the same base.
+- 🔌 **Works with your agent:** Claude Desktop, Claude Code, Codex and Antigravity, and the tools that build on Antigravity, such as T3. The desktop app (tree, graph, search with <kbd>Ctrl</kbd> <kbd>K</kbd>, light and dark themes, local profiles) sees the same base.
 
 ## Install
 

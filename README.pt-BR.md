@@ -56,7 +56,7 @@ O Bedrock foi desenhado em torno disso:
 - 🤝 **O agente organiza, você decide:** ele cria, move (atualizando os links), renomeia (guardando o nome antigo como apelido) e arquiva. Toda gravação mostra o que mudou, o que se apaga vai para uma lixeira reversível, senhas e chaves conhecidas são bloqueadas antes de chegar ao disco, e o que é incerto vira cartão para você confirmar ou descartar.
 - 🗂️ **Sai do Obsidian sem risco:** o seu próprio agente lê os vaults, conversa com você e reorganiza tudo. Os vaults nunca são alterados.
 - 📁 **Arquivos de verdade, só seus:** Markdown em pastas e JSON no seu disco, sem nuvem nem conta, e o servidor funciona com o app fechado. Se você parar de usar o Bedrock, as notas continuam suas. Tudo o que pode usar a rede está listado em [SECURITY.md](SECURITY.md).
-- 🔌 **Funciona com o seu agente:** Claude Desktop, Claude Code e Codex hoje, com mais clientes a caminho. O app (árvore, grafo, busca com <kbd>Ctrl</kbd> <kbd>K</kbd>, tema claro e escuro, perfis locais) vê a mesma base.
+- 🔌 **Funciona com o seu agente:** Claude Desktop, Claude Code, Codex e Antigravity, e as ferramentas que usam o Antigravity, como o T3. O app (árvore, grafo, busca com <kbd>Ctrl</kbd> <kbd>K</kbd>, tema claro e escuro, perfis locais) vê a mesma base.
 
 **Não sabe se vale trocar?** Peça ao seu agente: *"Leia o AVALIAR.md do Bedrock e avalie se vale eu trocar."*
 O [AVALIAR.md](AVALIAR.md) ensina o agente a testar nas suas próprias notas, contra o que você usa hoje, e a concluir que você deve ficar onde está, se for o caso.
