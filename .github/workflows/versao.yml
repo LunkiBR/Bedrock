@@ -59,7 +59,8 @@ jobs:
             echo "CANAL=estavel" >> "$GITHUB_ENV"
           else
             base="$(node -p "require('./package.json').version.split('-')[0]")"
-            ultima="$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+            # Sem nenhuma estável ainda (o primeiro push de um repositório), o grep sai com 1 e o pipefail derrubaria o passo.
+            ultima="$(git tag --list 'v*' | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -n 1)"
             if [ -n "$ultima" ] && { [ "${ultima#v}" = "$base" ] || [ "$(printf '%s\n%s\n' "${ultima#v}" "$base" | sort -V | tail -n 1)" != "$base" ]; }; then
               echo "O package.json está em $base, que não passa da última estável $ultima: o beta nunca seria oferecido. Suba a versão do app/package.json para a próxima."
               exit 1
