@@ -1,0 +1,3 @@
+/* A visão de frente, subfrente e projeto: só o que o protótipo não cobre ao virar React. */
+/* O "Mais N" de um painel usa a classe .mais, que no protótipo é a do botão "…" dos cartões (invisível até o hover). */
+.mini.mais { position: static; opacity: 1; display: flex; padding: 6px 8px 6px 34px; }

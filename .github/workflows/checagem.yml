@@ -1,0 +1,42 @@
+# Testes em todo PR e em todo push na main: o app (typecheck, lint, vitest) e o MCP, no Windows e no Mac.
+# É a checagem que vale antes de juntar na main; o versao.yml repete os testes antes de publicar uma versão.
+name: Checagem
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checagem-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            mcp/package-lock.json
+      - name: App
+        working-directory: app
+        run: |
+          npm ci
+          npm run check
+      - name: MCP
+        working-directory: mcp
+        run: |
+          npm ci
+          npm test

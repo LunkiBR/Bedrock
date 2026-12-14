@@ -1,0 +1,73 @@
+/* Pendências (telas/Pendencias.tsx): a lista das PRs com o que falta decidir, perguntar ou esperar, e o painel ao lado.
+   Movimento segue research/movimento.md: curvas e durações são as de :root (--e-*, --t-*); o que abre leva --t-medio, o que fecha leva menos; só opacidade e deslocamento de 8 px. */
+@property --pend-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --pend-pc { syntax: "<length>"; inherits: true; initial-value: 168px; }
+@keyframes pend-entra { from { opacity: 0; transform: translateY(8px); } }
+
+.pend-grade { --pend-w: 0px; --pend-pc: 168px; display: grid; grid-template-columns: minmax(0, 1fr) var(--pend-w); align-items: start; max-width: 1120px; transition: --pend-w var(--t-apaga) var(--e-move), --pend-pc var(--t-apaga) var(--e-move); }
+.pend-grade.com-painel { --pend-w: 408px; --pend-pc: 26px; transition-duration: var(--t-medio); }
+
+/* A lista: grupos recolhíveis (o cabeçalho é o pr-grupo) e linhas de projeto, título e quando. */
+.pend-lista .pr-grupo { width: 100%; border: 0; text-align: left; cursor: pointer; transition: color var(--t-apaga) var(--e-move); }
+.pend-lista .pr-grupo:hover { color: var(--texto); }
+.pend-lista .pr-grupo .chev { width: 12px; height: 12px; flex: none; transition: rotate var(--t-curto) var(--e-move); }
+.pend-lista .pr-grupo[aria-expanded="true"] .chev { rotate: 90deg; }
+.pend-lista .pr-grupo .qtd-g { color: var(--texto-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.pend-corpo { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--t-medio) var(--e-move); }
+.pend-corpo[data-fechado] { grid-template-rows: 0fr; transition-duration: var(--t-curto); }
+.pend-corpo > div { min-height: 0; overflow: hidden; }
+
+/* .prs-lista.pend-lista: mais específico que o .prs-lista .pr-linha de codigo.css, que fixa as colunas da lista de PRs. */
+.prs-lista.pend-lista .pend-linha { grid-template-columns: var(--pend-pc) minmax(0, 1fr) auto; gap: 16px; height: 48px; padding: 0 16px; transition: background var(--t-apaga) var(--e-move); animation: pend-entra var(--t-medio) var(--e-entra) backwards; animation-delay: calc(var(--i, 0) * 20ms); }
+.pend-lista .pend-linha:hover { transition-duration: var(--t-acende); }
+.pend-corpo > div > .pend-linha:first-child { border-top-color: transparent; }
+.pend-lista .pend-linha[aria-pressed="true"] { background: var(--fundo-sel); }
+.pend-lista .pend-linha.chegou { animation: pend-entra var(--t-medio) var(--e-entra) backwards, chegou .9s var(--curva); animation-delay: calc(var(--i, 0) * 20ms), 0s; }
+.pend-lista .pend-linha .pr-t { font-size: 15px; }
+.pend-proj { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--texto-3); font-size: 13.5px; }
+.pend-proj > svg { width: 17px; height: 19px; flex: none; }
+.pend-proj > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity var(--t-curto) var(--e-move); }
+.pend-grade.com-painel .pend-lista .pend-proj > span { opacity: 0; }
+.pend-q { min-width: 96px; text-align: right; color: var(--texto-3); font-size: 13.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pend-q.atraso { color: var(--conflito); }
+.pend-mais { display: block; width: 100%; height: 42px; padding: 0 16px 0 calc(32px + var(--pend-pc)); border: 0; border-top: 1px solid var(--linha); background: none; color: var(--texto-3); font: 400 13.5px var(--ui); text-align: left; cursor: pointer; transition: color var(--t-apaga) var(--e-move); }
+.pend-mais:hover { color: var(--texto); transition-duration: var(--t-acende); }
+
+/* O painel: nasce atrás da lista (a lista cede a largura, o cartão fica no lugar) e o conteúdo entra depois de 100 ms. */
+.pend-painel-caixa { min-width: 0; position: sticky; top: 8px; overflow: hidden; }
+.pend-painel { width: 388px; margin-left: auto; border: 1px solid var(--linha); border-radius: var(--canto-m); overflow: hidden; }
+.pend-p-cab { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 6px 0 14px; background: color-mix(in oklch, var(--texto) 4%, transparent); border-bottom: 1px solid var(--linha); }
+.pend-p-cab .icone-btn { margin-left: auto; display: grid; place-items: center; padding: 3px 5px; }
+.pend-p-cab .icone-btn svg { width: 16px; height: 16px; }
+.pend-p-corpo { padding: 22px 20px 20px; animation: pend-entra var(--t-medio) var(--e-entra) 100ms backwards; }
+.pend-p-titulo { margin: 0; font: 400 25px/1.22 var(--editorial); letter-spacing: -.01em; color: var(--texto); text-wrap: balance; }
+.pend-p-texto { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--texto-2); }
+.pend-p-texto.sozinho { margin: 0; font-size: 16.5px; line-height: 1.55; color: var(--texto); }
+.pend-props { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linha); grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; }
+.pend-p-pe { display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--linha); }
+
+@media (max-width: 1150px) {
+  /* Sem largura para dois lados, o painel flutua sobre a lista, vindo da direita (como a gaveta da lateral). */
+  .pend-grade, .pend-grade.com-painel { --pend-w: 0px; --pend-pc: 168px; }
+  .pend-painel-caixa { position: fixed; z-index: 30; top: 60px; right: 16px; max-height: calc(100vh - 76px); width: min(408px, calc(100vw - 32px)); overflow-y: auto; border-radius: var(--canto-m); background: var(--placa-alta); box-shadow: var(--sombra); transition: translate var(--t-apaga) var(--e-move), opacity var(--t-apaga) var(--e-move); }
+  .pend-painel-caixa[inert] { translate: calc(100% + 24px) 0; opacity: 0; }
+  .pend-grade.com-painel .pend-painel-caixa { transition-duration: var(--t-medio); }
+  .pend-painel { width: 100%; border: 0; }
+}
+@media (max-width: 640px) { .prs-lista.pend-lista .pend-linha { grid-template-columns: minmax(0, 1fr) auto; } .pend-proj { display: none; } .pend-mais { padding-left: 16px; } }
+
+/* Voltar e avançar na barra do topo: o histórico de telas (também Alt + setas e os botões laterais do mouse). */
+.historico-nav { display: inline-flex; flex: none; }
+.historico-nav .icone-btn { display: grid; place-items: center; padding: 4px 6px; transition: background var(--t-apaga) var(--e-move), color var(--t-apaga) var(--e-move), opacity var(--t-curto) var(--e-move); }
+.historico-nav .icone-btn:hover { transition-duration: var(--t-acende); }
+.historico-nav .icone-btn svg { width: 18px; height: 18px; }
+.historico-nav .icone-btn:disabled { opacity: .32; cursor: default; pointer-events: none; }
+/* Em Pendências a arte orbital recua e a lista/painel ganham fundo próprio para manter o contraste da leitura. */
+.principal[data-vista="pendencias"] .fundo .camada { opacity: 0.32; }
+[data-tema="rasa"] .principal[data-vista="pendencias"] .fundo .camada { opacity: 0.24; }
+.pend .cabecalho-frente h2, .pend .cabecalho-frente .rotulo { text-shadow: 0 0 18px var(--placa), 0 0 6px var(--placa); }
+.prs-lista.pend-lista { background: color-mix(in oklch, var(--placa) 88%, transparent); backdrop-filter: blur(8px); }
+.pend-painel { background: color-mix(in oklch, var(--placa) 92%, transparent); backdrop-filter: blur(8px); }
+
+/* O número de Pendências na lateral: o que vence esta semana. */
+.ent .qtd { margin-left: auto; }

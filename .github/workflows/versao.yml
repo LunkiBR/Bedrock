@@ -1,0 +1,120 @@
+# Duas entregas do app, as duas só depois dos testes do app (npm run check) e do MCP (npm test em mcp/) passarem:
+#   - push na main: canal BETA, versão X.Y.Z-beta.N (X.Y.Z do app/package.json, N o número desta execução), publicada como pre-release;
+#   - push de tag v*: canal ESTÁVEL, versão igual à tag sem o v, publicada como latest.
+# O package.json guarda a próxima versão a sair: depois de cada tag estável vX.Y.Z, suba ele para a seguinte (X.Y.Z+1 ou X.Y+1.0)
+# no mesmo PR ou logo depois; o beta falha se a base X.Y.Z não for maior que a última tag estável, porque o -beta.N de uma
+# base já lançada seria mais velho que a estável instalada e nunca chegaria a ninguém. A tag só vale se o commit estiver na main.
+# O app instalado só vê os pre-releases se o usuário ligar "Receber versões beta" (Configurações > Sobre).
+# O mesmo arquivo roda nos dois repositórios: no público (LunkiBR/Bedrock) publica lá e o app procura lá sem token; no de
+# desenvolvimento (LunkiBR/bedrock-dev) publica lá e compila com MAIN_VITE_FEED=dev, para o app procurar no feed privado.
+# O electron-updater lê só latest.yml no feed do GitHub; o electron-builder com provider github gera latest.yml
+# também para versão -beta.N (o canal do nome só vale no generic), então a trava de publicação é a mesma nos dois canais. Nada volta como commit.
+name: Versão do app
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: versao-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    # Disparo manual em outro branch não publica nada.
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            mcp/package-lock.json
+      - name: Testes do MCP
+        working-directory: mcp
+        run: |
+          npm ci
+          npm test
+      - name: Dependências do app
+        working-directory: app
+        run: npm ci
+      - name: Versão e canal desta execução
+        working-directory: app
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            v="${GITHUB_REF_NAME#v}"
+            [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "A tag $GITHUB_REF_NAME não é vX.Y.Z"; exit 1; }
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "O commit da tag $GITHUB_REF_NAME não está na main: a estável só sai da main."; exit 1; }
+            echo "CANAL=estavel" >> "$GITHUB_ENV"
+          else
+            base="$(node -p "require('./package.json').version.split('-')[0]")"
+            ultima="$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+            if [ -n "$ultima" ] && { [ "${ultima#v}" = "$base" ] || [ "$(printf '%s\n%s\n' "${ultima#v}" "$base" | sort -V | tail -n 1)" != "$base" ]; }; then
+              echo "O package.json está em $base, que não passa da última estável $ultima: o beta nunca seria oferecido. Suba a versão do app/package.json para a próxima."
+              exit 1
+            fi
+            v="$base-beta.${{ github.run_number }}"
+            echo "CANAL=beta" >> "$GITHUB_ENV"
+          fi
+          npm version "$v" --no-git-tag-version --allow-same-version
+      - name: Testes do app
+        working-directory: app
+        run: npm run check
+      - name: Feed desta execução
+        shell: bash
+        run: |
+          if [ "$GITHUB_REPOSITORY" = "LunkiBR/bedrock-dev" ]; then
+            echo "MAIN_VITE_FEED=dev" >> "$GITHUB_ENV"
+            echo "DESTINO=-c.publish.repo=bedrock-dev -c.publish.private=true" >> "$GITHUB_ENV"
+          else
+            echo "MAIN_VITE_FEED=publico" >> "$GITHUB_ENV"
+            echo "DESTINO=" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        working-directory: app
+        run: npx electron-vite build
+        env:
+          MAIN_VITE_FEEDBACK_URL: ${{ vars.BEDROCK_FEEDBACK_URL }}
+      # O electron-builder sobe os arquivos em paralelo e cada envio tenta criar o Release; o segundo leva 422 e o latest.yml não sobe.
+      # Criado antes, os envios só anexam ao Release que já existe. Nasce rascunho: publicado vazio, o app instalado
+      # o acharia como o mais novo sem latest.yml durante o envio ("Cannot find latest.yml").
+      - name: Rascunho do Release
+        working-directory: app
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "$CANAL" = beta ]; then
+            gh release create "v$v" --draft --prerelease --target "$GITHUB_SHA" --title "$v" --notes ""
+          else
+            gh release create "v$v" --draft --target "$GITHUB_SHA" --title "$v" --notes ""
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Instalador
+        working-directory: app
+        shell: bash
+        run: npx electron-builder --win --publish always $DESTINO
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Só publica com o latest.yml anexado; sem ele, o rascunho fica e a execução falha.
+      # O beta fica como pre-release (nunca vira o latest); a estável vira o latest.
+      - name: Publicar o Release
+        working-directory: app
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          gh release view "v$v" --json assets --jq '.assets[].name' | grep -qx latest.yml
+          if [ "$CANAL" = beta ]; then gh release edit "v$v" --draft=false --prerelease; else gh release edit "v$v" --draft=false --prerelease=false --latest; fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

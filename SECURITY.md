@@ -11,8 +11,8 @@ If the report is confirmed, the fix ships in a release, and you are credited in 
 
 ## Supported versions
 
-Bedrock is pre-release.
-Once public, only the latest stable release receives security fixes.
+Bedrock is in early access.
+Only the latest stable release receives security fixes.
 
 ## How Bedrock treats your data
 
@@ -25,12 +25,13 @@ Once public, only the latest stable release receives security fixes.
 
 | When | Where | What is sent |
 |---|---|---|
-| The app is open | GitHub Releases | A check for a new version when the app opens and every hour. Beta versions only if you turn on "Receive beta versions". As with any download, GitHub sees your IP address. |
+| The installed Windows app is open | This repository's GitHub Releases | A check for a new version when the app opens and every hour, without any token. Beta versions only if you turn on "Get beta versions". As with any download, GitHub sees your IP address. |
 | The first search that uses vectors | Hugging Face | Nothing of yours: the `multilingual-e5-small` model is downloaded once and cached. |
 | Your AI agent reads your base | Your agent's AI provider | What Bedrock's tools return to the agent, as in any conversation with it. |
 | You set an AI key for the claim splitter (Porteiro) and run it | Anthropic, OpenAI or Google, whichever you chose | The text of the notes it splits into claims. It never runs on its own. |
 | You test that key in Settings | The same provider | The key, to validate it. |
 | You connect a GitHub token in the app | `api.github.com` | Read-only requests to the repositories you connected. |
 | You set a document reader URL | The server you configured | Scanned pages and images of the sources you add, to read their text |
+| You explicitly click "Send feedback" | The project's feedback endpoint (shown before sending) | Your message, optional contact, app/OS version and, only if you check the box, recent error logs (shown in full JSON before sending, with known secrets stripped). |
 
 Bedrock is an independent project and is not affiliated with Amazon Web Services (Amazon Bedrock), Mojang or Microsoft (Minecraft Bedrock Edition), Anthropic, OpenAI or Obsidian.

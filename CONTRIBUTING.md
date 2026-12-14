@@ -1,8 +1,7 @@
 # Contributing to Bedrock
 
 Thank you for wanting to help.
-Bedrock is pre-release: the code lands in this repository with the first public release, planned for early 2027.
-Until then, the best way to help is to share ideas and questions in [Discussions](../../discussions).
+Bedrock is in early access, so the best help right now is trying it and telling us what broke or confused you, in [Discussions](../../discussions) or an issue.
 
 ## Before you start
 
@@ -29,10 +28,13 @@ Read the full text before signing.
 Every pull request runs the app checks (typecheck, lint and tests) and the MCP server tests on Windows and macOS.
 A pull request is merged only when they pass.
 
-When the code is public, this file will also cover:
-- how to set up the development environment;
-- the project's conventions (Markdown renders to React elements, no `innerHTML`, hardened Electron, every IPC payload validated);
-- how to write tests that check behavior, not source text.
+To run the checks yourself: `cd app && npm ci && npm run check`, and `cd mcp && npm ci && npm test` (Node.js 24 or newer).
+
+Conventions the review will ask for:
+- Markdown renders to React elements: no `innerHTML`, `dangerouslySetInnerHTML` or `eval`.
+- Electron stays hardened (context isolation, sandbox, no Node in the renderer), and every payload that crosses IPC is validated with zod.
+- Every user-facing string exists in Portuguese and English.
+- Tests check behavior through a public interface, not the text of the source.
 
 ## Code of conduct
 

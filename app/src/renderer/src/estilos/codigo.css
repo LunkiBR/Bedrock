@@ -1,0 +1,39 @@
+/* Código (GitHub, só leitura): o que o protótipo não tem por ser dado de exemplo. Só tokens, nada de cor crua. */
+/* Colunas da lista de PRs ficam alinhadas mesmo quando o tamanho ou os checks ainda não foram lidos. */
+.dif-barra.vazia { width: 43px; height: 7px; }
+.ck.vazio { width: 15px; height: 15px; }
+
+/* A PR não tem descrição: uma linha quieta, sem caixa. */
+.pr-sem-descricao { max-width: 720px; margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; color: var(--texto-3); }
+/* A descrição é texto puro; as quebras de linha dela ficam. */
+.pr-corpo { white-space: pre-line; overflow-wrap: anywhere; }
+.pr-cortada { margin: 12px 0 0; font-size: 13px; color: var(--texto-3); }
+.pr-cortada a { display: inline-flex; align-items: center; gap: 4px; color: var(--texto-2); }
+
+/* Ligar ao GitHub: escrever dono/nome na própria seção. */
+.ligar-form { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ligar-erro { flex-basis: 100%; margin: 0; font-size: 13.5px; color: var(--conflito); }
+.ligar-form input, .gh-campo input {
+  flex: 1; min-width: 200px; max-width: 360px; height: 32px; padding: 0 10px; border: 1px solid var(--linha); border-radius: var(--canto-p);
+  background: var(--leito); color: var(--texto); font: 400 14px var(--mono);
+}
+.ligar-form input:focus-visible, .gh-campo input:focus-visible { outline-offset: 1px; border-color: var(--texto-3); }
+.ligar-form input::placeholder, .gh-campo input::placeholder { color: var(--texto-3); }
+
+/* Configurações > GitHub: o campo do token abre embaixo da linha. */
+.gh-form { margin: 0 0 12px 48px; display: grid; gap: 8px; }
+.gh-form label { font: 500 13px var(--ui); color: var(--texto-3); }
+.gh-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gh-tutorial, .gh-seguro { max-width: 600px; padding: 14px 16px; border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--leito); font-size: 13.5px; line-height: 1.55; color: var(--texto-2); }
+.gh-tutorial summary { cursor: pointer; font: 500 14px var(--ui); color: var(--texto); }
+.gh-tutorial ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.gh-tutorial a { color: var(--texto); }
+.gh-tutorial code { padding: 1px 5px; border-radius: 5px; background: var(--fundo-hover); font: 500 12.5px var(--mono); color: var(--texto); }
+.gh-seguro > b:first-child { display: block; margin-bottom: 6px; font: 500 14px var(--ui); color: var(--texto); }
+.gh-seguro ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.gh-msg { margin: 0 0 12px 48px; font-size: 13.5px; color: var(--conflito); }
+.gh-form .gh-msg { margin: 0; }
+.gh-msg.ok { color: var(--firme); }
+
+/* A coluna do número cresce com os dígitos da maior PR (#38553 não cabe em 36px). */
+.prs-lista .pr-linha { grid-template-columns: 16px max(36px, calc(var(--dig, 3) * 8px + 6px)) minmax(0, 1fr) auto; }

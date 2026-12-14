@@ -1,0 +1,1522 @@
+[
+ {
+  "widget": "mapa",
+  "estado": "concluido",
+  "nome": "Mapa da base",
+  "ferramenta": "orientar",
+  "args": {},
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Base Bedrock (7 notas, 13 blocos). Frentes e projetos:\n- Acadêmico (2 notas): Layout da Fábrica (2)\n- Produtos & Experimentos (1 nota): Atlas (1)\n- Negócios & Clientes (1 nota): Clínica Sol (1)\n- Pessoas (3 notas)"
+    }
+   ],
+   "structuredContent": {
+    "vista": "orientar",
+    "frentes": [
+     {
+      "id": "academico",
+      "key": "Acadêmico",
+      "titulo": "Acadêmico",
+      "cor": "ocre",
+      "frase": "",
+      "total": 2,
+      "diretas": 0,
+      "ultima": "2026-12-09",
+      "subs": [
+       {
+        "id": "layout-fabrica",
+        "key": "Acadêmico/Layout da Fábrica",
+        "titulo": "Layout da Fábrica",
+        "tipo": "projeto",
+        "cor": "agua",
+        "total": 2,
+        "ultima": "2026-12-09"
+       }
+      ]
+     },
+     {
+      "id": "produtos",
+      "key": "Produtos & Experimentos",
+      "titulo": "Produtos & Experimentos",
+      "cor": "azul",
+      "frase": "",
+      "total": 1,
+      "diretas": 0,
+      "ultima": "2026-12-09",
+      "subs": [
+       {
+        "id": "atlas",
+        "key": "Produtos & Experimentos/Atlas",
+        "titulo": "Atlas",
+        "tipo": "projeto",
+        "cor": "anil",
+        "total": 1,
+        "ultima": "2026-12-09"
+       }
+      ]
+     },
+     {
+      "id": "negocios",
+      "key": "Negócios & Clientes",
+      "titulo": "Negócios & Clientes",
+      "cor": "pinho",
+      "frase": "",
+      "total": 1,
+      "diretas": 0,
+      "ultima": "2026-12-09",
+      "subs": [
+       {
+        "id": "clinica-sol",
+        "key": "Negócios & Clientes/Clínica Sol",
+        "titulo": "Clínica Sol",
+        "tipo": "projeto",
+        "cor": "musgo",
+        "total": 1,
+        "ultima": "2026-12-09"
+       }
+      ]
+     },
+     {
+      "id": "pessoas",
+      "key": "Pessoas",
+      "titulo": "Pessoas",
+      "cor": "ameixa",
+      "frase": "",
+      "total": 3,
+      "diretas": 3,
+      "ultima": "2026-12-09",
+      "subs": []
+     }
+    ],
+    "stats": {
+     "pasta": "~\\Bedrock",
+     "temRegistro": true,
+     "frentes": 4,
+     "notas": 7,
+     "blocos": 13,
+     "dimVec": 0,
+     "novosEmb": 0,
+     "indexandoVetores": false,
+     "msCarga": 15,
+     "modeloCarregado": false,
+     "rssMb": 73,
+     "modo": "fts"
+    }
+   }
+  }
+ },
+ {
+  "widget": "busca",
+  "estado": "concluido",
+  "nome": "Pergunta com resposta",
+  "ferramenta": "buscar",
+  "args": {
+   "pergunta": "Qual é a base do TO BE do layout?"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "olhei: 7 notas | confiança: media (0.50) | escopo: Acadêmico/Layout da Fábrica (3 notas)\n\n[estado Acadêmico/Layout da Fábrica] decisões vigentes:\n- Base do TO BE = Fábrica Reconfigurável, adaptada ao novo AS IS. (2026-11-28)\n- As folhas saem em A3 com legenda em português e escala 1:100. (2026-11-30)\n\n[1] Pessoas/Ana Costa.md#Hoje (2026-12-01)\n> - Líder técnica do [[Atlas]] e colega de grupo no [[Layout da Fábrica]].\n\n[2] Acadêmico/Layout da Fábrica/Memorial v1.md#Hoje [SUBSTITUIDA] (2026-12-01)\n  aviso da nota: Substituída por [[Memorial descritivo]] em 2026-12-01.\n> A base do TO BE era a Fábrica Reconfigurável, com 18 lugares e 8 setores.\n\n[substitui \"Memorial v1\"] Acadêmico/Layout da Fábrica/Memorial descritivo.md#Hoje (2026-12-08)\n> O TO BE parte das **Estações de aprendizagem por competência** (v32), com 24 lugares e 10 setores.\n> A comparação com o AS IS fica na tabela de máquinas; a revisão final é com [[Ana Costa]].\n\npróximo: leia a seção mais promissora ou rode escopo(\"Acadêmico/Layout da Fábrica\") para ver todas as notas do domínio."
+    }
+   ],
+   "structuredContent": {
+    "vista": "buscar",
+    "pergunta": "Qual é a base do TO BE do layout?",
+    "escopoPedido": null,
+    "confianca": "media",
+    "topProb": 0.5,
+    "ms": 3,
+    "msFts": 0.6,
+    "msVec": 0,
+    "totalNotas": 7,
+    "domProvavel": {
+     "id": "layout-fabrica",
+     "key": "Acadêmico/Layout da Fábrica",
+     "titulo": "Layout da Fábrica",
+     "cor": "agua",
+     "total": 3
+    },
+    "decisoesEstado": [
+     {
+      "texto": "Base do TO BE = Fábrica Reconfigurável, adaptada ao novo AS IS.",
+      "data": "2026-11-28",
+      "substituiuEm": "",
+      "relevante": true
+     },
+     {
+      "texto": "As folhas saem em A3 com legenda em português e escala 1:100.",
+      "data": "2026-11-30",
+      "substituiuEm": "",
+      "relevante": false
+     }
+    ],
+    "resultados": [
+     {
+      "rotulo": "1",
+      "via": null,
+      "caminho": "Pessoas/Ana Costa.md",
+      "titulo": "Ana Costa",
+      "escopo": "Pessoas",
+      "escopoId": "pessoas",
+      "cor": "ameixa",
+      "secao": "Hoje",
+      "vigencia": "vigente",
+      "data": "2026-12-01",
+      "avisoPreambulo": "",
+      "trecho": "- Líder técnica do [[Atlas]] e colega de grupo no [[Layout da Fábrica]].",
+      "outrasSecoes": []
+     },
+     {
+      "rotulo": "2",
+      "via": null,
+      "caminho": "Acadêmico/Layout da Fábrica/Memorial v1.md",
+      "titulo": "Memorial v1",
+      "escopo": "Acadêmico/Layout da Fábrica",
+      "escopoId": "layout-fabrica",
+      "cor": "agua",
+      "secao": "Hoje",
+      "vigencia": "substituida",
+      "data": "2026-12-01",
+      "avisoPreambulo": "Substituída por [[Memorial descritivo]] em 2026-12-01.",
+      "trecho": "A base do TO BE era a Fábrica Reconfigurável, com 18 lugares e 8 setores.",
+      "outrasSecoes": []
+     },
+     {
+      "rotulo": "+",
+      "via": "substitui \"Memorial v1\"",
+      "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+      "titulo": "Memorial descritivo",
+      "escopo": "Acadêmico/Layout da Fábrica",
+      "escopoId": "layout-fabrica",
+      "cor": "agua",
+      "secao": "Hoje",
+      "vigencia": "vigente",
+      "data": "2026-12-08",
+      "avisoPreambulo": "",
+      "trecho": "O TO BE parte das **Estações de aprendizagem por competência** (v32), com 24 lugares e 10 setores.\nA comparação com o AS IS fica na tabela de máquinas; a revisão final é com [[Ana Costa]].",
+      "outrasSecoes": [
+       "Decisões",
+       "Pendências",
+       "Máquinas"
+      ]
+     }
+    ],
+    "outrasL1": []
+   }
+  }
+ },
+ {
+  "widget": "busca",
+  "estado": "concluido",
+  "nome": "Com escopo",
+  "ferramenta": "buscar",
+  "args": {
+   "pergunta": "Qual fila local o Atlas usa?",
+   "escopo": "Atlas"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "olhei: 7 notas | confiança: alta (0.75) | escopo: Produtos & Experimentos/Atlas (3 notas)\n\n[1] Produtos & Experimentos/Atlas/Arquitetura.md#Hoje (2026-12-06)\n> O motor usa SQLite FTS5 e a fila local Cristal-101, com 2 workers.\n\n[2] Pessoas/Pedro Alves Mendes.md#Hoje (2026-12-01)\n> - Engenheiro backend no Atlas.\n\n[3] Pessoas/Ana Costa.md#Hoje (2026-12-01)\n> - Líder técnica do [[Atlas]] e colega de grupo no [[Layout da Fábrica]].\n\npróximo: responda direto se os blocos cobrem tudo; se \"outras seções\" indicar exceção/restrição, use ler(nota, secao)."
+    }
+   ],
+   "structuredContent": {
+    "vista": "buscar",
+    "pergunta": "Qual fila local o Atlas usa?",
+    "escopoPedido": "Atlas",
+    "confianca": "alta",
+    "topProb": 0.75,
+    "ms": 1,
+    "msFts": 0.5,
+    "msVec": 0,
+    "totalNotas": 7,
+    "domProvavel": {
+     "id": "atlas",
+     "key": "Produtos & Experimentos/Atlas",
+     "titulo": "Atlas",
+     "cor": "anil",
+     "total": 3
+    },
+    "decisoesEstado": [],
+    "resultados": [
+     {
+      "rotulo": "1",
+      "via": null,
+      "caminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+      "titulo": "Arquitetura",
+      "escopo": "Produtos & Experimentos/Atlas",
+      "escopoId": "atlas",
+      "cor": "anil",
+      "secao": "Hoje",
+      "vigencia": "vigente",
+      "data": "2026-12-06",
+      "avisoPreambulo": "",
+      "trecho": "O motor usa SQLite FTS5 e a fila local Cristal-101, com 2 workers.",
+      "outrasSecoes": [
+       "Decisões",
+       "Pendências"
+      ]
+     },
+     {
+      "rotulo": "2",
+      "via": null,
+      "caminho": "Pessoas/Pedro Alves Mendes.md",
+      "titulo": "Pedro Alves Mendes",
+      "escopo": "Pessoas",
+      "escopoId": "pessoas",
+      "cor": "ameixa",
+      "secao": "Hoje",
+      "vigencia": "vigente",
+      "data": "2026-12-01",
+      "avisoPreambulo": "",
+      "trecho": "- Engenheiro backend no Atlas.",
+      "outrasSecoes": []
+     },
+     {
+      "rotulo": "3",
+      "via": null,
+      "caminho": "Pessoas/Ana Costa.md",
+      "titulo": "Ana Costa",
+      "escopo": "Pessoas",
+      "escopoId": "pessoas",
+      "cor": "ameixa",
+      "secao": "Hoje",
+      "vigencia": "vigente",
+      "data": "2026-12-01",
+      "avisoPreambulo": "",
+      "trecho": "- Líder técnica do [[Atlas]] e colega de grupo no [[Layout da Fábrica]].",
+      "outrasSecoes": []
+     }
+    ],
+    "outrasL1": []
+   }
+  }
+ },
+ {
+  "widget": "busca",
+  "estado": "vazio",
+  "nome": "Nada encontrado",
+  "ferramenta": "buscar",
+  "args": {
+   "pergunta": "receita de bolo de cenoura"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "olhei: 7 notas | confiança: baixa (0.00) | sem domínio dominante\n\nevidência fraca (resultados dispersos, sem domínio dominante): se nenhum domínio do Mapa Raiz cobre este assunto, responda \"não consta\" direto."
+    }
+   ],
+   "structuredContent": {
+    "vista": "buscar",
+    "pergunta": "receita de bolo de cenoura",
+    "escopoPedido": null,
+    "confianca": "baixa",
+    "topProb": 0,
+    "ms": 1,
+    "msFts": 0.2,
+    "msVec": 0,
+    "totalNotas": 7,
+    "domProvavel": null,
+    "decisoesEstado": [],
+    "resultados": [],
+    "outrasL1": []
+   }
+  }
+ },
+ {
+  "widget": "escopo",
+  "estado": "concluido",
+  "nome": "Projeto",
+  "ferramenta": "escopo",
+  "args": {
+   "nome": "Layout da Fábrica"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "escopo: Acadêmico/Layout da Fábrica (layout-fabrica) | total: 3 notas (2 vigentes, 1 substituídas/rascunho, 0 arquivadas)\nestado: Projeto de layout de uma fábrica-escola: AS IS, TO BE e memorial em folhas técnicas.\ndecisões vigentes:\n- [decisão 2026-11-28] Base do TO BE = Fábrica Reconfigurável, adaptada ao novo AS IS.\n- [decisão 2026-11-30] As folhas saem em A3 com legenda em português e escala 1:100.\nem aberto:\n- [aberto 2026-12-03] Confirmar com a professora se o memorial vai em A3 ou A4.\npessoas:\n- Ana Costa (Colega de grupo) [Pessoas/Ana Costa.md]\n\n- Acadêmico/Layout da Fábrica/Memorial descritivo.md (~217t): Memorial do layout: premissas, setores, máquinas e o que muda do AS IS para o TO BE.\n- Acadêmico/Layout da Fábrica/Memorial v1.md (~101t [substituida]): Primeira versão do memorial, com a Fábrica Reconfigurável como base.\n\npróximo: use ler(nota, secao) na nota certa; se nenhuma tratar do tema, confirme \"não consta\"."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escopo",
+    "encontrado": true,
+    "escopo": {
+     "id": "layout-fabrica",
+     "key": "Acadêmico/Layout da Fábrica",
+     "titulo": "Layout da Fábrica",
+     "tipo": "escopo",
+     "cor": "agua",
+     "frase": "",
+     "resumo": "",
+     "itens": [
+      [
+       "conflito",
+       "O AS IS parte da planta de 2024 ou da planta revisada de 2025?"
+      ],
+      [
+       "incerto",
+       "As folhas finais podem sair sem o carimbo da universidade."
+      ]
+     ],
+     "total": 3,
+     "vigentes": 2,
+     "substituidas": 1,
+     "arquivadas": 0
+    },
+    "subEscopos": [],
+    "estado": {
+     "resumo": "Projeto de layout de uma fábrica-escola: AS IS, TO BE e memorial em folhas técnicas.",
+     "decisoes": [
+      {
+       "id": "layout-dec-base",
+       "texto": "Base do TO BE = Fábrica Reconfigurável, adaptada ao novo AS IS.",
+       "data": "2026-11-28"
+      },
+      {
+       "id": "layout-dec-folhas",
+       "texto": "As folhas saem em A3 com legenda em português e escala 1:100.",
+       "data": "2026-11-30"
+      }
+     ],
+     "emAberto": [
+      {
+       "id": "layout-ab-a3",
+       "texto": "Confirmar com a professora se o memorial vai em A3 ou A4.",
+       "data": "2026-12-03"
+      }
+     ]
+    },
+    "pessoas": [
+     {
+      "id": "pessoas/ana",
+      "titulo": "Ana Costa",
+      "cargo": "Colega de grupo",
+      "caminho": "Pessoas/Ana Costa.md"
+     }
+    ],
+    "notas": [
+     {
+      "id": "layout-fabrica/memorial",
+      "titulo": "Memorial descritivo",
+      "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+      "resumo": "Memorial do layout: premissas, setores, máquinas e o que muda do AS IS para o TO BE.",
+      "vigencia": "vigente",
+      "tokens": 217,
+      "data": "2026-12-08"
+     },
+     {
+      "id": "layout-fabrica/memorial-v1",
+      "titulo": "Memorial v1",
+      "caminho": "Acadêmico/Layout da Fábrica/Memorial v1.md",
+      "resumo": "Primeira versão do memorial, com a Fábrica Reconfigurável como base.",
+      "vigencia": "substituida",
+      "tokens": 101,
+      "data": "2026-12-01"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "widget": "escopo",
+  "estado": "concluido",
+  "nome": "Frente com projetos",
+  "ferramenta": "escopo",
+  "args": {
+   "nome": "Produtos & Experimentos"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "escopo: Produtos & Experimentos (produtos) | total: 3 notas (3 vigentes, 0 substituídas/rascunho, 0 arquivadas)\nsub-escopos: Pessoas (2), Atlas (1)\npessoas:\n- Ana Costa (Atlas: Líder técnica) [Pessoas/Ana Costa.md]\n- Pedro Alves Mendes (Atlas: Backend) [Pessoas/Pedro Alves Mendes.md]\n\n- Produtos & Experimentos/Atlas/Arquitetura.md (~108t): Decisões técnicas do motor do Atlas.\n\npróximo: use ler(nota, secao) na nota certa; se nenhuma tratar do tema, confirme \"não consta\"."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escopo",
+    "encontrado": true,
+    "escopo": {
+     "id": "produtos",
+     "key": "Produtos & Experimentos",
+     "titulo": "Produtos & Experimentos",
+     "tipo": "frente",
+     "cor": "azul",
+     "frase": "",
+     "resumo": "",
+     "itens": [],
+     "total": 3,
+     "vigentes": 3,
+     "substituidas": 0,
+     "arquivadas": 0
+    },
+    "subEscopos": [
+     {
+      "id": "pessoas",
+      "key": "Pessoas",
+      "titulo": "Pessoas",
+      "tipo": "frente",
+      "cor": "ameixa",
+      "total": 2
+     },
+     {
+      "id": "atlas",
+      "key": "Produtos & Experimentos/Atlas",
+      "titulo": "Atlas",
+      "tipo": "projeto",
+      "cor": "anil",
+      "total": 1
+     }
+    ],
+    "estado": null,
+    "pessoas": [
+     {
+      "id": "pessoas/ana",
+      "titulo": "Ana Costa",
+      "cargo": "Atlas: Líder técnica",
+      "caminho": "Pessoas/Ana Costa.md"
+     },
+     {
+      "id": "pessoas/pedro-alves",
+      "titulo": "Pedro Alves Mendes",
+      "cargo": "Atlas: Backend",
+      "caminho": "Pessoas/Pedro Alves Mendes.md"
+     }
+    ],
+    "notas": [
+     {
+      "id": "atlas/arquitetura",
+      "titulo": "Arquitetura",
+      "caminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+      "resumo": "Decisões técnicas do motor do Atlas.",
+      "vigencia": "vigente",
+      "tokens": 108,
+      "data": "2026-12-06"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "widget": "escopo",
+  "estado": "vazio",
+  "nome": "Projeto sem notas",
+  "ferramenta": "escopo",
+  "args": {
+   "nome": "Farol"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "escopo: Produtos & Experimentos/Farol (farol) | total: 0 notas (0 vigentes, 0 substituídas/rascunho, 0 arquivadas)\n\n\npróximo: use ler(nota, secao) na nota certa; se nenhuma tratar do tema, confirme \"não consta\"."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escopo",
+    "encontrado": true,
+    "escopo": {
+     "id": "farol",
+     "key": "Produtos & Experimentos/Farol",
+     "titulo": "Farol",
+     "tipo": "escopo",
+     "cor": "ferrugem",
+     "frase": "",
+     "resumo": "",
+     "itens": [],
+     "total": 0,
+     "vigentes": 0,
+     "substituidas": 0,
+     "arquivadas": 0
+    },
+    "subEscopos": [],
+    "estado": null,
+    "pessoas": [],
+    "notas": []
+   }
+  }
+ },
+ {
+  "widget": "escopo",
+  "estado": "vazio",
+  "nome": "Não encontrado",
+  "ferramenta": "escopo",
+  "args": {
+   "nome": "Marte"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "escopo \"Marte\" não encontrado. Disponíveis: Acadêmico, Acadêmico/Layout da Fábrica, Entrada, Negócios & Clientes, Negócios & Clientes/Clínica Sol, Pessoas, Produtos & Experimentos, Produtos & Experimentos/Atlas, Produtos & Experimentos/Farol"
+    }
+   ],
+   "structuredContent": {
+    "vista": "escopo",
+    "encontrado": false,
+    "consulta": "Marte",
+    "disponiveis": [
+     "Acadêmico",
+     "Acadêmico/Layout da Fábrica",
+     "Entrada",
+     "Negócios & Clientes",
+     "Negócios & Clientes/Clínica Sol",
+     "Pessoas",
+     "Produtos & Experimentos",
+     "Produtos & Experimentos/Atlas",
+     "Produtos & Experimentos/Farol"
+    ]
+   }
+  }
+ },
+ {
+  "widget": "nota",
+  "estado": "concluido",
+  "nome": "Nota com seções",
+  "ferramenta": "ler",
+  "args": {
+   "nota": "Memorial descritivo"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Acadêmico/Layout da Fábrica/Memorial descritivo.md | vigente | 2026-12-08 (~217t)\n\n---\nid: layout-fabrica/memorial\ntipo: nota\nentidade: layout-fabrica\nvigencia: vigente\natualizado: 2026-12-08\nresumo: Memorial do layout: premissas, setores, máquinas e o que muda do AS IS para o TO BE.\n---\n# Memorial descritivo\n\n## Hoje\nO TO BE parte das **Estações de aprendizagem por competência** (v32), com 24 lugares e 10 setores.\nA comparação com o AS IS fica na tabela de máquinas; a revisão final é com [[Ana Costa]].\n\n## Decisões\n- Manter 6 máquinas, retirar 13 e comprar 7.\n- A circulação principal passa a 1,5 m, como pede a norma de acessibilidade.\n- Cada setor ganha um quadro de ferramentas próprio.\n\n## Máquinas\n| Setor | AS IS | TO BE |\n| --- | --- | --- |\n| Usinagem | 5 | 3 |\n| Montagem | 4 | 6 |\n| Inspeção | 2 | 2 |\n\n## Pendências\n1. Medir de novo a sala 05 antes de fechar a planta.\n2. Conferir a legenda das folhas com o modelo da disciplina.\n"
+    }
+   ],
+   "structuredContent": {
+    "vista": "ler",
+    "encontrado": true,
+    "nota": {
+     "id": "layout-fabrica/memorial",
+     "titulo": "Memorial descritivo",
+     "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+     "escopo": "Acadêmico/Layout da Fábrica",
+     "escopoId": "layout-fabrica",
+     "cor": "agua",
+     "vigencia": "vigente",
+     "data": "2026-12-08",
+     "tokens": 217,
+     "avisoPreambulo": "",
+     "secaoAtiva": null,
+     "truncada": false,
+     "secoes": [
+      "Memorial descritivo",
+      "Hoje",
+      "Decisões",
+      "Máquinas",
+      "Pendências"
+     ],
+     "corpo": "# Memorial descritivo\n\n## Hoje\nO TO BE parte das **Estações de aprendizagem por competência** (v32), com 24 lugares e 10 setores.\nA comparação com o AS IS fica na tabela de máquinas; a revisão final é com [[Ana Costa]].\n\n## Decisões\n- Manter 6 máquinas, retirar 13 e comprar 7.\n- A circulação principal passa a 1,5 m, como pede a norma de acessibilidade.\n- Cada setor ganha um quadro de ferramentas próprio.\n\n## Máquinas\n| Setor | AS IS | TO BE |\n| --- | --- | --- |\n| Usinagem | 5 | 3 |\n| Montagem | 4 | 6 |\n| Inspeção | 2 | 2 |\n\n## Pendências\n1. Medir de novo a sala 05 antes de fechar a planta.\n2. Conferir a legenda das folhas com o modelo da disciplina.\n"
+    }
+   }
+  }
+ },
+ {
+  "widget": "nota",
+  "estado": "concluido",
+  "nome": "Nota substituída",
+  "ferramenta": "ler",
+  "args": {
+   "nota": "Memorial v1"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Acadêmico/Layout da Fábrica/Memorial v1.md | substituida | 2026-12-01 (~101t)\n\n---\nid: layout-fabrica/memorial-v1\ntipo: nota\nentidade: layout-fabrica\nvigencia: substituida\nsubstituida_por: layout-fabrica/memorial\natualizado: 2026-12-01\nresumo: Primeira versão do memorial, com a Fábrica Reconfigurável como base.\n---\n> [!warning] Substituída por [[Memorial descritivo]] em 2026-12-01.\n\n# Memorial v1\n\n## Hoje\nA base do TO BE era a Fábrica Reconfigurável, com 18 lugares e 8 setores.\n"
+    }
+   ],
+   "structuredContent": {
+    "vista": "ler",
+    "encontrado": true,
+    "nota": {
+     "id": "layout-fabrica/memorial-v1",
+     "titulo": "Memorial v1",
+     "caminho": "Acadêmico/Layout da Fábrica/Memorial v1.md",
+     "escopo": "Acadêmico/Layout da Fábrica",
+     "escopoId": "layout-fabrica",
+     "cor": "agua",
+     "vigencia": "substituida",
+     "data": "2026-12-01",
+     "tokens": 101,
+     "avisoPreambulo": "Substituída por [[Memorial descritivo]] em 2026-12-01.",
+     "secaoAtiva": null,
+     "truncada": false,
+     "secoes": [
+      "Memorial v1",
+      "Hoje"
+     ],
+     "corpo": "> [!warning] Substituída por [[Memorial descritivo]] em 2026-12-01.\n\n# Memorial v1\n\n## Hoje\nA base do TO BE era a Fábrica Reconfigurável, com 18 lugares e 8 setores.\n"
+    }
+   }
+  }
+ },
+ {
+  "widget": "nota",
+  "estado": "vazio",
+  "nome": "Não encontrada",
+  "ferramenta": "ler",
+  "args": {
+   "nota": "Ata de 3 de março"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "nota não encontrada: \"Ata de 3 de março\". Use buscar ou escopo para localizar o caminho exato."
+    }
+   ],
+   "structuredContent": {
+    "vista": "ler",
+    "encontrado": false,
+    "consulta": "Ata de 3 de março",
+    "nota": null
+   }
+  }
+ },
+ {
+  "widget": "revisar",
+  "estado": "concluido",
+  "nome": "Deck",
+  "ferramenta": "revisar",
+  "args": {
+   "limite": 8
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Deck de revisão pronto (8 de 9 itens pendentes):\n1. [conflito] (Layout da Fábrica, 2026-12-09) O AS IS parte da planta de 2024 ou da planta revisada de 2025?\n2. [identidade] (Atlas, 2026-12-05) Alinhar o contrato da API com Pedro na quinta-feira.\n3. [incerto] (Layout da Fábrica, 2026-12-09) As folhas finais podem sair sem o carimbo da universidade.\n4. [identidade] (Produtos & Experimentos/Atlas, 2026-12-06) Confirmar a revisão do esquema com Pedro antes do lançamento.\n5. [incerto] (Atlas, 2026-12-09) Definir o orçamento mensal do servidor do Atlas.\n6. [nao_confirmada] (Atlas, 2026-12-01) O Atlas roda com 2 workers ativos.\n7. [nao_confirmada] (Layout da Fábrica, 2026-12-02) O grupo entrega o memorial e as folhas juntos, em PDF único.\n8. [em_aberto] (Layout da Fábrica, 2026-12-03) Confirmar com a professora se o memorial vai em A3 ou A4.\n\nRevise nos cards acima e clique em \"Rodar Porteiro\" para consolidar na base."
+    }
+   ],
+   "structuredContent": {
+    "vista": "revisar",
+    "escopoFiltro": null,
+    "totalDisponiveis": 9,
+    "cards": [
+     {
+      "uid": "ent:layout-fabrica:0:71f52d",
+      "origemTipo": "entidade_item",
+      "entidadeId": "layout-fabrica",
+      "entidadeTitulo": "Layout da Fábrica",
+      "cor": "agua",
+      "categoria": "conflito",
+      "texto": "O AS IS parte da planta de 2024 ou da planta revisada de 2025?",
+      "data": "2026-12-09",
+      "idadeDias": 1,
+      "quemDisse": "",
+      "fonteCaminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+      "campoEstado": null,
+      "itemId": "0",
+      "entidadeResumo": "Projeto de layout de uma fábrica-escola: AS IS, TO BE e memorial em folhas técnicas.",
+      "contextoNota": {
+       "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+       "titulo": "Memorial descritivo",
+       "secao": "Hoje",
+       "data": "2026-12-08",
+       "vigencia": "vigente",
+       "trecho": "O TO BE parte das **Estações de aprendizagem por competência** (v32), com 24 lugares e 10 setores.\nA comparação com o AS IS fica na tabela de máquinas; a revisão final é com [[Ana Costa]]."
+      }
+     },
+     {
+      "uid": "ide:e3141e3df090",
+      "origemTipo": "vinculo_identidade",
+      "entidadeId": "atlas",
+      "entidadeTitulo": "Atlas",
+      "cor": "anil",
+      "categoria": "identidade",
+      "termoAmbiguo": "Pedro",
+      "candidatos": [
+       {
+        "id": "pessoas/pedro-alves",
+        "titulo": "Pedro Alves Mendes",
+        "papel": "Backend"
+       },
+       {
+        "id": "pessoas/pedro-silva",
+        "titulo": "Pedro Silva Rocha",
+        "papel": ""
+       }
+      ],
+      "texto": "Alinhar o contrato da API com Pedro na quinta-feira.",
+      "data": "2026-12-05",
+      "idadeDias": 5,
+      "quemDisse": "Ana Costa",
+      "fonteCaminho": ".bedrock/estado/atlas.json",
+      "campoEstado": "emAberto",
+      "itemId": "atlas-ab-api",
+      "entidadeResumo": "O Atlas usa filas locais e SQLite FTS5.",
+      "contextoNota": {
+       "caminho": "Pessoas/Pedro Alves Mendes.md",
+       "titulo": "Pedro Alves Mendes",
+       "secao": "Hoje",
+       "data": "2026-12-01",
+       "vigencia": "vigente",
+       "trecho": "- Engenheiro backend no Atlas."
+      }
+     },
+     {
+      "uid": "ent:layout-fabrica:1:8be0d1",
+      "origemTipo": "entidade_item",
+      "entidadeId": "layout-fabrica",
+      "entidadeTitulo": "Layout da Fábrica",
+      "cor": "agua",
+      "categoria": "incerto",
+      "texto": "As folhas finais podem sair sem o carimbo da universidade.",
+      "data": "2026-12-09",
+      "idadeDias": 1,
+      "quemDisse": "",
+      "fonteCaminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+      "campoEstado": null,
+      "itemId": "1",
+      "entidadeResumo": "Projeto de layout de uma fábrica-escola: AS IS, TO BE e memorial em folhas técnicas.",
+      "contextoNota": {
+       "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+       "titulo": "Memorial descritivo",
+       "secao": "Pendências",
+       "data": "2026-12-08",
+       "vigencia": "vigente",
+       "trecho": "1. Medir de novo a sala 05 antes de fechar a planta.\n2. Conferir a legenda das folhas com o modelo da disciplina."
+      }
+     },
+     {
+      "uid": "id:6c74da99a0ae",
+      "origemTipo": "vinculo_identidade",
+      "entidadeId": "atlas",
+      "entidadeTitulo": "Produtos & Experimentos/Atlas",
+      "cor": "anil",
+      "categoria": "identidade",
+      "termoAmbiguo": "Pedro",
+      "candidatos": [
+       {
+        "id": "pessoas/pedro-alves",
+        "titulo": "Pedro Alves Mendes",
+        "papel": "Backend"
+       },
+       {
+        "id": "pessoas/pedro-silva",
+        "titulo": "Pedro Silva Rocha",
+        "papel": ""
+       }
+      ],
+      "texto": "Confirmar a revisão do esquema com Pedro antes do lançamento.",
+      "data": "2026-12-06",
+      "idadeDias": 4,
+      "quemDisse": "Arquitetura",
+      "fonteCaminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+      "campoEstado": null,
+      "itemId": "pedro",
+      "entidadeResumo": "O Atlas usa filas locais e SQLite FTS5.",
+      "contextoNota": {
+       "caminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+       "titulo": "Arquitetura",
+       "secao": "Pendências",
+       "data": "2026-12-06",
+       "vigencia": "vigente",
+       "trecho": "Confirmar a revisão do esquema com Pedro antes do lançamento."
+      }
+     },
+     {
+      "uid": "ent:atlas:0:553f06",
+      "origemTipo": "entidade_item",
+      "entidadeId": "atlas",
+      "entidadeTitulo": "Atlas",
+      "cor": "anil",
+      "categoria": "incerto",
+      "texto": "Definir o orçamento mensal do servidor do Atlas.",
+      "data": "2026-12-09",
+      "idadeDias": 1,
+      "quemDisse": "",
+      "fonteCaminho": "Pessoas/Pedro Alves Mendes.md",
+      "campoEstado": null,
+      "itemId": "0",
+      "entidadeResumo": "O Atlas usa filas locais e SQLite FTS5.",
+      "contextoNota": {
+       "caminho": "Pessoas/Pedro Alves Mendes.md",
+       "titulo": "Pedro Alves Mendes",
+       "secao": "Hoje",
+       "data": "2026-12-01",
+       "vigencia": "vigente",
+       "trecho": "- Engenheiro backend no Atlas."
+      }
+     },
+     {
+      "uid": "est:atlas:agora:atlas-fato-workers",
+      "origemTipo": "estado_item",
+      "entidadeId": "atlas",
+      "entidadeTitulo": "Atlas",
+      "cor": "anil",
+      "categoria": "nao_confirmada",
+      "texto": "O Atlas roda com 2 workers ativos.",
+      "data": "2026-12-01",
+      "idadeDias": 9,
+      "quemDisse": "Ana Costa",
+      "fonteCaminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+      "fonteRotulo": "",
+      "campoEstado": "agora",
+      "itemId": "atlas-fato-workers",
+      "entidadeResumo": "O Atlas usa filas locais e SQLite FTS5.",
+      "contextoNota": {
+       "caminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+       "titulo": "Arquitetura",
+       "secao": "Hoje",
+       "data": "2026-12-06",
+       "vigencia": "vigente",
+       "trecho": "O motor usa SQLite FTS5 e a fila local Cristal-101, com 2 workers."
+      }
+     },
+     {
+      "uid": "est:layout-fabrica:agora:layout-fato-grupo",
+      "origemTipo": "estado_item",
+      "entidadeId": "layout-fabrica",
+      "entidadeTitulo": "Layout da Fábrica",
+      "cor": "agua",
+      "categoria": "nao_confirmada",
+      "texto": "O grupo entrega o memorial e as folhas juntos, em PDF único.",
+      "data": "2026-12-02",
+      "idadeDias": 8,
+      "quemDisse": "Ana Costa",
+      "fonteCaminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+      "fonteRotulo": "",
+      "campoEstado": "agora",
+      "itemId": "layout-fato-grupo",
+      "entidadeResumo": "Projeto de layout de uma fábrica-escola: AS IS, TO BE e memorial em folhas técnicas.",
+      "contextoNota": {
+       "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+       "titulo": "Memorial descritivo",
+       "secao": "Pendências",
+       "data": "2026-12-08",
+       "vigencia": "vigente",
+       "trecho": "1. Medir de novo a sala 05 antes de fechar a planta.\n2. Conferir a legenda das folhas com o modelo da disciplina."
+      }
+     },
+     {
+      "uid": "est:layout-fabrica:emAberto:layout-ab-a3",
+      "origemTipo": "estado_item",
+      "entidadeId": "layout-fabrica",
+      "entidadeTitulo": "Layout da Fábrica",
+      "cor": "agua",
+      "categoria": "em_aberto",
+      "texto": "Confirmar com a professora se o memorial vai em A3 ou A4.",
+      "data": "2026-12-03",
+      "idadeDias": 7,
+      "quemDisse": "Marina",
+      "fonteCaminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+      "fonteRotulo": "",
+      "campoEstado": "emAberto",
+      "itemId": "layout-ab-a3",
+      "entidadeResumo": "Projeto de layout de uma fábrica-escola: AS IS, TO BE e memorial em folhas técnicas.",
+      "contextoNota": {
+       "caminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+       "titulo": "Memorial descritivo",
+       "secao": "Máquinas",
+       "data": "2026-12-08",
+       "vigencia": "vigente",
+       "trecho": "| Setor | AS IS | TO BE |\n| --- | --- | --- |\n| Usinagem | 5 | 3 |\n| Montagem | 4 | 6 |\n| Inspeção | 2 | 2 |"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "widget": "revisar",
+  "estado": "concluido",
+  "nome": "Identidade",
+  "ferramenta": "revisar",
+  "args": {
+   "foco": "identidade",
+   "limite": 5
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Deck de revisão pronto (2 de 2 itens pendentes):\n1. [identidade] (Atlas, 2026-12-05) Alinhar o contrato da API com Pedro na quinta-feira.\n2. [identidade] (Produtos & Experimentos/Atlas, 2026-12-06) Confirmar a revisão do esquema com Pedro antes do lançamento.\n\nRevise nos cards acima e clique em \"Rodar Porteiro\" para consolidar na base."
+    }
+   ],
+   "structuredContent": {
+    "vista": "revisar",
+    "escopoFiltro": null,
+    "totalDisponiveis": 2,
+    "cards": [
+     {
+      "uid": "ide:e3141e3df090",
+      "origemTipo": "vinculo_identidade",
+      "entidadeId": "atlas",
+      "entidadeTitulo": "Atlas",
+      "cor": "anil",
+      "categoria": "identidade",
+      "termoAmbiguo": "Pedro",
+      "candidatos": [
+       {
+        "id": "pessoas/pedro-alves",
+        "titulo": "Pedro Alves Mendes",
+        "papel": "Backend"
+       },
+       {
+        "id": "pessoas/pedro-silva",
+        "titulo": "Pedro Silva Rocha",
+        "papel": ""
+       }
+      ],
+      "texto": "Alinhar o contrato da API com Pedro na quinta-feira.",
+      "data": "2026-12-05",
+      "idadeDias": 5,
+      "quemDisse": "Ana Costa",
+      "fonteCaminho": ".bedrock/estado/atlas.json",
+      "campoEstado": "emAberto",
+      "itemId": "atlas-ab-api",
+      "entidadeResumo": "O Atlas usa filas locais e SQLite FTS5.",
+      "contextoNota": {
+       "caminho": "Pessoas/Pedro Alves Mendes.md",
+       "titulo": "Pedro Alves Mendes",
+       "secao": "Hoje",
+       "data": "2026-12-01",
+       "vigencia": "vigente",
+       "trecho": "- Engenheiro backend no Atlas."
+      }
+     },
+     {
+      "uid": "id:6c74da99a0ae",
+      "origemTipo": "vinculo_identidade",
+      "entidadeId": "atlas",
+      "entidadeTitulo": "Produtos & Experimentos/Atlas",
+      "cor": "anil",
+      "categoria": "identidade",
+      "termoAmbiguo": "Pedro",
+      "candidatos": [
+       {
+        "id": "pessoas/pedro-alves",
+        "titulo": "Pedro Alves Mendes",
+        "papel": "Backend"
+       },
+       {
+        "id": "pessoas/pedro-silva",
+        "titulo": "Pedro Silva Rocha",
+        "papel": ""
+       }
+      ],
+      "texto": "Confirmar a revisão do esquema com Pedro antes do lançamento.",
+      "data": "2026-12-06",
+      "idadeDias": 4,
+      "quemDisse": "Arquitetura",
+      "fonteCaminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+      "campoEstado": null,
+      "itemId": "pedro",
+      "entidadeResumo": "O Atlas usa filas locais e SQLite FTS5.",
+      "contextoNota": {
+       "caminho": "Produtos & Experimentos/Atlas/Arquitetura.md",
+       "titulo": "Arquitetura",
+       "secao": "Pendências",
+       "data": "2026-12-06",
+       "vigencia": "vigente",
+       "trecho": "Confirmar a revisão do esquema com Pedro antes do lançamento."
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "widget": "revisar",
+  "estado": "vazio",
+  "nome": "Nada para revisar",
+  "ferramenta": "revisar",
+  "args": {
+   "escopo": "Clínica Sol"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Nenhum item incerto, contestado ou em aberto encontrado em Negócios & Clientes/Clínica Sol. Base limpa!"
+    }
+   ],
+   "structuredContent": {
+    "vista": "revisar",
+    "escopoFiltro": "Negócios & Clientes/Clínica Sol",
+    "totalDisponiveis": 0,
+    "cards": []
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Decisão longa que substitui",
+  "ferramenta": "anotar",
+  "args": {
+   "entidade": "Layout da Fábrica",
+   "tipo": "decisao",
+   "titulo": "TO BE usa as Estações de aprendizagem (v32), não a Fábrica Reconfigurável",
+   "substitui": "Fábrica Reconfigurável",
+   "texto": "Correção em 2026-12-09: o TO BE do pacote novo (AS IS = planta revisada de 2025) NÃO usa a Fábrica Reconfigurável (v33, que segue como base de estrutura do memorial do grupo): usa as Estações de aprendizagem por competência (v32), nota 8,90, 24 lugares, 10 setores, 6 manter, 13 retirar e 7 comprar. As folhas saem sem o carimbo da universidade porque o modelo da disciplina ainda não foi publicado; quando sair, o carimbo entra na folha 1 e as demais herdam a legenda. A sala 05 precisa ser medida de novo antes de fechar a planta, e a circulação principal passa a 1,5 m como pede a norma de acessibilidade. O quadro de ferramentas fica por setor, e a inspeção continua com 2 bancadas."
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "gravado: layout-fabrica-decisao-aa879d0a em Acadêmico/Layout da Fábrica (decisao, substituiu layout-dec-base)\nindexado: Acadêmico/Layout da Fábrica/Registro-Decisoes.md (1 blocos) + .bedrock/estado/layout-fabrica.json\npróximo: já pesquisável e sincronizado com o app."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "anotar",
+    "id": "layout-fabrica-decisao-aa879d0a",
+    "entidade": "Acadêmico/Layout da Fábrica",
+    "cor": "agua",
+    "tipo": "decisao",
+    "titulo": "TO BE usa as Estações de aprendizagem (v32), não a Fábrica Reconfigurável",
+    "texto": "Correção em 2026-12-09: o TO BE do pacote novo (AS IS = planta revisada de 2025) NÃO usa a Fábrica Reconfigurável (v33, que segue como base de estrutura do memorial do grupo): usa as Estações de aprendizagem por competência (v32), nota 8,90, 24 lugares, 10 setores, 6 manter, 13 retirar e 7 comprar. As folhas saem sem o carimbo da universidade porque o modelo da disciplina ainda não foi publicado; quando sair, o carimbo entra na folha 1 e as demais herdam a legenda. A sala 05 precisa ser medida de novo antes de fechar a planta, e a circulação principal passa a 1,5 m como pede a norma de acessibilidade. O quadro de ferramentas fica por setor, e a inspeção continua com 2 bancadas.",
+    "substitui": "Fábrica Reconfigurável",
+    "substituido": {
+     "id": "layout-dec-base",
+     "texto": "Base do TO BE = Fábrica Reconfigurável, adaptada ao novo AS IS.",
+     "data": "2026-11-28"
+    },
+    "diff": {
+     "antes": "Base do TO BE = Fábrica Reconfigurável, adaptada ao novo AS IS.",
+     "depois": "Correção em 2026-12-09: o TO BE do pacote novo (AS IS = planta revisada de 2025) NÃO usa a Fábrica Reconfigurável (v33, que segue como base de estrutura do memorial do grupo): usa as Estações de aprendizagem por competência (v32), nota 8,90, 24 lugares, 10 setores, 6 manter, 13 retirar e 7 comprar. As folhas saem sem o carimbo da universidade porque o modelo da disciplina ainda não foi publicado; quando sair, o carimbo entra na folha 1 e as demais herdam a legenda. A sala 05 precisa ser medida de novo antes de fechar a planta, e a circulação principal passa a 1,5 m como pede a norma de acessibilidade. O quadro de ferramentas fica por setor, e a inspeção continua com 2 bancadas.",
+     "dataAntes": "2026-11-28"
+    },
+    "data": "2026-12-10",
+    "arquivo": "Acadêmico/Layout da Fábrica/Registro-Decisoes.md",
+    "estadoArquivo": ".bedrock/estado/layout-fabrica.json",
+    "blocos": 1
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Fato sem título",
+  "ferramenta": "anotar",
+  "args": {
+   "entidade": "Layout da Fábrica",
+   "tipo": "fato",
+   "texto": "A professora confirmou o memorial em A4, com as folhas em A3 no anexo. O PDF vai num arquivo só."
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "gravado: layout-fabrica-fato-7d11614b em Acadêmico/Layout da Fábrica (fato)\nindexado: Acadêmico/Layout da Fábrica/Registro-Decisoes.md (2 blocos) + .bedrock/estado/layout-fabrica.json\npróximo: já pesquisável e sincronizado com o app."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "anotar",
+    "id": "layout-fabrica-fato-7d11614b",
+    "entidade": "Acadêmico/Layout da Fábrica",
+    "cor": "agua",
+    "tipo": "fato",
+    "titulo": "A professora confirmou o memorial em A4, com as folhas em A3 no anexo.",
+    "texto": "A professora confirmou o memorial em A4, com as folhas em A3 no anexo. O PDF vai num arquivo só.",
+    "substitui": null,
+    "substituido": null,
+    "diff": null,
+    "data": "2026-12-10",
+    "arquivo": "Acadêmico/Layout da Fábrica/Registro-Decisoes.md",
+    "estadoArquivo": ".bedrock/estado/layout-fabrica.json",
+    "blocos": 2
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Pendência",
+  "ferramenta": "anotar",
+  "args": {
+   "entidade": "Atlas",
+   "tipo": "em_aberto",
+   "texto": "Medir o custo do servidor com 4 workers antes de decidir o orçamento."
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "gravado: atlas-em_aberto-80203980 em Produtos & Experimentos/Atlas (em_aberto)\nindexado: Produtos & Experimentos/Atlas/Registro-Decisoes.md (1 blocos) + .bedrock/estado/atlas.json\npróximo: já pesquisável e sincronizado com o app."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "anotar",
+    "id": "atlas-em_aberto-80203980",
+    "entidade": "Produtos & Experimentos/Atlas",
+    "cor": "anil",
+    "tipo": "em_aberto",
+    "titulo": "Medir o custo do servidor com 4 workers antes de decidir o orçamento.",
+    "texto": "Medir o custo do servidor com 4 workers antes de decidir o orçamento.",
+    "substitui": null,
+    "substituido": null,
+    "diff": null,
+    "data": "2026-12-10",
+    "arquivo": "Produtos & Experimentos/Atlas/Registro-Decisoes.md",
+    "estadoArquivo": ".bedrock/estado/atlas.json",
+    "blocos": 1
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Nota nova",
+  "ferramenta": "escrever",
+  "args": {
+   "entidade": "Atlas",
+   "titulo": "Plano de lançamento",
+   "conteudo": "# Plano de lançamento\n\n## Hoje\nBeta fechado com 20 pessoas em janeiro.\n",
+   "resumo": "Beta fechado em janeiro e lançamento aberto em março."
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "escrito: Produtos & Experimentos/Atlas/Plano de lançamento.md (id: atlas/plano-de-lancamento, 1 blocos indexados, criada)\npróximo: já visível em buscar(), escopo(\"Produtos & Experimentos/Atlas\") e no app."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "escrever",
+    "id": "atlas/plano-de-lancamento",
+    "entidade": "Produtos & Experimentos/Atlas",
+    "cor": "anil",
+    "titulo": "Plano de lançamento",
+    "tipo": "nota",
+    "vigencia": "vigente",
+    "resumo": "Beta fechado em janeiro e lançamento aberto em março.",
+    "data": "2026-12-10",
+    "arquivo": "Produtos & Experimentos/Atlas/Plano de lançamento.md",
+    "blocos": 1,
+    "notaSubstituida": null,
+    "diff": null
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Edição",
+  "ferramenta": "editar",
+  "args": {
+   "nota": "Arquitetura",
+   "modo": "substituir_trecho",
+   "de": "com 2 workers",
+   "para": "com 4 workers"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "editado: Produtos & Experimentos/Atlas/Arquitetura.md (Trecho substituído (1x))\nindexado: 3 blocos | atualizado=2026-12-10\npróximo: já pesquisável e sincronizado com o app."
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "editar",
+    "modo": "substituir_trecho",
+    "entidade": "Produtos & Experimentos/Atlas",
+    "cor": "anil",
+    "titulo": "Arquitetura",
+    "resumoAcao": "Trecho substituído (1x)",
+    "arquivo": "Produtos & Experimentos/Atlas/Arquitetura.md",
+    "blocos": 3,
+    "diff": {
+     "antes": "com 2 workers",
+     "depois": "com 4 workers",
+     "ocorrencias": 1
+    },
+    "data": "2026-12-10"
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Mover",
+  "ferramenta": "organizar",
+  "args": {
+   "acao": "mover",
+   "alvo": "Proposta comercial",
+   "destino": "Entrada"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "movido: \"Negócios & Clientes/Clínica Sol/Proposta comercial.md\" -> \"Entrada/Proposta comercial.md\"\nreindexado: 1 nota(s) (1 blocos)"
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "organizar",
+    "acao": "mover",
+    "entidade": "Entrada",
+    "cor": "azul",
+    "titulo": "Proposta comercial",
+    "arquivo": "Entrada/Proposta comercial.md",
+    "blocos": 1,
+    "diff": {
+     "antes": "Negócios & Clientes/Clínica Sol/Proposta comercial.md",
+     "depois": "Entrada/Proposta comercial.md"
+    },
+    "data": "2026-12-10"
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "concluido",
+  "nome": "Lixeira",
+  "ferramenta": "organizar",
+  "args": {
+   "acao": "lixeira",
+   "alvo": "Proposta comercial",
+   "motivo": "cliente desistiu"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "movido para a lixeira (reversível): \"Entrada/Proposta comercial.md\" -> .bedrock/lixeira/2026-12-10/proposta-comercial-172f6f/Proposta comercial.md\nremovido do índice: 1 nota(s) e 1 entidade(s)"
+    }
+   ],
+   "structuredContent": {
+    "vista": "escrita",
+    "operacao": "organizar",
+    "acao": "lixeira",
+    "entidade": "Lixeira (.bedrock/lixeira)",
+    "cor": "vinho",
+    "titulo": "Proposta comercial",
+    "arquivo": ".bedrock/lixeira/2026-12-10/proposta-comercial-172f6f/Proposta comercial.md",
+    "blocos": 0,
+    "diff": {
+     "antes": "Entrada/Proposta comercial.md",
+     "depois": ".bedrock/lixeira/2026-12-10/proposta-comercial-172f6f/Proposta comercial.md"
+    },
+    "data": "2026-12-10"
+   }
+  }
+ },
+ {
+  "widget": "memoria",
+  "estado": "erro",
+  "nome": "Segredo bloqueado",
+  "ferramenta": "anotar",
+  "args": {
+   "entidade": "Atlas",
+   "tipo": "fato",
+   "texto": "token do servidor ghp_1234567890abcdefghij123456"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Escrita bloqueada: detectado possível segredo (token GitHub). Remova ou redija antes de gravar no Bedrock."
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "widget": "revisar",
+  "estado": "concluido",
+  "nome": "Porteiro aplicou",
+  "ferramenta": "aplicar_revisao",
+  "args": {
+   "decisoes": [
+    {
+     "uid": "ent:layout-fabrica:0:71f52d",
+     "origemTipo": "entidade_item",
+     "entidadeId": "layout-fabrica",
+     "entidadeTitulo": "Layout da Fábrica",
+     "campoEstado": null,
+     "itemId": "0",
+     "textoOriginal": "O AS IS parte da planta de 2024 ou da planta revisada de 2025?",
+     "fonteCaminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+     "acao": "confirmar"
+    },
+    {
+     "uid": "ide:e3141e3df090",
+     "origemTipo": "vinculo_identidade",
+     "entidadeId": "atlas",
+     "entidadeTitulo": "Atlas",
+     "campoEstado": "emAberto",
+     "itemId": "atlas-ab-api",
+     "textoOriginal": "Alinhar o contrato da API com Pedro na quinta-feira.",
+     "fonteCaminho": ".bedrock/estado/atlas.json",
+     "acao": "descartar"
+    },
+    {
+     "uid": "ent:layout-fabrica:1:8be0d1",
+     "origemTipo": "entidade_item",
+     "entidadeId": "layout-fabrica",
+     "entidadeTitulo": "Layout da Fábrica",
+     "campoEstado": null,
+     "itemId": "1",
+     "textoOriginal": "As folhas finais podem sair sem o carimbo da universidade.",
+     "fonteCaminho": "Acadêmico/Layout da Fábrica/Memorial descritivo.md",
+     "acao": "atualizar",
+     "contexto": "Decidido: vale a planta revisada de 2025."
+    }
+   ]
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Porteiro concluiu: 3 alterações aplicadas (1 confirmadas como seguras, 1 encerradas, 1 atualizadas com novo contexto).\nArquivos atualizados: .bedrock/linha/layout-fabrica.jsonl, .bedrock/linha/atlas.jsonl, Acadêmico/Layout da Fábrica/Registro-Decisoes.md, .bedrock/identidades-decisoes.json, .bedrock/entidades.json."
+    }
+   ],
+   "structuredContent": {
+    "vista": "porteiro",
+    "totalAplicadas": 3,
+    "confirmadas": 1,
+    "descartadas": 1,
+    "atualizadas": 1,
+    "arquivosTocados": [
+     ".bedrock/linha/layout-fabrica.jsonl",
+     ".bedrock/linha/atlas.jsonl",
+     "Acadêmico/Layout da Fábrica/Registro-Decisoes.md",
+     ".bedrock/identidades-decisoes.json",
+     ".bedrock/entidades.json"
+    ],
+    "comContexto": [
+     {
+      "entidade": "Layout da Fábrica",
+      "antes": "As folhas finais podem sair sem o carimbo da universidade.",
+      "depois": "Decidido: vale a planta revisada de 2025.",
+      "fonte": "Acadêmico/Layout da Fábrica/Memorial descritivo.md"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "widget": "mapa",
+  "estado": "vazio",
+  "nome": "Base vazia",
+  "ferramenta": "orientar",
+  "args": {},
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "Base Bedrock (0 notas, 0 blocos). Domínios:\n"
+    }
+   ],
+   "structuredContent": {
+    "vista": "orientar",
+    "frentes": [],
+    "stats": {
+     "pasta": "~\\Vazia",
+     "temRegistro": false,
+     "frentes": 0,
+     "notas": 0,
+     "blocos": 0,
+     "dimVec": 0,
+     "novosEmb": 0,
+     "indexandoVetores": false,
+     "msCarga": 0,
+     "modeloCarregado": false,
+     "rssMb": 77,
+     "modo": "fts"
+    }
+   }
+  }
+ },
+ {
+  "widget": "mapa",
+  "estado": "erro",
+  "nome": "Bedrock fora do ar",
+  "ferramenta": "orientar",
+  "args": {},
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "fetch failed: connect ECONNREFUSED 127.0.0.1:4391"
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "widget": "busca",
+  "estado": "erro",
+  "nome": "Bedrock fora do ar",
+  "ferramenta": "buscar",
+  "args": {
+   "pergunta": "Qual é a base do TO BE do layout?"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "fetch failed: connect ECONNREFUSED 127.0.0.1:4391"
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "widget": "escopo",
+  "estado": "erro",
+  "nome": "Bedrock fora do ar",
+  "ferramenta": "escopo",
+  "args": {
+   "nome": "Atlas"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "fetch failed: connect ECONNREFUSED 127.0.0.1:4391"
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "widget": "nota",
+  "estado": "erro",
+  "nome": "Bedrock fora do ar",
+  "ferramenta": "ler",
+  "args": {
+   "nota": "Arquitetura"
+  },
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "fetch failed: connect ECONNREFUSED 127.0.0.1:4391"
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "widget": "revisar",
+  "estado": "erro",
+  "nome": "Bedrock fora do ar",
+  "ferramenta": "revisar",
+  "args": {},
+  "resultado": {
+   "content": [
+    {
+     "type": "text",
+     "text": "fetch failed: connect ECONNREFUSED 127.0.0.1:4391"
+    }
+   ],
+   "isError": true
+  }
+ }
+]

@@ -1,0 +1,18 @@
+/* Conta, Configurações e Leitura: o que o app tem a mais que o protótipo. */
+/* Campo de texto das Configurações (o endereço do leitor), no mesmo molde dos campos do app. */
+.aj-campo { width: 240px; height: 32px; padding: 0 10px; border: 1px solid var(--linha); border-radius: var(--canto-p); background: var(--leito); color: var(--texto); font: 400 13.5px var(--mono); outline: none; }
+.aj-campo::placeholder { color: var(--texto-3); }
+.aj-campo:focus-visible { border-color: var(--texto-3); }
+.aj-campo[aria-invalid="true"] { border-color: color-mix(in oklch, var(--conflito) 60%, var(--linha)); }
+
+/* Conta: o perfil local. */
+.aj-erro { font-size: 13px; color: var(--conflito); }
+.aj-ctl:has(.aj-erro) { flex-wrap: wrap; justify-content: flex-end; }
+.aj-campo.aj-texto { font-family: var(--ui); }
+.aj-senha { display: grid; gap: 8px; justify-items: end; padding: 4px 0 14px; }
+.aj-senha-acoes { display: flex; gap: 8px; }
+
+/* Conexões > Modelo de IA: o formulário segue o do GitHub (.gh-form), com o seletor do provedor e do modelo. */
+.ia-rot { font: 500 13px var(--ui); color: var(--texto-3); }
+.gh-form .aj-seg { justify-self: start; flex-wrap: wrap; }
+.ia-custo { margin: 0; font-size: 13px; line-height: 1.5; color: var(--texto-3); }

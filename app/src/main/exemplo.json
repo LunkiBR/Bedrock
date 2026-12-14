@@ -1,0 +1,703 @@
+{
+ "versao": 1,
+ "raizFrentes": [
+  "pessoal",
+  "coletivo",
+  "mestrado",
+  "clientes"
+ ],
+ "raizProjetos": [
+  "bedrock",
+  "diario",
+  "forno",
+  "vela",
+  "farol"
+ ],
+ "entidades": {
+  "pessoal": {
+   "id": "pessoal",
+   "tipo": "frente",
+   "filhos": [
+    "perfil",
+    "pessoas"
+   ],
+   "icone": "pessoal",
+   "cor": "roxo",
+   "titulo": "Pessoal",
+   "frase": "Quem você é e como gosta de trabalhar.",
+   "itens": [
+    [
+     "firme",
+     "Prefere respostas curtas, com o passo seguinte"
+    ],
+    [
+     "incerto",
+     "Fuso horário ainda não informado"
+    ]
+   ],
+   "conta": "24 fatos · 9 fontes",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T19:00:00.000Z"
+  },
+  "coletivo": {
+   "id": "coletivo",
+   "tipo": "frente",
+   "filhos": [
+    "nucleo-coletivo",
+    "calendario-coletivo"
+   ],
+   "icone": "coletivo",
+   "cor": "anil",
+   "titulo": "Coletivo de IA",
+   "frase": "Grupo de estudos de IA aplicada; estruturação até a feira de dezembro.",
+   "itens": [
+    [
+     "firme",
+     "Calendário do coletivo em planejamento"
+    ],
+    [
+     "incerto",
+     "Data da feira a confirmar"
+    ]
+   ],
+   "conta": "41 fatos · 3 reuniões",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z"
+  },
+  "mestrado": {
+   "id": "mestrado",
+   "tipo": "frente",
+   "filhos": [
+    "dissertacao",
+    "seminario",
+    "empreender"
+   ],
+   "icone": "faculdade",
+   "cor": "agua",
+   "titulo": "Mestrado",
+   "frase": "3 frentes com entrega no semestre.",
+   "itens": [
+    [
+     "firme",
+     "Dissertação: capítulo 2 em revisão"
+    ],
+    [
+     "firme",
+     "Seminário de métodos pronto"
+    ]
+   ],
+   "conta": "3 frentes",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-30T21:00:00.000Z"
+  },
+  "clientes": {
+   "id": "clientes",
+   "tipo": "frente",
+   "filhos": [
+    "forno",
+    "vela",
+    "farol"
+   ],
+   "icone": "clientes",
+   "cor": "ocre",
+   "titulo": "Clientes",
+   "frase": "Projetos de design para fora.",
+   "itens": [
+    [
+     "firme",
+     "Forno Bom: pesquisa concluída"
+    ],
+    [
+     "incerto",
+     "Vela: site em planejamento"
+    ]
+   ],
+   "conta": "3 clientes",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-01T21:00:00.000Z"
+  },
+  "bedrock": {
+   "id": "bedrock",
+   "tipo": "projeto",
+   "atividade": "hoje",
+   "filhos": [
+    "bedrock/github",
+    "bedrock/pesquisa",
+    "bedrock/laco",
+    "bedrock/questionario"
+   ],
+   "icone": "bedrock",
+   "cor": "roxo",
+   "titulo": "Bedrock",
+   "apelidos": [
+    "segundo cérebro",
+    "second brain"
+   ],
+   "frase": "O segundo cérebro em que esta base mora; testando a busca do agente.",
+   "itens": [
+    [
+     "entregue",
+     "Preferências de escrita entregues ao agente"
+    ],
+    [
+     "incerto",
+     "Importar o Notion antigo, sem data"
+    ]
+   ],
+   "conta": "4 notas",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:40:00.000Z"
+  },
+  "diario": {
+   "id": "diario",
+   "tipo": "projeto",
+   "atividade": "semana",
+   "filhos": [],
+   "icone": "novo-projeto",
+   "cor": "agua",
+   "titulo": "Diário de leitura",
+   "apelidos": [
+    "diário",
+    "leituras"
+   ],
+   "frase": "App pessoal para anotar livros; protótipo no papel.",
+   "itens": [
+    [
+     "firme",
+     "Uma tela só, sem login"
+    ]
+   ],
+   "conta": "protótipo",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z"
+  },
+  "forno": {
+   "id": "forno",
+   "tipo": "projeto",
+   "atividade": "semana",
+   "filhos": [
+    "forno/pesquisa"
+   ],
+   "casa": "projetos",
+   "icone": "pizzaria",
+   "cor": "ferrugem",
+   "titulo": "Forno Bom Pizzaria",
+   "frase": "Cardápio e pedido online de uma pizzaria de bairro; pesquisa concluída.",
+   "itens": [
+    [
+     "firme",
+     "Interface simples para idoso e criança"
+    ]
+   ],
+   "conta": "pesquisa",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z"
+  },
+  "vela": {
+   "id": "vela",
+   "tipo": "projeto",
+   "atividade": "parado",
+   "filhos": [],
+   "casa": "projetos",
+   "icone": "estudio",
+   "cor": "musgo",
+   "titulo": "Vela Estúdio",
+   "frase": "Estúdio de cerâmica; site como vitrine das peças.",
+   "itens": [
+    [
+     "incerto",
+     "Escopo do site em aberto"
+    ]
+   ],
+   "conta": "planejamento",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-09-15T21:00:00.000Z"
+  },
+  "farol": {
+   "id": "farol",
+   "tipo": "projeto",
+   "atividade": "parado",
+   "filhos": [],
+   "casa": "projetos",
+   "icone": "financas",
+   "cor": "ocre",
+   "titulo": "Farol Finanças",
+   "frase": "Painel de fluxo de caixa para pequenos negócios.",
+   "itens": [
+    [
+     "conflito",
+     "Marcado como ativo, sem registro desde julho"
+    ]
+   ],
+   "conta": "piloto",
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-07-15T21:00:00.000Z"
+  },
+  "perfil": {
+   "id": "perfil",
+   "tipo": "frente",
+   "icone": "perfil",
+   "cor": "roxo",
+   "titulo": "Perfil",
+   "frase": "Quem você é e como gosta de trabalhar.",
+   "itens": [
+    [
+     "entregue",
+     "Respostas curtas: entregue às sessões"
+    ],
+    [
+     "incerto",
+     "Fuso horário ainda não registrado"
+    ]
+   ],
+   "conta": "5 notas",
+   "filhos": [
+    "marina",
+    "trabalhar"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T19:00:00.000Z"
+  },
+  "marina": {
+   "id": "marina",
+   "tipo": "frente",
+   "icone": "eu",
+   "cor": "azul",
+   "titulo": "Marina",
+   "frase": "Quem você é: formação, o coletivo e o que ainda falta saber.",
+   "itens": [
+    [
+     "incerto",
+     "Fuso horário ainda não registrado"
+    ]
+   ],
+   "conta": "3 notas",
+   "filhos": [
+    "marina/formacao",
+    "marina/coletivo",
+    "marina/dados"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z"
+  },
+  "marina/formacao": {
+   "id": "marina/formacao",
+   "tipo": "nota",
+   "titulo": "Formação",
+   "arquivo": "formacao.md",
+   "frase": "Design de produto e o mestrado em interação.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-30T21:00:00.000Z",
+   "conteudo": "# Formação\n- Designer de produto, faz mestrado em interação humano-computador\n- Frentes do semestre: [[Dissertação · Interfaces de voz]], [[Seminário de métodos]] e [[Empreendedorismo · Plano de negócio]]\n"
+  },
+  "marina/coletivo": {
+   "id": "marina/coletivo",
+   "tipo": "nota",
+   "titulo": "No Coletivo de IA",
+   "arquivo": "coletivo-de-ia.md",
+   "frase": "O papel no Coletivo de IA.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z",
+   "conteudo": "# No Coletivo de IA\n- Coordena os encontros do [[Coletivo de IA]]\n- O núcleo está em [[Núcleo do Coletivo]]\n"
+  },
+  "marina/dados": {
+   "id": "marina/dados",
+   "tipo": "nota",
+   "titulo": "Dados pessoais",
+   "arquivo": "dados-pessoais.md",
+   "frase": "Fuso horário e o que mais o agente precisar perguntar uma vez.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-10-03T21:00:00.000Z",
+   "conteudo": "# Dados pessoais\n- Fuso horário: ?\n"
+  },
+  "trabalhar": {
+   "id": "trabalhar",
+   "tipo": "frente",
+   "icone": "trabalhar",
+   "cor": "musgo",
+   "titulo": "Como gosto de trabalhar",
+   "frase": "Preferências que o agente segue em toda sessão.",
+   "itens": [
+    [
+     "entregue",
+     "Respostas curtas: entregue às sessões"
+    ]
+   ],
+   "conta": "2 notas",
+   "filhos": [
+    "trabalhar/escrita",
+    "trabalhar/decisoes"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T19:00:00.000Z"
+  },
+  "trabalhar/escrita": {
+   "id": "trabalhar/escrita",
+   "tipo": "nota",
+   "titulo": "Escrita",
+   "arquivo": "escrita.md",
+   "frase": "Língua, tom e formato das respostas.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T19:00:00.000Z",
+   "conteudo": "# Escrita\n- Responde em português, com frases curtas\n- Em texto longo, uma ideia por parágrafo\n"
+  },
+  "trabalhar/decisoes": {
+   "id": "trabalhar/decisoes",
+   "tipo": "nota",
+   "titulo": "Decisões técnicas",
+   "arquivo": "decisoes-tecnicas.md",
+   "frase": "O que pesa numa decisão técnica.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:00:00.000Z",
+   "conteudo": "# Decisões técnicas\n- Prefere o simples que dá para manter ao rápido que vira dívida\n- [ ] Escrever o que pesa entre qualidade e prazo numa entrega de cliente\n"
+  },
+  "pessoas": {
+   "id": "pessoas",
+   "tipo": "frente",
+   "icone": "pessoas",
+   "cor": "ferrugem",
+   "titulo": "Pessoas",
+   "frase": "Com quem você convive e trabalha.",
+   "itens": [
+    [
+     "firme",
+     "Irmão, contador: quer organizar notas fiscais"
+    ],
+    [
+     "firme",
+     "Núcleo do coletivo: 6 pessoas"
+    ]
+   ],
+   "conta": "9 pessoas",
+   "filhos": [
+    "familia",
+    "nucleo-coletivo"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-26T21:00:00.000Z"
+  },
+  "familia": {
+   "id": "familia",
+   "tipo": "frente",
+   "icone": "familia",
+   "cor": "vinho",
+   "titulo": "Família",
+   "frase": "Pai, mãe e irmão.",
+   "itens": [
+    [
+     "incerto",
+     "Presente do aniversário da mãe em aberto"
+    ]
+   ],
+   "conta": "3 pessoas",
+   "filhos": [
+    "pai",
+    "mae",
+    "irmao"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-26T21:00:00.000Z"
+  },
+  "pai": {
+   "id": "pai",
+   "tipo": "pessoa",
+   "titulo": "Pai",
+   "frase": "Quer aprender a usar o celular para pagar contas.",
+   "itens": [
+    [
+     "incerto",
+     "Aulas de celular aos sábados, a combinar"
+    ]
+   ],
+   "filhos": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-01T21:00:00.000Z",
+   "conteudo": "# Pai\n- Quer aprender a usar o celular para pagar contas.\n"
+  },
+  "mae": {
+   "id": "mae",
+   "tipo": "pessoa",
+   "titulo": "Mãe",
+   "frase": "Aniversário em março; gosta de plantas.",
+   "filhos": [],
+   "itens": [
+    [
+     "incerto",
+     "Presente de aniversário em aberto"
+    ]
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-10-03T21:00:00.000Z",
+   "conteudo": "# Mãe\n- Aniversário em março; gosta de plantas.\n"
+  },
+  "irmao": {
+   "id": "irmao",
+   "tipo": "pessoa",
+   "titulo": "Irmão",
+   "frase": "Contador; quer um jeito simples de organizar notas fiscais.",
+   "itens": [
+    [
+     "firme",
+     "O irmão é contador e quer organizar notas fiscais"
+    ]
+   ],
+   "filhos": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-26T21:00:00.000Z",
+   "conteudo": "# Irmão\n- Contador; quer um jeito simples de organizar notas fiscais.\n"
+  },
+  "nucleo-coletivo": {
+   "id": "nucleo-coletivo",
+   "tipo": "frente",
+   "icone": "nucleo",
+   "cor": "anil",
+   "casa": "pessoas",
+   "hierarquia": true,
+   "titulo": "Núcleo do Coletivo",
+   "frase": "As pessoas do núcleo do Coletivo de IA.",
+   "itens": [
+    [
+     "firme",
+     "6 pessoas no núcleo"
+    ]
+   ],
+   "conta": "3 de exemplo",
+   "filhos": [
+    "julia",
+    "caio",
+    "marcos"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z"
+  },
+  "julia": {
+   "id": "julia",
+   "tipo": "pessoa",
+   "titulo": "Júlia",
+   "frase": "Coordena os projetos do coletivo.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z",
+   "conteudo": "# Júlia\n- Coordena os projetos do coletivo.\n"
+  },
+  "caio": {
+   "id": "caio",
+   "tipo": "pessoa",
+   "titulo": "Caio",
+   "frase": "Cuida da formação do núcleo.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-30T21:00:00.000Z",
+   "conteudo": "# Caio\n- Cuida da formação do núcleo.\n"
+  },
+  "marcos": {
+   "id": "marcos",
+   "tipo": "pessoa",
+   "chefe": "caio",
+   "titulo": "Marcos",
+   "frase": "Comunicação e redes sociais.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-26T21:00:00.000Z",
+   "conteudo": "# Marcos\n- Comunicação e redes sociais.\n"
+  },
+  "calendario-coletivo": {
+   "id": "calendario-coletivo",
+   "tipo": "frente",
+   "icone": "calendario",
+   "cor": "ameixa",
+   "titulo": "Calendário do Coletivo",
+   "apelidos": [
+    "agenda do coletivo"
+   ],
+   "itens": [
+    [
+     "firme",
+     "MVP em planejamento"
+    ]
+   ],
+   "conta": "projeto",
+   "frase": "Agendador dos encontros do coletivo; planejamento do MVP.",
+   "filhos": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-10-21T21:00:00.000Z"
+  },
+  "dissertacao": {
+   "id": "dissertacao",
+   "tipo": "frente",
+   "icone": "tese",
+   "cor": "azul",
+   "titulo": "Dissertação · Interfaces de voz",
+   "apelidos": [
+    "dissertação",
+    "tese",
+    "interfaces de voz"
+   ],
+   "itens": [
+    [
+     "firme",
+     "Capítulo 2 em revisão"
+    ]
+   ],
+   "conta": "mestrado",
+   "frase": "Como idosos usam assistentes de voz em casa; capítulo 2 em revisão.",
+   "filhos": [
+    "dissertacao/visao"
+   ],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z"
+  },
+  "dissertacao/visao": {
+   "id": "dissertacao/visao",
+   "tipo": "nota",
+   "titulo": "Visão geral",
+   "arquivo": "visao-geral.md",
+   "frase": "A pergunta da pesquisa, o método e as entregas.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z",
+   "conteudo": "# Visão geral\nComo pessoas com mais de 65 anos usam assistentes de voz em casa, e onde eles falham.\n\n## Método\n- Entrevistas em casa com 12 participantes\n- Diário de uso de duas semanas\n\n## Entregas\n- Capítulo 2 (revisão da literatura) com a orientadora\n- Qualificação marcada para 15/03\n"
+  },
+  "seminario": {
+   "id": "seminario",
+   "tipo": "frente",
+   "icone": "ot",
+   "cor": "vinho",
+   "titulo": "Seminário de métodos",
+   "itens": [
+    [
+     "firme",
+     "Slides e roteiro prontos"
+    ]
+   ],
+   "conta": "disciplina",
+   "frase": "Seminário sobre estudos de diário, com slides e roteiro.",
+   "filhos": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-26T21:00:00.000Z"
+  },
+  "empreender": {
+   "id": "empreender",
+   "tipo": "frente",
+   "icone": "empresa",
+   "cor": "pinho",
+   "titulo": "Empreendedorismo · Plano de negócio",
+   "itens": [
+    [
+     "incerto",
+     "Plano de negócio em revisão"
+    ]
+   ],
+   "conta": "disciplina",
+   "frase": "Pitch e plano de negócio de um serviço de hortas comunitárias.",
+   "filhos": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-11-28T21:00:00.000Z"
+  },
+  "bedrock/github": {
+   "id": "bedrock/github",
+   "tipo": "nota",
+   "titulo": "Ligar ao GitHub",
+   "arquivo": "ligar-ao-github.md",
+   "frase": "Como um projeto se liga a um repositório, só com leitura.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-02T21:00:00.000Z",
+   "conteudo": "# Ligar ao GitHub\nUm projeto se liga a um repositório só com leitura: ninguém precisa fazer push, pull ou qualquer comando.\n\n## O que muda\n- As PRs aparecem dentro das notas que falam delas\n- O projeto mostra o que está em andamento e o que entrou\n- Quando uma PR entra sem nota, o agente propõe escrever uma\n\n## Depois\n- Issues ligadas às frentes: ?\n"
+  },
+  "bedrock/pesquisa": {
+   "id": "bedrock/pesquisa",
+   "tipo": "nota",
+   "tipoNota": "pesquisa",
+   "titulo": "Pesquisa: segundos cérebros",
+   "arquivo": "pesquisa-segundos-cerebros.md",
+   "frase": "Panorama de segundos cérebros e memória de agentes.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:00:00.000Z",
+   "conteudo": "# Pesquisa: segundos cérebros\n- Panorama de segundos cérebros e memória de agentes.\n"
+  },
+  "bedrock/laco": {
+   "id": "bedrock/laco",
+   "tipo": "nota",
+   "tipoNota": "pesquisa",
+   "titulo": "Rotina semanal",
+   "arquivo": "rotina-semanal.md",
+   "frase": "Revisar a semana com o agente toda sexta.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:00:00.000Z",
+   "conteudo": "# Rotina semanal\n- Revisar a semana com o agente toda sexta.\n"
+  },
+  "bedrock/questionario": {
+   "id": "bedrock/questionario",
+   "tipo": "nota",
+   "tipoNota": "pesquisa",
+   "titulo": "O que testar",
+   "arquivo": "o-que-testar.md",
+   "frase": "Perguntas para ver se o agente acha o que importa.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:00:00.000Z",
+   "conteudo": "# O que testar\n- Perguntas para ver se o agente acha o que importa.\n"
+  },
+  "forno/pesquisa": {
+   "id": "forno/pesquisa",
+   "tipo": "nota",
+   "tipoNota": "pesquisa",
+   "titulo": "Pesquisa",
+   "arquivo": "pesquisa.md",
+   "frase": "Delivery e retirada, combos e interface para idoso e criança.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-01T21:00:00.000Z",
+   "conteudo": "# Pesquisa\n- Delivery e retirada, combos e interface para idoso e criança.\n"
+  },
+  "entrada": {
+   "id": "entrada",
+   "tipo": "frente",
+   "icone": "entrada",
+   "cor": "azul",
+   "titulo": "Entrada",
+   "frase": "O que chegou sem lugar. O agente propõe onde cada coisa mora, e você confirma.",
+   "filhos": [
+    "entrada/ideia-podcast"
+   ],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:00:00.000Z"
+  },
+  "entrada/ideia-podcast": {
+   "id": "entrada/ideia-podcast",
+   "tipo": "nota",
+   "titulo": "Ideia: podcast do coletivo",
+   "arquivo": "ideia-podcast.md",
+   "frase": "Anotada pelo celular, sem lugar ainda.",
+   "filhos": [],
+   "itens": [],
+   "criadaEm": "2026-10-03T21:00:00.000Z",
+   "mudouEm": "2026-12-03T20:00:00.000Z",
+   "conteudo": "# Ideia: podcast do coletivo\n- Anotada pelo celular, sem lugar ainda.\n"
+  }
+ },
+ "fontes": {}
+}

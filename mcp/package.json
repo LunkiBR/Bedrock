@@ -1,0 +1,25 @@
+{
+  "name": "bedrock-mcp",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor MCP oficial do Bedrock: busca híbrida local (FTS5 PT-BR + vetores int8), daemon residente com auto-start, leitura nativa de .bedrock/entidades.json e escrita atômica.",
+  "scripts": {
+    "start": "node servidor.mjs",
+    "daemon": "node daemon.mjs",
+    "build:ui": "node ui/build-ui.mjs",
+    "test": "node ui/build-ui.mjs && node test-escrita.mjs && node test.mjs",
+    "test:base": "node -e \"import('node:fs').then(fs => fs.existsSync('test-mcp-mvp.mjs') ? import('./test-mcp-mvp.mjs') : console.log('test-mcp-mvp.mjs fica apenas no repositorio privado de desenvolvimento.'))\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@huggingface/transformers": "^3.5.1",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/gloock": "^5.3.1",
+    "esbuild": "^0.28.2"
+  }
+}

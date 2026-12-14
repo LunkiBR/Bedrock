@@ -1,0 +1,33 @@
+# Instalador do Windows: npm run pacote gera dist/Bedrock-Setup-<versão>.exe (instala só para o usuário, com atalho no menu Iniciar).
+appId: com.lunkibr.bedrock
+productName: Bedrock
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - resources/**
+  - package.json
+asarUnpack:
+  - resources/**
+win:
+  icon: build/icon.ico
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+  createStartMenuShortcut: true
+  createDesktopShortcut: false
+  shortcutName: Bedrock
+  artifactName: Bedrock-Setup-${version}.${ext}
+# As versões saem nos Releases do repositório público, LunkiBR/Bedrock: o Action .github/workflows/versao.yml publica um beta
+# (pre-release) a cada push na main e uma estável a cada tag v*, e o app instalado as procura lá, sem token (src/main/atualizacao.ts).
+# No repositório de desenvolvimento (LunkiBR/bedrock-dev, privado) o mesmo Action troca o destino por -c.publish.repo e
+# compila com MAIN_VITE_FEED=dev, e esse build procura no feed privado com o token do perfil.
+publish:
+  provider: github
+  owner: LunkiBR
+  repo: Bedrock
+  releaseType: release

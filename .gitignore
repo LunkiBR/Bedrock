@@ -1,0 +1,6 @@
+design/grafo/grafo.json
+.claude/
+.lavish/
+*.log
+.DS_Store
+Thumbs.db

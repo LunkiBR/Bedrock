@@ -1,0 +1,26 @@
+/* Página da bancada: o chão do Bedrock em volta e, em cada caso, a superfície do chat do Claude onde o widget aparece. */
+:root {
+  --poco: oklch(0.115 0.02 282); --placa: oklch(0.19 0.024 282); --linha: oklch(0.3 0.03 282);
+  --texto: oklch(0.94 0.012 285); --texto-2: oklch(0.77 0.025 285); --texto-3: oklch(0.7 0.03 285);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--poco); color: var(--texto); font: 400 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.topo { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding: 16px 28px; background: var(--poco); border-bottom: 1px solid var(--linha); }
+.topo h1 { margin: 0; font: 400 28px/1 "Gloock", Georgia, serif; }
+.topo p { margin: 0; color: var(--texto-3); font-size: 14px; }
+#controles { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+#controles label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto-3); }
+#controles select, #controles button { font: 500 13px/1 inherit; color: var(--texto); background: var(--placa); border: 1px solid var(--linha); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+main { padding: 8px 28px 80px; }
+.widget h2 { margin: 36px 0 12px; font: 400 24px/1.1 "Gloock", Georgia, serif; }
+.caso { margin-bottom: 18px; }
+.rotulo { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; color: var(--texto-3); }
+.rotulo b { color: var(--texto-2); font-weight: 600; }
+.rotulo code { margin-left: 4px; font: 12px ui-monospace, Consolas, monospace; color: var(--texto-3); }
+.temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 680px)); gap: 14px; }
+.chat { padding: 16px; border-radius: 14px; border: 1px solid var(--linha); }
+.chat.escuro { background: oklch(0.2 0.004 70); color-scheme: dark; }
+.chat.claro { background: oklch(0.975 0.004 80); border-color: oklch(0.87 0.012 285); color-scheme: light; }
+.chat iframe { display: block; width: 100%; height: 60px; border: 0; background: transparent; }
+.caso.painel .temas { grid-template-columns: repeat(auto-fit, 392px); }

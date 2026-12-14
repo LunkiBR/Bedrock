@@ -1,0 +1,81 @@
+{
+  "versao": 1,
+  "raizFrentes": [
+    "entrada"
+  ],
+  "raizProjetos": [
+    "ciax",
+    "bedrock",
+    "antigo"
+  ],
+  "entidades": {
+    "ciax": {
+      "id": "ciax",
+      "tipo": "projeto",
+      "titulo": "Coletivo de IA da UniVale",
+      "caminho": "Projetos/ciax",
+      "apelidos": [
+        "Nia",
+        "Coletivo",
+        "Coletivo de IA",
+        "CIA UniVale",
+        "CIAX",
+        "univale.ai"
+      ],
+      "filhos": [
+        "ciax/calendario-do-coletivo",
+        "ciax/reuniao-kickoff"
+      ]
+    },
+    "ciax/calendario-do-coletivo": {
+      "id": "ciax/calendario-do-coletivo",
+      "tipo": "projeto",
+      "titulo": "Calendário do Coletivo",
+      "caminho": "Projetos/ciax/calendario-do-coletivo",
+      "apelidos": [
+        "Calendário UniVale"
+      ],
+      "filhos": []
+    },
+    "bedrock": {
+      "id": "bedrock",
+      "tipo": "projeto",
+      "titulo": "Bedrock",
+      "caminho": "Projetos/bedrock",
+      "apelidos": [
+        "segundo cérebro",
+        "sucessor do Obsidian"
+      ],
+      "filhos": []
+    },
+    "nia-souza": {
+      "id": "nia-souza",
+      "tipo": "pessoa",
+      "titulo": "Nia Souza",
+      "caminho": "Pessoas/nia-souza.md",
+      "apelidos": [
+        "Nia"
+      ],
+      "filhos": []
+    },
+    "ciax/reuniao-kickoff": {
+      "id": "ciax/reuniao-kickoff",
+      "tipo": "nota",
+      "titulo": "Reunião de kickoff",
+      "caminho": "Projetos/ciax/reuniao-kickoff.md",
+      "filhos": []
+    },
+    "antigo": {
+      "id": "antigo",
+      "tipo": "projeto",
+      "titulo": "Projeto antigo",
+      "filhos": []
+    },
+    "entrada": {
+      "id": "entrada",
+      "tipo": "frente",
+      "titulo": "Entrada",
+      "filhos": []
+    }
+  }
+}

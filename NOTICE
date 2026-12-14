@@ -19,6 +19,7 @@ Models (downloaded on first use, not bundled)
 Libraries with notable licenses
 - sharp and its prebuilt libvips binaries (pulled in by @huggingface/transformers): sharp is Apache License 2.0; the libvips binaries are LGPL-3.0-or-later and are dynamically linked.
 - pdf.js (pdfjs-dist), Apache License 2.0.
+- three.js, MIT License.
 - Electron and Chromium, MIT License and the Chromium licenses shipped in the app's LICENSES.chromium.html.
 
 Bedrock is an independent project and is not affiliated with Amazon Web Services, Mojang, Microsoft, Anthropic, OpenAI or Obsidian.

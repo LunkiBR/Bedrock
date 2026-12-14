@@ -1,0 +1,38 @@
+{
+  "versao": 1,
+  "projeto": "ciax",
+  "titulo": "Coletivo de IA da UniVale",
+  "apelidos": ["Nia", "CIAX"],
+  "etapa": "estruturação",
+  "atualizado": "2026-12-03",
+  "resumo": "Fase de estruturação interna e capacitação do núcleo até o Festival Aurora. O núcleo se reúne às quintas e os materiais seguem a identidade do Coletivo.",
+  "agora": [
+    { "id": "a-1", "tipo": "fato", "texto": "O núcleo tem 12 membros ativos.", "quemDisse": "Mari", "firmeza": "dito", "origem": "lido", "data": "2026-11-20", "fonte": { "caminho": "Projetos/ciax/reuniao-kickoff.md", "bloco": "membros" } },
+    { "id": "a-2", "tipo": "fato", "texto": "A capacitação deve terminar antes do Festival Aurora.", "quemDisse": "porteiro", "firmeza": "dito", "origem": "inferido", "confianca": "media", "data": "2026-11-28" }
+  ],
+  "decisoes": [
+    { "id": "d-1", "tipo": "decisao", "texto": "Reuniões às terças.", "quemDisse": "Mari", "firmeza": "decidido", "origem": "lido", "data": "2026-10-01", "validaAte": "2026-11-10" },
+    { "id": "d-2", "tipo": "decisao", "texto": "Reuniões do núcleo às quintas, 19h.", "quemDisse": "Mari", "firmeza": "decidido", "origem": "lido", "data": "2026-11-10", "substitui": "d-1" },
+    { "id": "d-3", "tipo": "decisao", "texto": "Tarefas do Coletivo ficam no Plane, projeto FORM.", "quemDisse": "Mari", "firmeza": "executado", "origem": "lido", "data": "2026-11-15" }
+  ],
+  "emAberto": [
+    { "id": "e-1", "tipo": "intencao", "texto": "Montar o calendário de formações do semestre.", "quemDisse": "Mari", "firmeza": "dito", "origem": "lido", "data": "2026-12-01" },
+    { "id": "e-2", "tipo": "intencao", "texto": "Fechar o playbook de onboarding de novos membros.", "quemDisse": "Mari", "firmeza": "dito", "origem": "lido", "data": "2026-12-02" }
+  ],
+  "ligadoA": [
+    { "para": "ciax/calendario-do-coletivo", "tipo": "parte de", "rotulo": "Calendário do Coletivo" },
+    { "para": "plane", "tipo": "usa", "rotulo": "Plane", "nuance": "projeto FORM" }
+  ],
+  "indice": {
+    "notas": [
+      { "id": "ciax/reuniao-kickoff", "titulo": "Reunião de kickoff", "caminho": "Projetos/ciax/reuniao-kickoff.md", "facetas": { "tipo": ["reuniao"] }, "atualizado": "2026-11-20" },
+      { "id": "ciax/playbook", "titulo": "Playbook do núcleo", "caminho": "Projetos/ciax/playbook.md" },
+      { "id": "ciax/identidade", "titulo": "Identidade visual do Coletivo", "caminho": "Projetos/ciax/identidade.md" }
+    ],
+    "fontes": [
+      { "id": "ciax/estatuto", "titulo": "Estatuto do Coletivo (PDF)", "caminho": ".bedrock/fontes/ab12.pdf" }
+    ],
+    "prs": []
+  },
+  "livre": "Lembrar: o Festival Aurora muda de data todo ano, conferir no site antes de prometer prazo."
+}

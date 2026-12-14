@@ -1,0 +1,25 @@
+[project]
+name = "bedrock-leitor"
+version = "0.1.0"
+description = "Leitor de documentos do Bedrock: Granite-Docling v2 2B, PDF e imagem para Markdown."
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "python-multipart>=0.0.9",
+  "pypdfium2>=4.30",
+  "pillow>=10",
+  "docling-core>=2.109.0",
+]
+
+[project.optional-dependencies]
+# O modelo neste processo (PC ou VPS). Sem isto, use LEITOR_MOTOR=openai apontando para um vLLM.
+modelo = ["torch>=2.5", "torchvision", "transformers>=5.23.0", "accelerate"]
+teste = ["pytest>=8", "httpx2"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["leitor"]

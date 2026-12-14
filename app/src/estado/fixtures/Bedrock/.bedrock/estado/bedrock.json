@@ -1,0 +1,14 @@
+{
+  "versao": 1,
+  "projeto": "bedrock",
+  "titulo": "Bedrock",
+  "etapa": "construção",
+  "atualizado": "2026-12-04",
+  "resumo": "Segundo cérebro agêntico sucessor do Obsidian: app desktop por entidades e estados, MCP no VPS.",
+  "decisoes": [
+    { "id": "d-1", "tipo": "decisao", "texto": "Notas em .md em pastas de verdade; estado de projeto em JSON.", "quemDisse": "Mari", "firmeza": "decidido", "origem": "lido", "data": "2026-12-04", "fonte": { "caminho": "design/armazenamento.md" } }
+  ],
+  "emAberto": [
+    { "id": "e-1", "tipo": "intencao", "texto": "Integrar o MCP com a ferramenta estado(projeto, orcamento).", "quemDisse": "Mari", "firmeza": "dito", "origem": "lido", "data": "2026-12-04" }
+  ]
+}
