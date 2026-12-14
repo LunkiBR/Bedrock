@@ -6,18 +6,28 @@
 
 **Explain once. Your AI remembers.**
 
-A local-first second brain that your AI agents read and write through MCP.
-Your fronts, projects, notes and people live in real Markdown folders on your disk, with decisions and open items in JSON and a local MCP server that answers in tens of milliseconds, even with the app closed.
-
 ![Status](https://img.shields.io/badge/status-early%20access-8b7cf6)
 ![Platforms](https://img.shields.io/badge/Windows%20app%20%C2%B7%20macOS%20from%20source-3a3a44)
 ![MCP](https://img.shields.io/badge/MCP-local%20server-3a3a44)
 ![Local-first](https://img.shields.io/badge/data-on%20your%20disk-3a3a44)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-3a3a44)
 
-[Why Bedrock](#why-bedrock) · [What it does](#what-it-does) · [Install](#install) · [Status](#status) · [Privacy](#privacy) · [Contributing](#contributing) · [Português](README.pt-BR.md)
+[What makes it different](#what-makes-bedrock-different) · [Install](#install) · [Status](#status) · [Privacy](#privacy) · [Contributing](#contributing) · [Português](README.pt-BR.md)
 
-<br>
+</div>
+
+Bedrock is a local-first app and MCP server for managing a **knowledge base in Markdown** that your AI agents read and write.
+You organize your life in fronts (work, school, clients, personal), each front in projects, each project in notes, and your agent works on that base like someone who knows everything you have already decided.
+You can use it to:
+
+* Give your agent a second brain it reads and writes, with decisions, open items and people
+* Organize the context of your work (clients, projects, school) so the AI answers without you pasting anything
+* Leave Obsidian without losing a note, with the migration done by your own agent
+
+Your data is real folders and files on your disk: notes in `.md` and each project's state in JSON.
+The MCP server is local and answers in tens of milliseconds, even with the app closed.
+
+<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/inicio-escuro.webp">
@@ -32,30 +42,21 @@ Your fronts, projects, notes and people live in real Markdown folders on your di
 > Expect rough edges, and tell us about them in [Discussions](../../discussions) or in an [issue](../../issues/new/choose).
 > To hear about new versions, click **Watch**, then **Custom**, then **Releases**.
 
-## Why Bedrock
+## What makes Bedrock different
 
 You explain your project to your AI, it does great work, and the next session starts from zero.
 Note apps were made for people to read.
 Agents need something else: what is true now, what was replaced, and where each thing lives, without reading every file on every question.
+Bedrock is designed around that:
 
-| | Typical note app | Bedrock |
-|---|---|---|
-| **Where data lives** | Local Markdown | Local Markdown in real folders, plus project state in JSON |
-| **How the agent finds things** | Reading files one by one | Hybrid search by passage, in tens of milliseconds |
-| **Decisions** | Old and new side by side in loose text | A timeline with validity: the new one replaces the old |
-| **People** | One note per nickname | One canonical person, with aliases and roles per context |
-| **Organizing** | By hand | The agent creates, moves, renames and archives, with undo |
-| **Doubts** | Stay hidden | Become cards you confirm or discard |
-
-## What it does
-
-- **A map of your life in fronts:** work, school, clients, personal. Each front holds projects, and each project holds notes, sources and a timeline.
-- **Search built for agents:** full text plus local vectors, with a warning when another section of the note changes the answer.
-- **Safe writes by the agent:** every write is atomic, shows what changed, and blocks passwords and keys before they reach the disk.
-- **Guided migration from Obsidian:** your own agent studies your vaults, talks with you and reorganizes everything. Your vaults are never changed.
-- **Review in cards:** uncertain or contested claims show up in a deck for you to confirm, fix or discard.
-- **Desktop app:** a tree of fronts and projects, a graph, search with <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on Mac), light and dark themes, local profiles, and read-only GitHub.
-- **Works with your agent:** Claude Desktop, Claude Code and Codex today, with more clients planned.
+- 🧭 **Truth has a validity:** decisions, facts and open items go on a timeline, and a new decision replaces the old one instead of sitting next to it. Search returns what holds now and warns you when another section of the note changes the answer.
+- 🎯 **The project is already in the conversation:** with the optional Claude Code hook, the project's state (decisions, facts and open items, in about 1,500 tokens) enters the context when a session opens. The agent starts knowing what was decided and what is still open, without reading your notes.
+- 🔎 **Search by passage, not by file:** full text plus local vectors, in tens of milliseconds and with no API call. The agent gets only the passage that answers.
+- 🗺️ **Fronts, projects and people:** work, school, clients and personal become fronts with projects, notes, sources and a timeline. A person is a single record, with several aliases and a different role in each context.
+- 🤝 **The agent organizes, you decide:** it creates, moves (updating links), renames (keeping the old name as an alias) and archives. Every write shows what changed, what gets deleted goes to a reversible trash, known passwords and keys are blocked before they reach the disk, and anything uncertain becomes a card for you to confirm or discard.
+- 🗂️ **Leave Obsidian without risk:** your own agent reads your vaults, talks with you and reorganizes everything. Your vaults are never changed.
+- 📁 **Real files, only yours:** Markdown in folders and JSON on your disk, no cloud and no account, and the server works with the app closed. If you stop using Bedrock, your notes are still yours. Everything that can touch the network is listed in [SECURITY.md](SECURITY.md).
+- 🔌 **Works with your agent:** Claude Desktop, Claude Code and Codex today, with more clients planned. The desktop app (tree, graph, search with <kbd>Ctrl</kbd> <kbd>K</kbd>, light and dark themes, local profiles) sees the same base.
 
 ## Install
 

@@ -6,18 +6,28 @@
 
 **Explique uma vez. A sua IA lembra.**
 
-Um segundo cérebro local que os seus agentes de IA leem e escrevem pelo MCP.
-Suas frentes, projetos, notas e pessoas ficam em pastas Markdown de verdade no seu disco, com decisões e pendências em JSON e um servidor MCP local que responde em dezenas de milissegundos, mesmo com o app fechado.
-
 ![Fase](https://img.shields.io/badge/fase-acesso%20antecipado-8b7cf6)
 ![Plataformas](https://img.shields.io/badge/app%20Windows%20%C2%B7%20macOS%20pelo%20c%C3%B3digo-3a3a44)
 ![MCP](https://img.shields.io/badge/MCP-servidor%20local-3a3a44)
 ![Local-first](https://img.shields.io/badge/dados-no%20seu%20disco-3a3a44)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0-3a3a44)
 
-[Por que o Bedrock](#por-que-o-bedrock) · [O que ele faz](#o-que-ele-faz) · [Instalar](#instalar) · [Situação](#situação) · [Privacidade](#privacidade) · [Contribuir](#contribuir) · [English](README.md)
+[O que faz o Bedrock diferente](#o-que-faz-o-bedrock-diferente) · [Instalar](#instalar) · [Situação](#situação) · [Privacidade](#privacidade) · [Contribuir](#contribuir) · [English](README.md)
 
-<br>
+</div>
+
+O Bedrock é um app e um servidor MCP locais para gerenciar uma **base de conhecimento em Markdown** que os seus agentes de IA leem e escrevem.
+Você organiza a vida em frentes (trabalho, faculdade, clientes, pessoal), cada frente em projetos, cada projeto em notas, e o seu agente trabalha nessa base como alguém que conhece tudo o que você já decidiu.
+Dá para usar para:
+
+* Dar ao seu agente um segundo cérebro em que ele lê e escreve, com decisões, pendências e pessoas
+* Organizar o contexto de trabalho (clientes, projetos, faculdade) para a IA responder sem você colar nada
+* Sair do Obsidian sem perder uma nota, com a migração feita pelo seu próprio agente
+
+Os dados são pastas e arquivos de verdade no seu disco: notas em `.md` e o estado de cada projeto em JSON.
+O servidor MCP é local e responde em dezenas de milissegundos, mesmo com o app fechado.
+
+<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/inicio-escuro.webp">
@@ -32,30 +42,24 @@ Suas frentes, projetos, notas e pessoas ficam em pastas Markdown de verdade no s
 > Espere arestas, e conte para a gente nas [Discussions](../../discussions) ou numa [issue](../../issues/new/choose).
 > Para saber das versões novas, clique em **Watch**, depois em **Custom** e marque **Releases**.
 
-## Por que o Bedrock
+## O que faz o Bedrock diferente
 
 Você explica o projeto para a sua IA, ela faz um ótimo trabalho, e a próxima sessão começa do zero.
 Ferramentas de notas foram feitas para pessoas lerem.
 Agentes precisam de outra coisa: saber o que vale agora, o que foi substituído e onde cada coisa mora, sem ler todos os arquivos a cada pergunta.
+O Bedrock foi desenhado em torno disso:
 
-| | App de notas comum | Bedrock |
-|---|---|---|
-| **Onde ficam os dados** | Markdown local | Markdown local, em pastas de verdade, mais o estado de cada projeto em JSON |
-| **Como o agente encontra** | Lendo arquivos um a um | Busca híbrida por trecho, em dezenas de milissegundos |
-| **Decisões** | A antiga e a nova lado a lado, em texto solto | Linha do tempo com vigência: a nova substitui a antiga |
-| **Pessoas** | Uma nota por apelido | Uma pessoa canônica, com apelidos e papéis por contexto |
-| **Organização** | Manual | O agente cria, move, renomeia e arquiva, com desfazer |
-| **Dúvidas** | Ficam escondidas | Viram cartões para você confirmar ou descartar |
+- 🧭 **A verdade tem vigência:** decisões, fatos e pendências entram numa linha do tempo, e uma decisão nova substitui a antiga em vez de ficar ao lado dela. A busca devolve o que vale agora e avisa quando outra seção da nota muda a resposta.
+- 🎯 **O projeto já chega na conversa:** com o hook opcional do Claude Code, o estado do projeto (decisões, fatos e pendências, em cerca de 1.500 tokens) entra no contexto ao abrir a sessão. O agente começa sabendo o que foi decidido e o que está em aberto, sem ler as suas notas.
+- 🔎 **Busca por trecho, não por arquivo:** texto completo mais vetores locais, em dezenas de milissegundos e sem chamar nenhuma API. O agente recebe só o trecho que responde.
+- 🗺️ **Frentes, projetos e pessoas:** trabalho, faculdade, clientes e pessoal viram frentes com projetos, notas, fontes e linha do tempo. Uma pessoa é um registro só, com vários apelidos e papéis diferentes em cada contexto.
+- 🤝 **O agente organiza, você decide:** ele cria, move (atualizando os links), renomeia (guardando o nome antigo como apelido) e arquiva. Toda gravação mostra o que mudou, o que se apaga vai para uma lixeira reversível, senhas e chaves conhecidas são bloqueadas antes de chegar ao disco, e o que é incerto vira cartão para você confirmar ou descartar.
+- 🗂️ **Sai do Obsidian sem risco:** o seu próprio agente lê os vaults, conversa com você e reorganiza tudo. Os vaults nunca são alterados.
+- 📁 **Arquivos de verdade, só seus:** Markdown em pastas e JSON no seu disco, sem nuvem nem conta, e o servidor funciona com o app fechado. Se você parar de usar o Bedrock, as notas continuam suas. Tudo o que pode usar a rede está listado em [SECURITY.md](SECURITY.md).
+- 🔌 **Funciona com o seu agente:** Claude Desktop, Claude Code e Codex hoje, com mais clientes a caminho. O app (árvore, grafo, busca com <kbd>Ctrl</kbd> <kbd>K</kbd>, tema claro e escuro, perfis locais) vê a mesma base.
 
-## O que ele faz
-
-- **Mapa da sua vida em frentes:** trabalho, faculdade, clientes, pessoal. Cada frente tem projetos, e cada projeto tem notas, fontes e uma linha do tempo.
-- **Busca feita para agentes:** texto completo mais vetores locais, com aviso quando outra seção da nota muda a resposta.
-- **O agente escreve com segurança:** cada gravação é atômica, mostra o que mudou e bloqueia senhas e chaves antes de chegarem ao disco.
-- **Migração guiada do Obsidian:** o seu próprio agente estuda os vaults, conversa com você e reorganiza tudo. Os vaults nunca são alterados.
-- **Revisão em cartões:** afirmações incertas ou contestadas aparecem num deck para você confirmar, corrigir ou descartar.
-- **App desktop:** árvore de frentes e projetos, grafo, busca com <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> no Mac), tema claro e escuro, perfis locais e GitHub em modo leitura.
-- **Funciona com o seu agente:** Claude Desktop, Claude Code e Codex hoje, com mais clientes a caminho.
+**Não sabe se vale trocar?** Peça ao seu agente: *"Leia o AVALIAR.md do Bedrock e avalie se vale eu trocar."*
+O [AVALIAR.md](AVALIAR.md) ensina o agente a testar nas suas próprias notas, contra o que você usa hoje, e a concluir que você deve ficar onde está, se for o caso.
 
 ## Instalar
 
