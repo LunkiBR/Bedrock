@@ -6,6 +6,7 @@ import type { Chegada, Evento, Notificacao, PassoHistorico } from './registro';
 import type { EdicaoPerfil, EstadoSessao, NovoPerfil } from './perfil';
 import type { EstadoIa, Provedor, SalvarIa, TestarIa } from './ia';
 import type { EstadoAtualizacao } from './atualizacao';
+import type { Acesso, ConflitoNuvem, EscolhaConflito, EstadoNuvem, NovoAcesso, PainelNuvem, PedidoLigar, ResultadoLigar } from './nuvem';
 import type { ResultadoDiagnostico } from './diagnostico';
 import type { EnvioFeedback, EstadoFeedback, PayloadFeedback, ResultadoFeedback } from './feedback';
 import type { EstadoGithub, InfoRepo, ListaPrs, PrDetalhe, PrLinha, ResultadoGithub } from './github';
@@ -39,6 +40,18 @@ export const CANAIS = {
   iaSalvar: 'ia:salvar',
   iaTestar: 'ia:testar',
   iaRemover: 'ia:remover',
+  nuvemEstado: 'nuvem:estado',
+  nuvemLigar: 'nuvem:ligar',
+  nuvemDesligar: 'nuvem:desligar',
+  nuvemAgora: 'nuvem:agora',
+  nuvemPainel: 'nuvem:painel',
+  nuvemDarAcesso: 'nuvem:dar-acesso',
+  nuvemRevogar: 'nuvem:revogar',
+  nuvemDesfazer: 'nuvem:desfazer',
+  nuvemConflitos: 'nuvem:conflitos',
+  nuvemResolver: 'nuvem:resolver',
+  nuvemReabrir: 'nuvem:reabrir',
+  copiarTexto: 'texto:copiar',
   sessao: 'perfil:sessao',
   entrar: 'perfil:entrar',
   criarPerfil: 'perfil:criar',
@@ -64,6 +77,7 @@ export const CANAIS = {
   telaCheia: 'janela:tela-cheia',
   mudou: 'base:mudou',
   avisou: 'avisos:mudou',
+  nuvemMudou: 'nuvem:mudou',
   atualizou: 'atualizacao:mudou'
 } as const;
 
@@ -117,6 +131,23 @@ export interface ApiBedrock {
   iaSalvar(s: SalvarIa): Promise<EstadoIa>;
   iaTestar(t: TestarIa): Promise<ResultadoTeste>;
   iaRemover(provedor: Provedor): Promise<EstadoIa>;
+  // O Bedrock na nuvem. A chave entra por nuvemLigar e nunca volta; nuvemAgora(true) confirma uma rodada que apagaria muito.
+  nuvemEstado(): Promise<EstadoNuvem>;
+  nuvemLigar(p: PedidoLigar): Promise<ResultadoLigar>;
+  nuvemDesligar(): Promise<EstadoNuvem>;
+  nuvemAgora(confirmarApagar: boolean): Promise<EstadoNuvem>;
+  // Quem pode entrar e o que os agentes gravaram, lidos do servidor na hora.
+  nuvemPainel(): Promise<PainelNuvem>;
+  // Devolve a chave (ou a senha do agente) para mostrar uma vez; nada a guarda.
+  nuvemDarAcesso(a: NovoAcesso): Promise<string>;
+  nuvemRevogar(a: Pick<Acesso, 'nome' | 'pode'>): Promise<void>;
+  nuvemDesfazer(gravacao: number): Promise<PainelNuvem>;
+  // Os lugares que mudaram nos dois lados. Resolver devolve o que desfaz a escolha (nuvemReabrir).
+  nuvemConflitos(): Promise<ConflitoNuvem[]>;
+  nuvemResolver(e: EscolhaConflito): Promise<string>;
+  nuvemReabrir(token: string): Promise<void>;
+  aoMudarNuvem(cb: (e: EstadoNuvem) => void): () => void;
+  copiarTexto(texto: string): Promise<void>;
   // A base mudou do lado do principal (uma fonte terminou de ler, a pasta, o agente). `chegada` diz quais entidades e de quem,
   // quando a mudança veio de fora; null quando foi o próprio app.
   aoMudar(cb: (b: Base, chegada: Chegada | null) => void): () => void;

@@ -29,14 +29,21 @@ const salvou = (l: LinhaAtividade): string | undefined => {
   return ({ decisao: t.decisao, fato: t.fato, em_aberto: t.pendencia } as Record<string, string>)[l.tipo];
 };
 
+// Quem gravou, pelo nome que a pessoa deu ao acesso na nuvem ("Claude do celular"). Aqui no computador vem o nome técnico
+// do programa (claude-code), que não diz nada: vale "O agente". De mais de um, também.
+function quemGravou(ls: LinhaAtividade[]): string {
+  const nomes = new Set(ls.map(l => (l.origem && !/^[a-z0-9_.-]+$/.test(l.origem) ? l.origem : null))), [n] = nomes;
+  return nomes.size === 1 && n ? n : tm().atividade.oAgente;
+}
+
 // Uma escrita do agente em palavras, para o histórico da entidade.
 export function rotuloDoAgente(l: LinhaAtividade): string {
   const o = salvou(l);
-  return o ? f(tm().atividade.agenteSalvou, { o, resumo: l.resumo }) : f(tm().atividade.agente, { resumo: l.resumo });
+  return o ? f(tm().atividade.agenteSalvou, { quem: quemGravou([l]), o, resumo: l.resumo }) : f(tm().atividade.agente, { quem: quemGravou([l]), resumo: l.resumo });
 }
 
 export const rotuloDasLinhas = (ls: LinhaAtividade[]): string =>
-  ls.length === 1 && ls[0] ? rotuloDoAgente(ls[0]) : plural(ls.length, tm().atividade.agenteFez);
+  ls.length === 1 && ls[0] ? rotuloDoAgente(ls[0]) : plural(ls.length, tm().atividade.agenteFez, { quem: quemGravou(ls) });
 
 // O aviso da barra: abre a primeira entidade que ainda existe.
 export function avisoDoAgente(ls: LinhaAtividade[], b: Base): NovaNotificacao {
@@ -45,14 +52,14 @@ export function avisoDoAgente(ls: LinhaAtividade[], b: Base): NovaNotificacao {
   const [l] = ls;
   if (ls.length !== 1 || !l) {
     const resto = ls.length - 3;
-    return { tipo: 'agente', titulo: plural(ls.length, tm().atividade.agenteFez), detalhe: ls.slice(0, 3).map(x => x.resumo).join(' · ') + (resto > 0 ? f(tm().atividade.eMais, { n: resto }) : ''), ...entidade };
+    return { tipo: 'agente', titulo: plural(ls.length, tm().atividade.agenteFez, { quem: quemGravou(ls) }), detalhe: ls.slice(0, 3).map(x => x.resumo).join(' · ') + (resto > 0 ? f(tm().atividade.eMais, { n: resto }) : ''), ...entidade };
   }
   const t = tm().atividade;
   const onde = l.titulo ?? (alvo ? b.entidades[alvo]?.titulo : undefined);
-  const o = salvou(l);
+  const o = salvou(l), quem = quemGravou(ls);
   return {
     tipo: 'agente',
-    titulo: o ? f(onde ? t.agenteSalvouEm : t.agenteSalvouSo, { o, onde: onde ?? '' }) : f(t.agenteAtualizou, { onde: onde ?? t.oBedrock }),
+    titulo: o ? f(onde ? t.agenteSalvouEm : t.agenteSalvouSo, { quem, o, onde: onde ?? '' }) : f(t.agenteAtualizou, { quem, onde: onde ?? t.oBedrock }),
     detalhe: l.resumo + (l.substituiu ? f(t.substituiu, { texto: l.substituiu }) : ''),
     ...entidade
   };

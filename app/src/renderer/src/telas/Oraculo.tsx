@@ -5,6 +5,8 @@ import { ESTADOS, HUE, type Base } from '@contrato/base';
 import { f as fmt, plural, useT } from '@/i18n';
 import { abrir, useLoja } from '@/loja';
 import { Markdown } from '@/ui/Markdown';
+import { Svg } from '@/ui/Svg';
+import { FECHAR } from '@/ui/icones-svg';
 import { COR_ESTADO, corFrenteCss, criarCena, type Cena, type EstadoCena } from '@/grafo/oraculo-cena';
 import {
   K_PESSOA, dataCurta, dataLonga, ehItem, grupoLigados, mesAno, nomeGrupo, oraculoDe, trilhaDe, unidadeDe,
@@ -30,7 +32,7 @@ export function Oraculo({ seletor }: { seletor: ReactNode }): ReactElement {
   const t = useT().oraculo;
   const claro = useClaro();
   const o = oraculoDe(base);
-  const raiz = useRef<HTMLDivElement>(null), tituloEl = useRef<HTMLDivElement>(null), topoEl = useRef<HTMLDivElement>(null), legendaEl = useRef<HTMLDivElement>(null);
+  const raiz = useRef<HTMLDivElement>(null), tituloEl = useRef<HTMLDivElement>(null), topoEl = useRef<HTMLDivElement>(null), legendaEl = useRef<HTMLDivElement>(null), coresEl = useRef<HTMLUListElement>(null);
   const cena = useRef<Cena | null>(null);
   const [e, setE] = useState<EstadoCena>(INICIAL);
   // O painel guarda o que mostrou por último: ao fechar ele se apaga, e o texto não some antes.
@@ -47,7 +49,7 @@ export function Oraculo({ seletor }: { seletor: ReactNode }): ReactElement {
       c = criarCena(o, el, {
         claro, reduz: reduzMovimento(),
         aoMudar: n => { setE(n); setVisto(v => ({ gi: n.grupoAberto >= 0 ? n.grupoAberto : v.gi, nota: n.notaSel >= 0 ? n.notaSel : n.grupoAberto >= 0 ? -1 : v.nota })); },
-        reservas: () => [tituloEl.current, topoEl.current, legendaEl.current]
+        reservas: () => [tituloEl.current, topoEl.current, legendaEl.current, coresEl.current]
       });
     } catch { setSemWebgl(true); return; }
     cena.current = c;
@@ -84,8 +86,15 @@ export function Oraculo({ seletor }: { seletor: ReactNode }): ReactElement {
         <button type="button" className="gr-chip" aria-expanded={legenda} aria-pressed={legenda} aria-controls="or-legenda" onClick={() => setLegenda(!legenda)}>{t.comoLer}</button>
       </div>
       {legenda && <Legenda ref={legendaEl} modo3={modo3} />}
+      {/* As frentes e as cores delas, sempre à vista: nas bases pequenas o anel mostra o nome das notas, e nas grandes nem todo nome cabe em volta. */}
+      <ul className="or-cores" ref={coresEl} aria-label={t.frentes} inert={e.painel}>
+        {o.frentes.map((x, k) => {
+          const f = o.ents[x] as Modelo['ents'][number];
+          return <li key={x}><button type="button" onClick={() => cena.current?.abrirFrente(k)}><i style={corVar(corFrenteCss(claro, HUE[f.cor ?? 'roxo']))} />{f.titulo}<span>{o.nItens[k]}</span></button></li>;
+        })}
+      </ul>
       <aside className={'or-painel' + (e.painel ? ' aberto' : '')} data-lado={e.lado ? 'd' : 'e'} aria-hidden={!e.painel} inert={!e.painel} aria-label={t.previa}>
-        <button type="button" className="or-fechar" aria-label={t.fechar} onClick={() => cena.current?.voltar()}>×</button>
+        <button type="button" className="icone-btn or-fechar" aria-label={t.fechar} onClick={() => cena.current?.voltar()}><Svg de={FECHAR} /></button>
         <div className="or-corpo" key={visto.nota >= 0 ? 'n' + visto.nota : 'g' + visto.gi}>
           {visto.nota >= 0 && ehItem(o, visto.nota) && <PainelNota o={o} i={visto.nota} cena={cena.current} claro={claro} />}
           {visto.nota < 0 && g && <PainelGrupo o={o} g={g} cena={cena.current} claro={claro} aba={aba} setAba={setAba} />}
@@ -104,6 +113,7 @@ function Legenda({ modo3, ref }: { modo3: boolean; ref: Ref<HTMLDivElement> }): 
         <ul>
           <li><span className="g">{[5, 9, 6, 11, 4].map((h, k) => <i key={k} className="barra" style={{ height: h }} />)}</span><span>{t.legendaNota}</span></li>
           <li><span className="g"><i className="arco" /></span><span>{t.legendaFrente}</span></li>
+          <li><span className="g"><i className="fita" /></span><span>{t.legendaFita}</span></li>
           <li>{luas()}<span>{t.legendaDecisoes}</span></li>
           <li><span className="g"><i className="tr" /></span><span>{t.legendaLink}</span></li>
           <li><span className="g"><i className="tr cit" /></span><span>{t.legendaCitacao}</span></li>
@@ -216,7 +226,7 @@ function PainelNota({ o, i, cena, claro }: { o: Modelo; i: number; cena: Cena | 
       <div className="or-meta" style={entra(2)}>{[tipo, trilhaDe(o, i, null), dataLonga(n.dia)].filter(Boolean).join(' · ')}</div>
       <div className="or-previa" style={entra(3)}>
         {n.texto ? <div className="or-texto"><Markdown src={n.texto} /></div> : <p className="or-vazio">{t.semTexto}</p>}
-        <button type="button" className="or-abrir" onClick={() => abrir(n.id)}>{t.abrirNota}</button>
+        <button type="button" className="btn or-abrir" onClick={() => abrir(n.id)}>{t.abrirNota}</button>
       </div>
       {ls.length > 0 && (
         <>

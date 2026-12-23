@@ -1,0 +1,49 @@
+/* O que o site tem a mais que o app: uma coluna só, sem barra lateral. Cores, fontes e peças são as de app.css, carregado antes. */
+body.site { min-height: 100vh; background: var(--placa); }
+.site header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--linha); background: var(--leito); }
+.site header .logo { padding: 0; align-self: center; text-decoration: none; }
+.site header form { display: flex; gap: 8px; }
+.site header .aj-campo { width: min(320px, 60vw); font-family: var(--ui); font-size: 15px; }
+.site nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.site nav a { color: var(--texto-2); text-decoration: none; }
+.site nav a:hover { color: var(--texto); }
+.site main.tela, .site footer { max-width: 856px; padding: 32px clamp(20px, 4vw, 48px); }
+.site footer { color: var(--texto-3); font-size: 14px; }
+.site main a:not(.btn, .logo) { color: var(--violeta); text-underline-offset: 3px; }
+.site main a.btn { display: inline-block; text-decoration: none; }
+.site h1 { font: 400 34px/1.15 var(--editorial); letter-spacing: -.01em; margin: 0 0 10px; overflow-wrap: anywhere; }
+.site h2 { font: 400 23px/1.2 var(--editorial); letter-spacing: -.01em; margin: 34px 0 10px; }
+.site p { margin: 0 0 12px; }
+.site .btn { font-size: 15px; padding: 9px 14px; }
+.site .rotulo code { font-size: 12.5px; color: var(--texto-2); }
+.site .acoes { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 14px 0; }
+.site .itens { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linha); }
+.site .itens li { padding: 10px 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+.site .itens .rotulo { display: block; margin-top: 2px; }
+.site .itens form { margin-top: 8px; }
+.site .itens ul { margin: 8px 0 0; padding-left: 20px; list-style: none; }
+.site .itens ul li { padding: 4px 0; border: 0; }
+.site .itens ul .rotulo, .site .itens > li > .rotulo:last-child { display: inline; margin-left: 6px; }
+.site .ficha { display: grid; gap: 16px; margin: 20px 0; }
+.site .ficha h2 { margin: 18px 0 0; }
+.site .ficha .btn { justify-self: start; }
+.site .fb-campo { display: grid; gap: 6px; }
+.site .fb-campo p { margin: 0; }
+.site .fb-campo label, .site legend { font: 600 15px var(--ui); color: var(--texto); padding: 0; }
+.site .fb-campo .aj-campo { width: 100%; height: 40px; font: 400 16px var(--ui); }
+.site .fb-campo textarea { min-height: 0; font-size: 16px; }
+.site fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+.site fieldset label { font: 400 16px/1.5 var(--ui); color: var(--texto-2); }
+.site fieldset input { accent-color: var(--violeta); }
+.site .caixa { margin: 0 0 18px; }
+.site .caixa h2 { margin-top: 0; }
+.site .caixa .ficha { margin-bottom: 0; }
+.site .caixa p:last-child { margin-bottom: 0; }
+.site .erro { border-color: var(--conflito); }
+.site .props { padding-bottom: 14px; margin-bottom: 14px; font-size: 15px; }
+.site span.citacao { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.site .entrar-caixa { margin: 8vh auto 0; }
+.site main:has(.entrar-caixa) { margin: 0 auto; }
+.site .md { margin-top: 24px; }
+.site .md > :first-child { margin-top: 0; }
+.site .cru { white-space: pre-wrap; overflow-wrap: anywhere; }

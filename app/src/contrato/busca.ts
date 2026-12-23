@@ -8,6 +8,7 @@ export const AfirmacaoBusca = z.object({
   tipo: z.enum(['decisao', 'em_aberto', 'fato']),
   texto: z.string(),
   data: z.string(),
+  quemDisse: z.string(),
   substituida: z.boolean(),
   trocadaPor: z.string().optional()
 });

@@ -6,8 +6,8 @@ import { f, plural, tt, useT } from '@/i18n';
 import { abrir, useChegou, useLoja, useNovo } from '@/loja';
 import { Svg } from '@/ui/Svg';
 import { IconeNo } from '@/ui/IconeNo';
-import { Peca, PECAS } from '@/ui/Peca';
-import { ATALHO, DOC, MAIS_G, SETA_D } from '@/ui/icones-svg';
+import { Ficha, PECAS } from '@/ui/Peca';
+import { ATALHO, NOTA, SETA_D, SOMA } from '@/ui/icones-svg';
 import { TIPOS_NOVO, idDaChave, ordenarArvore, paiDaChave, podeArrastar, prefixos, tituloLugar, type Origem, type TipoNovo } from './arvore';
 import { useCtxLado } from './contextoLado';
 import { cancelarCriacao, comecarCriacao, criarAgora, trocarTipo } from './criar';
@@ -16,10 +16,10 @@ import { renomear } from './acoes';
 
 // O ícone de uma coisa que ainda não existe: a folha, a inicial ou a peça (que já ganha a forma do nome, se houver).
 export function IconeNovo({ b, tipo, nome, ch }: { b: Base; tipo: TipoNovo; nome: string; ch: string }): ReactElement {
-  if (tipo === 'nota') return <Svg de={DOC} />;
+  if (tipo === 'nota') return <Svg de={NOTA} />;
   if (tipo === 'pessoa') return <span className="av-p" aria-hidden="true">{(nome || '?')[0]?.toUpperCase()}</span>;
   const slug = slugDe(nome), cor = achar(b, idDaChave(ch))?.cor ?? 'azul';
-  return <Peca chave={tipo === 'projeto' ? 'novo-projeto' : PECAS[slug] ? slug : undefined} cor={cor} projeto={tipo === 'projeto'} />;
+  return <Ficha chave={tipo === 'projeto' ? 'novo-projeto' : PECAS[slug] ? slug : undefined} cor={cor} projeto={tipo === 'projeto'} />;
 }
 
 // A linha que nasce na árvore: nome, tipo (Tab troca), aviso de repetido. Clicar fora com um nome cria, sem nome desiste.
@@ -140,7 +140,7 @@ function Linha({ e, cam, paiId, lista }: LinhaProps): ReactElement {
             : marca && <><i className={'ponto p-' + marca} title={ROTULO[marca]} /><span className="so-leitor">{ROTULO[marca]}</span></>}
           {fl.length > 0 && <span className="qtd" aria-label={plural(fl.length, t.itens)}>{fl.length}</span>}
         </button>}
-        {lugar && <button type="button" className="mais-no" tabIndex={-1} aria-label={f(t.criarEm, { nome: nomeDe(e) })} title={t.criarAqui} onClick={() => comecarCriacao('nota', chave)}><Svg de={MAIS_G} /></button>}
+        {lugar && <button type="button" className="mais-no" tabIndex={-1} aria-label={f(t.criarEm, { nome: nomeDe(e) })} title={t.criarAqui} onClick={() => comecarCriacao('nota', chave)}><Svg de={SOMA} /></button>}
       </div>
       {lugar && <div className="galho" inert={!aberto}><Ramo ids={fl.map(x => x.id)} cam={c} paiId={e.id} /></div>}
     </li>

@@ -1,104 +1,83 @@
-/* O grafo em faixas (telas/Grafo.tsx). Vem de design/grafo/faixas.html; as classes levam o prefixo gr- porque .frente, .lista e .mais já existem no app.
-   Movimento: as mesmas curvas e durações do estudo (research/movimento.md). */
-.grafo {
-  --laje: oklch(0.13 0.02 282); --ramo: var(--linha);
-  --e-move: cubic-bezier(.2, 0, 0, 1); --e-entra: cubic-bezier(.05, .7, .1, 1);
-  --t-acende: 120ms; --t-apaga: 180ms; --t-curto: 150ms; --t-medio: 240ms;
-  --ramo-alt: 32px;
-}
-[data-tema="rasa"] .grafo { --laje: oklch(0.88 0.012 285); }
+/* O grafo em faixas (telas/Grafo.tsx): um cartão por frente e os fios entre os projetos. As classes levam o prefixo gr- porque .frente e .lista já existem no app.
+   Movimento: as curvas e durações de :root (research/movimento.md); só opacidade e deslocamento. */
 .grafo button { text-align: left; }
-
-.gr-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 14px; }
-.gr-topo h2 { margin: 0; font: 400 34px/1.1 var(--editorial); letter-spacing: -.01em; }
-.gr-topo p { margin: 8px 0 0; max-width: 760px; font-size: 14.5px; line-height: 1.5; color: var(--texto-2); text-wrap: pretty; }
-.gr-topo b { font-weight: 650; color: var(--texto); }
-.gr-vazio { margin: 40px 0; color: var(--texto-3); }
+.gr-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--v24); padding-bottom: var(--v24); }
+.gr-topo h2 { margin: 0; font: 400 var(--letra-7)/1.1 var(--editorial); letter-spacing: -.01em; }
+.gr-topo p { margin: var(--v8) 0 0; max-width: 68ch; min-height: 3em; font-size: var(--letra-3); line-height: 1.5; color: var(--texto-2); text-wrap: pretty; }
+.gr-topo b { font-weight: 600; color: var(--texto); }
+.gr-vazio { display: grid; justify-items: start; gap: var(--v8); max-width: 46ch; margin: var(--v64) 0; }
+.gr-vazio .iso { width: 64px; height: 67px; margin-bottom: var(--v8); }
+.gr-vazio h2 { margin: 0; font: 400 var(--letra-7)/1.15 var(--editorial); letter-spacing: -.01em; }
+.gr-vazio p { margin: 0 0 var(--v12); color: var(--texto-2); }
 
 /* Filtro por técnica: uma linha, acima do que ele recorta. */
-.gr-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding-bottom: 16px; }
-.gr-filtro > span { margin-right: 4px; font: 600 12.5px var(--ui); color: var(--texto-3); }
-.gr-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 999px; background: var(--leito); font: 600 13px var(--ui); color: var(--texto-2); white-space: nowrap; cursor: pointer; transition: background var(--t-curto) var(--e-move), border-color var(--t-curto) var(--e-move), color var(--t-curto) var(--e-move); }
-.gr-chip:hover { background: var(--placa-alta); color: var(--texto); }
-.gr-chip[aria-pressed="true"] { background: color-mix(in oklch, var(--firme) 16%, var(--leito)); border-color: color-mix(in oklch, var(--firme) 65%, transparent); color: var(--texto); }
+.gr-filtro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v6); padding-bottom: var(--v24); }
+.gr-filtro > span { margin-right: var(--v6); font: 500 var(--letra-2) var(--ui); color: var(--texto-3); }
+.gr-chip { display: inline-flex; align-items: center; height: var(--alvo-p); padding: 0 var(--v12); border: 1px solid var(--linha); border-radius: 999px; background: var(--cartao); font: 500 var(--letra-2) var(--ui); color: var(--texto-2); white-space: nowrap; cursor: pointer; transition: border-color var(--t-acende) var(--e-move), color var(--t-acende) var(--e-move); }
+.gr-chip:hover { border-color: var(--linha-forte); color: var(--texto); }
+.gr-chip[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: var(--placa); }
+.gr-chip:disabled { opacity: .45; cursor: default; }
 
-/* Você no topo, ligado a cada frente por um barramento feito de bordas: um tronco, uma barra e um galho por coluna. */
-.gr-arvore { display: grid; gap: 0; }
-.gr-voce-linha { display: flex; justify-content: center; position: relative; }
-.gr-voce-linha::after { content: ""; position: absolute; left: 50%; top: 100%; height: calc(var(--ramo-alt) / 2); border-left: 1.5px solid var(--ramo); }
-.gr-voce { display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 10px; background: var(--leito); border: 1px solid var(--linha); border-radius: var(--canto-m); box-shadow: 0 4px 0 var(--laje); }
-.gr-voce .iso { width: 26px; height: 30px; flex: none; }
-.gr-trilha { overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
-.gr-frentes { display: flex; gap: 14px; min-width: 100%; height: clamp(320px, calc(100dvh - 400px), 640px); padding-top: var(--ramo-alt); }
-.gr-col { position: relative; flex: 1 0 212px; min-width: 0; transition: flex var(--t-medio) var(--e-move); }
-.gr-col::before { content: ""; position: absolute; left: 50%; top: calc(var(--ramo-alt) / -2); height: calc(var(--ramo-alt) / 2); border-left: 1.5px solid var(--ramo); }
-.gr-col::after { content: ""; position: absolute; top: calc(var(--ramo-alt) / -2); left: -7px; right: -7px; border-top: 1.5px solid var(--ramo); }
-.gr-col:first-child::after { left: 50%; }
-.gr-col:last-child::after { right: 50%; }
-.gr-col:only-child::after { display: none; }
-.com-aberta .gr-col { flex: 0 0 76px; }
-.com-aberta .gr-col.aberta { flex: 1 0 600px; }
-
-/* Cada frente é um cartão; overflow: clip e não hidden, para ele nunca rolar por dentro quando o foco cai num botão fora da vista. */
-.gr-frente { position: relative; height: 100%; overflow: clip; background: var(--leito); border: 1px solid var(--linha); border-radius: var(--canto-m); box-shadow: 0 4px 0 var(--laje); }
-.gr-cheia { height: 100%; min-width: 210px; display: grid; grid-template-rows: auto minmax(0, 1fr); transition: opacity var(--t-curto) var(--e-move) 100ms; }
-.aberta .gr-cheia { width: 100%; }
-.com-aberta .gr-col:not(.aberta) .gr-cheia { opacity: 0; pointer-events: none; transition: opacity 100ms var(--e-move); }
-.gr-cab { position: relative; border-bottom: 1px solid var(--linha); }
-.gr-cab-btn { width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 9px 16px; border: 0; border-radius: var(--canto-m) var(--canto-m) 0 0; background: none; color: inherit; cursor: pointer; transition: opacity var(--t-apaga) var(--e-move), background var(--t-curto) var(--e-move); }
-.aberta .gr-cab-btn { padding-right: 60px; }
-.gr-cab-btn:hover, .gr-proj:hover { background: var(--placa-alta); }
-.grafo .iso { display: block; flex: none; width: 32px; height: 37px; translate: 0 0; transition: translate var(--t-medio) var(--e-move); }
-.gr-cab-btn:hover .iso, .gr-tira:hover .iso { translate: 0 -2px; }
-.gr-fechar { position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--canto-p); background: none; color: var(--texto-2); cursor: pointer; opacity: 0; visibility: hidden; transition: opacity 100ms var(--e-move), visibility 0s 100ms, background var(--t-curto) var(--e-move); }
-.aberta .gr-fechar { opacity: 1; visibility: visible; transition: opacity var(--t-curto) var(--e-move) var(--t-medio), visibility 0s, background var(--t-curto) var(--e-move); }
-.gr-fechar:hover { background: var(--placa-alta); color: var(--texto); }
-.gr-fechar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* A mesa: as colunas de cartões por cima, os fios por baixo. O vão entre as colunas é onde os fios aparecem. */
+.gr-mesa { position: relative; display: grid; gap: var(--v24); }
+.gr-colunas { display: flex; align-items: flex-start; gap: 44px; }
+.gr-coluna { flex: 1 1 0; min-width: 0; max-width: 340px; display: grid; gap: var(--v24); }
+.gr-coluna:empty { display: none; }
+.gr-frente { position: relative; min-width: 0; padding: var(--v6); background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--canto-m); box-shadow: var(--sombra-1); }
+.gr-cab { display: flex; align-items: center; gap: var(--v8); padding-bottom: var(--v6); margin-bottom: var(--v6); border-bottom: 1px solid var(--linha); }
+.gr-cab-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--v12); padding: var(--v6) var(--v8); border: 0; border-radius: var(--canto-p); background: none; color: inherit; cursor: pointer; transition: opacity var(--t-apaga) var(--e-move), background var(--t-acende) var(--e-move); }
+.gr-cab-btn:hover, .gr-proj:hover, .gr-solta:hover { background: var(--fundo-hover); }
+.gr-cab-btn .iso { flex: none; width: 36px; height: 37px; transition: translate var(--t-medio) var(--e-move); }
+.gr-cab-btn:hover .iso { translate: 0 -2px; }
 .gr-txt { display: grid; min-width: 0; }
-.gr-nome { font: 600 14px/1.3 var(--ui); color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gr-cab .gr-nome, .gr-voce .gr-nome { font-size: 15.5px; font-weight: 650; }
-.gr-meta { font: 500 12px/1.35 var(--ui); color: var(--texto-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-nome { font: 500 var(--letra-3)/1.3 var(--ui); color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-cab .gr-nome { font: 400 var(--letra-5)/1.25 var(--editorial); letter-spacing: -.01em; }
+.gr-meta { font: 400 var(--letra-1)/1.4 var(--ui); color: var(--texto-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-sub { margin: 0; padding: var(--v8) var(--v8) var(--v4); font: 500 var(--letra-1) var(--ui); color: var(--texto-3); }
+.gr-proj { width: 100%; display: flex; align-items: center; gap: var(--v12); min-height: 44px; padding: var(--v4) var(--v8); border: 0; border-radius: var(--canto-p); background: none; color: inherit; cursor: pointer; transition: opacity var(--t-apaga) var(--e-move), background var(--t-acende) var(--e-move); }
+.gr-proj .ficha { width: 22px; height: 22px; }
+.gr-frente.aberta .gr-proj { display: grid; grid-template-columns: 22px minmax(0, 220px) minmax(0, 1fr); min-height: 52px; }
+.gr-frente.aberta .gr-cab { padding-right: var(--v6); }
+.gr-resumo { font: 400 var(--letra-2)/1.45 var(--ui); color: var(--texto-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* A tira de uma frente recolhida: a peça e o nome de pé. */
-.gr-tira { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 0 14px; border: 0; border-radius: var(--canto-m); background: none; color: inherit; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 100ms var(--e-move), background var(--t-curto) var(--e-move); }
-.com-aberta .gr-col:not(.aberta) .gr-tira { opacity: 1; pointer-events: auto; transition: opacity var(--t-curto) var(--e-move) var(--t-curto), background var(--t-curto) var(--e-move); }
-.gr-tira:hover { background: var(--placa-alta); }
-.gr-tira-nome { writing-mode: vertical-rl; font: 650 14.5px var(--ui); color: var(--texto); white-space: nowrap; }
+/* As frentes que só têm notas ficam numa linha, sem cartão vazio. */
+.gr-soltas > .gr-sub { padding: 0 0 var(--v8); }
+.gr-soltas > div { display: flex; flex-wrap: wrap; gap: var(--v8); }
+.gr-solta { display: inline-flex; align-items: center; gap: var(--v8); height: 36px; padding: 0 var(--v12) 0 var(--v8); border: 1px solid var(--linha); border-radius: var(--canto-p); background: var(--cartao); cursor: pointer; transition: border-color var(--t-acende) var(--e-move), background var(--t-acende) var(--e-move); }
 
-/* Projetos. Na frente aberta a linha cresce e mostra o resumo. O que rola na vertical esmaece embaixo enquanto há mais conteúdo (segue a rolagem, sem tempo). */
-.gr-lista { min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 6px 8px 8px; }
-.aberta .gr-lista { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
-@property --fim { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@keyframes gr-ate-o-fim { from { --fim: 28px; } to { --fim: 0px; } }
-.aberta .gr-lista { mask-image: linear-gradient(#000 calc(100% - var(--fim)), transparent); animation: gr-ate-o-fim linear both; animation-timeline: scroll(self); animation-range: calc(100% - 28px) 100%; }
-.gr-sub { padding: 10px 8px 4px; font: 700 11px var(--ui); letter-spacing: .07em; text-transform: uppercase; color: var(--texto-3); }
-.gr-proj { flex: none; width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; align-items: center; height: 46px; padding: 0 8px; border: 0; border-radius: var(--canto-p); background: none; color: inherit; cursor: pointer; transition: opacity var(--t-apaga) var(--e-move), background var(--t-curto) var(--e-move), height var(--t-medio) var(--e-move); }
-.gr-proj .iso { width: 28px; height: 32px; }
-.com-aberta .aberta .gr-proj { grid-template-columns: 32px minmax(0, 196px) minmax(0, 1fr); height: 66px; }
-.gr-resumo { display: none; }
-.com-aberta .aberta .gr-resumo { display: -webkit-box; padding-left: 20px; font: 400 13px/1.4 var(--ui); color: var(--texto-2); -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; animation: gr-entra var(--t-medio) var(--e-entra) both; animation-delay: calc(var(--i, 0) * 20ms); }
-@keyframes gr-entra { from { opacity: 0; translate: 8px 0; } }
+/* Os fios: discretos em repouso, e só os do projeto sob o mouse quando há um. */
+.gr-fios { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.gr-fios path { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.gr-fios g { opacity: .55; transition: opacity var(--t-apaga) var(--e-move); }
+.gr-fios .link path { stroke: var(--violeta); } .gr-fios .link circle { fill: var(--violeta); }
+.gr-fios .texto path { stroke: var(--texto-3); stroke-dasharray: 3 5; } .gr-fios .texto circle { fill: var(--texto-3); }
+.gr-fios .fraco { opacity: 0; }
+.gr-fios.calados g { opacity: 0; }
+.gr-fios.calados g.aceso { opacity: 1; transition-duration: var(--t-acende); }
+.gr-fios .aceso path { stroke-width: 2; }
+.gr-legenda { display: flex; flex-wrap: wrap; gap: var(--v6) var(--v24); margin: var(--v24) 0 0; font-size: var(--letra-2); color: var(--texto-3); }
+.gr-legenda span { display: inline-flex; align-items: center; gap: var(--v8); }
+.gr-legenda i { width: 22px; border-top: 2px solid var(--violeta); }
+.gr-legenda .texto i { border-top: 2px dashed var(--texto-3); }
 
 /* Quem conta acende e diz por quê, no próprio rótulo; o resto apaga. A ida (120 ms) é mais curta que a volta (180 ms), para varrer a lista sem piscar. */
-.gr-proj.liga-link .gr-meta { color: var(--violeta); font-weight: 700; }
-.gr-proj.liga-texto .gr-meta { color: var(--incerto); font-weight: 700; }
-.gr-proj.tem-tec .gr-meta { color: var(--firme); font-weight: 700; }
-.gr-proj.liga-link { background: color-mix(in oklch, var(--violeta) 14%, transparent); }
-.gr-proj.liga-texto { background: color-mix(in oklch, var(--incerto) 12%, transparent); }
-.gr-proj.tem-tec { background: color-mix(in oklch, var(--firme) 14%, transparent); }
-.apagado:not(.gr-tira) { opacity: .3; transition-duration: var(--t-acende), var(--t-curto), var(--t-curto); }
-.gr-tira .iso, .gr-tira-nome { transition: opacity var(--t-apaga) var(--e-move), translate var(--t-medio) var(--e-move); }
-.gr-tira.apagado .iso, .gr-tira.apagado .gr-tira-nome { opacity: .3; }
+.gr-proj.liga-link .gr-meta { color: var(--violeta); font-weight: 500; }
+.gr-proj.liga-texto .gr-meta { color: var(--texto-2); font-weight: 500; }
+.gr-proj.tem-tec .gr-meta { color: var(--firme); font-weight: 500; }
+.gr-proj.liga-link { background: color-mix(in oklch, var(--violeta) 10%, transparent); }
+.gr-proj.liga-texto { background: var(--fundo-hover); }
+.gr-proj.tem-tec { background: color-mix(in oklch, var(--firme) 10%, transparent); }
+.apagado { opacity: .5; transition-duration: var(--t-acende), var(--t-acende); }
 
 /* Dica ao lado da peça: a posição vem do script; só a aparição anima. */
-.gr-dica { position: fixed; z-index: 40; left: 0; top: 0; width: max-content; max-width: 340px; display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--placa-alta); box-shadow: var(--sombra); pointer-events: none; animation: gr-dica var(--t-curto) var(--e-entra) both; }
+.gr-dica { position: fixed; z-index: 40; left: 0; top: 0; width: max-content; max-width: 340px; display: grid; gap: var(--v2); padding: var(--v12) var(--v16); border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--flutua); box-shadow: var(--sombra-2); pointer-events: none; animation: gr-dica var(--t-curto) var(--e-entra) both; }
 @keyframes gr-dica { from { opacity: 0; scale: .96; } }
-.gr-dica > b { font: 650 14.5px var(--ui); color: var(--texto); }
-.gr-dica > span { font: 500 12.5px var(--ui); color: var(--texto-3); }
-.gr-dica ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
-.gr-dica li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.4; color: var(--texto-2); }
-.gr-dica li i { align-self: center; border-top: 2px solid var(--violeta); }
-.gr-dica li.texto i { border-top: 2px dashed var(--incerto); }
-.gr-dica li b { font-weight: 650; color: var(--texto); }
-.gr-sem { margin-top: 4px; }
-.gr-sem-proj { margin: 10px 8px; font-size: 13px; color: var(--texto-3); }
+.gr-dica > b { font: 500 var(--letra-3) var(--ui); color: var(--texto); }
+.gr-dica > span { font: 400 var(--letra-2) var(--ui); color: var(--texto-3); }
+.gr-dica ul { list-style: none; margin: var(--v8) 0 0; padding: 0; display: grid; gap: var(--v6); }
+.gr-dica li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--v8); align-items: baseline; font-size: var(--letra-2); line-height: 1.4; color: var(--texto-2); }
+.gr-dica li i { align-self: start; margin-top: .65em; border-top: 2px solid var(--violeta); }
+.gr-dica li.texto i { border-top: 2px dashed var(--texto-3); }
+.gr-dica li b { font-weight: 500; color: var(--texto); }
+.gr-sem { margin-top: var(--v4); }
+@media (max-width: 640px) { .gr-topo { flex-direction: column; } .gr-frente.aberta .gr-proj { display: flex; } .gr-frente.aberta .gr-resumo { display: none; } }

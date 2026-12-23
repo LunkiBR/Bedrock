@@ -23,7 +23,7 @@ export const codigo: typeof ptTextos = {
     tentar: 'Try again',
     semPrs: 'This repository has no PRs yet.',
     grupos: { aberta: 'In progress', entrou: 'Merged', fechada: 'Closed without merging' },
-    vazio: 'Link this project to a GitHub repository to see its PRs in the project and inside notes. Bedrock is read-only: you never push, pull or do anything in Git.'
+    vazio: 'Link this project to a GitHub repository to follow here what is in progress. Bedrock only reads: nothing changes on GitHub.'
   },
   ligar: {
     rotuloLigou: 'Linked {projeto} to {repo}',

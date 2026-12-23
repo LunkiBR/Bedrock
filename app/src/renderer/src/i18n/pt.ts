@@ -10,6 +10,7 @@ import { ajustes } from './pt/ajustes';
 import { codigo } from './pt/codigo';
 import { fontes } from './pt/fontes';
 import { historico } from './pt/historico';
+import { nuvem } from './pt/nuvem';
 import { ui } from './pt/ui';
 
-export const pt = { shell, loja, telas, busca, grafo, oraculo, dominio, ajustes, codigo, fontes, historico, ui };
+export const pt = { shell, loja, telas, busca, grafo, oraculo, dominio, ajustes, codigo, fontes, historico, nuvem, ui };

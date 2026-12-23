@@ -1,4 +1,5 @@
 // As frases da tela Pendências: quando vence, há quanto tempo espera, quem registrou. Puras: o dia de hoje vem de quem chama (o do principal).
+import type { Base } from '@contrato/base';
 import type { Pendencia } from '@contrato/pendencias';
 import { f, plural, tt } from '@/i18n';
 
@@ -51,10 +52,15 @@ export function quandoLinha(p: Pendencia, hoje: string): string {
   return idade(p.data, hoje);
 }
 
+// Quem usa o Bedrock: o nome do perfil e o dono da base (o papel pessoal "Dono ...") com os apelidos.
+export const meusNomes = (b: Base, perfil: string): string[] =>
+  [perfil.trim().split(/\s+/)[0] ?? '', ...Object.values(b.entidades).filter(x => x.tipo === 'pessoa' && /^dono\b/i.test(x.papeis?.pessoal ?? '')).flatMap(x => [primeiroNome(x.titulo), ...(x.apelidos ?? [])])];
+
 // Quem registrou, como a pessoa lê: "você" quando é um dos nomes de quem usa o Bedrock (o nome do perfil, o do dono e os apelidos dele), "o agente" quando foi ele.
+// "Mari (agente)" é palavra da Mari que o agente anotou (mcp/dono.mjs): vale o nome dela.
 export function quemRegistrou(quemDisse: string, meusNomes: string[]): string {
-  const q = quemDisse.trim(), sem = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
-  if (meusNomes.some(n => n && sem(n) === sem(q))) return tt().telas.pend.voce;
+  const q = quemDisse.trim().replace(/ \(agente\)$/, ''), sem = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  if (sem(q) === 'dono' || meusNomes.some(n => n && sem(n) === sem(q))) return tt().telas.pend.voce;
   return sem(q) === 'agente' ? tt().telas.pend.oAgente : q;
 }
 

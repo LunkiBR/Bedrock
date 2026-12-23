@@ -19,6 +19,16 @@ export function lerDono(dir = dirConfig()) {
   } catch { return DONO_PADRAO; }
 }
 
+// Quem disse, na mão do agente: "Rita (agente)" é palavra da Rita que o agente anotou. Sem nome, a afirmação é do próprio agente.
+// O parêntese que vier no nome cai fora: só a tela e o deck assinam como "(Porteiro)" ou "(revisão da migração)".
+const MARCA = ' (agente)';
+export const peloAgente = quem => String(quem || '').endsWith(MARCA);
+export function assinar(quem) {
+  const nome = String(quem || '').replace(/\(.*$/s, '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  if (!nome || norm(nome) === 'agente') return 'agente';
+  return (ehDono(nome) ? lerDono().nome : nome) + MARCA;
+}
+
 // "dono" vale sempre; os nomes configurados valem inteiros, com ou sem um qualificador entre parênteses ("Rita (Porteiro)" é da Rita, "Rita Souza" só se estiver na lista).
 export function ehDono(quem, dono = lerDono()) {
   const q = norm(quem);

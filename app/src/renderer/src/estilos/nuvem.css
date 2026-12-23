@@ -1,0 +1,69 @@
+/* Nuvem: a seção das Configurações (ligar, quem entra) e a tela O que chegou (o que os agentes gravaram e os trechos com duas versões). */
+.nv-sub { display: flex; align-items: center; justify-content: space-between; gap: var(--v12); margin: var(--v24) 0 var(--v4); padding-top: var(--v16); border-top: 1px solid var(--linha); }
+.nv-sub h4 { margin: 0; font: 500 var(--letra-4) var(--ui); color: var(--texto); }
+.nv-sub p { margin: var(--v2) 0 0; font-size: var(--letra-3); line-height: 1.5; color: var(--texto-3); }
+/* Um aviso da nuvem: o que houve, em uma frase, e o que dá para fazer. */
+.nv-aviso { display: flex; align-items: center; gap: var(--v12); margin: 0 0 var(--v12); padding: var(--v12) var(--v12) var(--v12) var(--v16); border: 1px solid color-mix(in oklch, var(--incerto) 45%, var(--linha)); border-radius: var(--canto-m); font-size: var(--letra-3); line-height: 1.5; color: var(--texto-2); }
+.nv-aviso > div { flex: 1; min-width: 0; }
+.nv-aviso b { display: block; font-weight: 500; color: var(--texto); }
+.nv-aviso .ponto { align-self: flex-start; margin-top: var(--v6); }
+.nv-aviso.erro { border-color: color-mix(in oklch, var(--conflito) 45%, var(--linha)); }
+.nv-aviso .nv-acoes { flex: none; }
+.nv-acoes { display: flex; flex-wrap: wrap; gap: var(--v8); }
+.nv-form { display: grid; gap: var(--v8); margin: 0 0 var(--v12); padding: var(--v16); border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--leito); }
+.nv-form label, .nv-rot { font: 500 var(--letra-2) var(--ui); color: var(--texto-3); }
+.nv-form .aj-campo { width: 100%; background: var(--cartao); }
+.nv-form .aj-seg { justify-self: start; }
+.nv-form p { margin: 0; font-size: var(--letra-2); line-height: 1.55; color: var(--texto-3); }
+.nv-form p code, .nv-passos code { font: 500 var(--letra-2) var(--mono); color: var(--texto); overflow-wrap: anywhere; }
+.nv-form .nv-erro { color: var(--conflito); }
+.nv-form .nv-aviso { margin: 0; }
+.nv-segredo .btn { flex: none; }
+.nv-passos b { font-weight: 500; color: var(--texto); }
+.nv-par { display: flex; flex-wrap: wrap; gap: var(--v12) var(--v24); }
+.nv-par > div { display: grid; gap: var(--v6); align-content: start; }
+/* A chave que aparece uma vez só. */
+.nv-segredo { display: flex; align-items: center; gap: var(--v8); padding: var(--v8) var(--v8) var(--v8) var(--v12); border: 1px solid var(--linha); border-radius: var(--canto-p); background: var(--cartao); }
+.nv-segredo code { flex: 1; min-width: 0; font: 500 var(--letra-2)/1.5 var(--mono); color: var(--texto); overflow-wrap: anywhere; user-select: all; }
+.nv-passos { margin: 0; padding-left: var(--v24); display: grid; gap: var(--v6); font-size: var(--letra-3); line-height: 1.5; color: var(--texto-2); }
+.nv-lista { list-style: none; margin: 0; padding: 0; }
+.nv-lista li { display: flex; align-items: center; gap: var(--v12); min-height: 52px; padding: var(--v6) 0; }
+.nv-lista li + li { border-top: 1px solid color-mix(in oklch, var(--linha) 60%, transparent); }
+.nv-lista svg.ic { flex: none; color: var(--texto-3); }
+.nv-lista .aj-txt p { margin-top: var(--v2); }
+.nv-vazio { margin: var(--v8) 0 0; font-size: var(--letra-3); color: var(--texto-3); }
+.nv-fora { margin: 0 0 var(--v12); font-size: var(--letra-3); color: var(--texto-2); }
+.nv-fora summary { cursor: pointer; }
+.nv-fora > p:not(.chg-texto) { margin: var(--v8) 0 0; font-size: var(--letra-2); line-height: 1.5; color: var(--texto-3); }
+.chg-entrega { margin: var(--v16) 0 0; }
+.chg-entrega .chg-texto { margin-top: var(--v8); }
+.nv-fora ul { margin: var(--v8) 0 0; padding-left: var(--v16); display: grid; gap: var(--v4); font: 400 var(--letra-2)/1.5 var(--mono); color: var(--texto-3); overflow-wrap: anywhere; }
+
+/* O que chegou: a lista é a de Pendências; no painel, o antes e o depois, e as duas versões para escolher. */
+.pend-proj.chg-quem > svg { width: 16px; height: 16px; }
+.chg-estado { max-width: 1120px; margin-bottom: var(--v16); }
+.pend-linha.desfeita .pr-t { color: var(--texto-3); text-decoration: line-through; }
+.chg-bloco { margin: var(--v16) 0 0; }
+.chg-bloco > .nv-rot { display: block; margin-bottom: var(--v4); }
+.chg-texto { margin: 0; padding: var(--v12); border: 1px solid var(--linha); border-radius: var(--canto-p); background: var(--cartao); font-size: var(--letra-4); line-height: 1.55; color: var(--texto); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chg-texto.antes { background: none; color: var(--texto-3); }
+.chg-texto.vazio { font-style: italic; color: var(--texto-3); }
+.chg-escolha { display: grid; gap: var(--v8); margin: var(--v16) 0 0; padding: 0; border: 0; min-width: 0; }
+.chg-escolha legend { padding: 0; margin-bottom: var(--v8); font: 500 var(--letra-2) var(--ui); color: var(--texto-3); }
+.chg-lado { position: relative; display: grid; gap: var(--v6); padding: var(--v12) var(--v12) var(--v12) 40px; border: 1px solid var(--linha); border-radius: var(--canto-p); background: none; cursor: pointer; transition: border-color var(--t-acende) var(--curva), background var(--t-acende) var(--curva); }
+.chg-lado:hover { border-color: var(--linha-forte); }
+.chg-lado:has(input:checked) { border-color: var(--texto-2); background: var(--cartao); }
+.chg-lado:has(input:focus-visible) { outline: 2px solid var(--violeta); outline-offset: 2px; }
+.chg-lado input { position: absolute; top: var(--v12); left: var(--v12); width: 16px; height: 16px; margin: 0; accent-color: var(--texto); }
+.chg-lado .nv-rot { line-height: 16px; }
+.chg-lado:has(input:checked) .nv-rot { color: var(--texto); }
+.chg-lado .corpo { max-height: 220px; overflow-y: auto; font-size: var(--letra-4); line-height: 1.5; color: var(--texto-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chg-lado:has(input:checked) .corpo { color: var(--texto); }
+.chg-lado .corpo.vazio { font-style: italic; color: var(--texto-3); }
+
+/* Decisões e fatos de um projeto, com quem disse. */
+.afirma { list-style: none; margin: 0; padding: 0; }
+.afirma li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--v2) var(--v12); padding: var(--v12) 0; color: var(--texto); }
+.afirma li + li { border-top: 1px solid var(--linha); }
+.afirma svg { margin-top: var(--v4); color: var(--texto-3); }
+.afirma .quem-disse { grid-column: 2; font-size: var(--letra-2); color: var(--texto-3); }

@@ -10,7 +10,7 @@ function par(id: string): Par | null {
   const cab = document.querySelector<HTMLElement>(`.cabecalho-frente[data-ent="${e}"]`);
   const cartao = cab ?? document.querySelector<HTMLElement>(`.principal .frente[data-alvo="${e}"], .principal .cartao-band[data-alvo="${e}"]`);
   if (!cartao) return null;
-  const icone = cab ? (cab.firstElementChild as HTMLElement | null) : cartao.querySelector<HTMLElement>('.band, .iso');
+  const icone = cab ? (cab.firstElementChild as HTMLElement | null) : cartao.querySelector<HTMLElement>('.iso');
   const titulo = cartao.querySelector<HTMLElement>(cab ? 'h2' : '.nome');
   if (!icone || !titulo) return null;
   const r = icone.getBoundingClientRect();

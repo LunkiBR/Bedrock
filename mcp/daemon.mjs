@@ -79,6 +79,15 @@ const responder = (res, status, obj) => {
   res.end(corpo);
 };
 
+// Só programa local fala com o daemon. Página aberta no navegador manda Origin (até "null"); um domínio apontado para cá (DNS rebinding)
+// chega com outro Host; e exigir JSON tira o text/plain, que o navegador manda sem pedir licença.
+const HOSTS = [`127.0.0.1:${porta}`, `localhost:${porta}`];
+function recusar({ method, headers }) {
+  if (headers.origin !== undefined || !HOSTS.includes(headers.host)) return 403;
+  const semCorpo = headers['content-length'] === '0';
+  return method === 'POST' && !semCorpo && !/^application\/json\b/i.test(headers['content-type'] || '') ? 415 : 0;
+}
+
 let encerrando = false;
 function encerrarLimpo() {
   if (encerrando) return;
@@ -90,6 +99,8 @@ function encerrarLimpo() {
 }
 
 const srv = http.createServer(async (req, res) => {
+  const recusado = recusar(req);
+  if (recusado) return responder(res, recusado, { erro: 'o daemon do Bedrock só atende programas deste computador, em JSON' });
   tocarAtividade();
   try {
     const url = new URL(req.url, `http://127.0.0.1:${porta}`);

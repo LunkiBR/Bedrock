@@ -3,15 +3,9 @@ import type { ReactElement } from 'react';
 import { quadradinhos, urlRepo, type ChecksPr, type EstadoPr } from '@contrato/github';
 import { plural, tt, useT } from '@/i18n';
 import { Svg } from '@/ui/Svg';
-import { EXTERNO, IC_PR, IC_REPO } from '@/ui/icones-svg';
+import { EXTERNO, IC_CHECK, IC_PR, REPO } from '@/ui/icones-svg';
 import '@/estilos/codigo.css';
 
-const SVG_CK = (d: string): string => '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
-const IC_CHECK: Record<ChecksPr, string> = {
-  passaram: SVG_CK('<circle cx="8" cy="8" r="6"/><path d="m5.6 8.2 1.6 1.6 3.3-3.5"/>'),
-  rodando: SVG_CK('<circle cx="8" cy="8" r="6" stroke-dasharray="2.2 2.4"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/>'),
-  falharam: SVG_CK('<circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/>')
-};
 // Lido na hora do uso (o idioma pode mudar com o app aberto).
 export const ROT_CHECK: Record<ChecksPr, string> = {
   get passaram() { return tt().codigo.checks.passaram; },
@@ -60,7 +54,7 @@ export function LinkRepo({ nome, ramo }: { nome: string; ramo?: string | undefin
   const t = useT().codigo;
   return (
     <a className="repo-link" href={urlRepo(nome)} target="_blank" rel="noopener" title={t.pecas.abrirNoGithub}>
-      <Svg de={IC_REPO} />{nome}{ramo && <span className="repo-ramo">· {ramo}</span>}<Svg de={EXTERNO} />
+      <Svg de={REPO} />{nome}{ramo && <span className="repo-ramo">· {ramo}</span>}<Svg de={EXTERNO} />
     </a>
   );
 }

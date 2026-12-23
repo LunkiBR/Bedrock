@@ -6,7 +6,7 @@ import type { EstadoFeedback, PayloadFeedback, TipoFeedback } from '@contrato/fe
 import { useT } from '@/i18n';
 import { api, avisar, fecharFeedback, mensagemDe, useLoja } from '@/loja';
 import { Svg } from '@/ui/Svg';
-import { IC_FECHAR } from './icones-ajustes';
+import { FECHAR } from '@/ui/icones-svg';
 import '@/estilos/janela-ajustes.css';
 import '@/estilos/feedback.css';
 
@@ -174,7 +174,7 @@ export function Feedback(): ReactElement {
       <Portal>
         <Dialog.Positioner className="aj-fundo">
           <Dialog.Content className="fb-janela" aria-label={t.titulo} tabIndex={-1}>
-            <Dialog.CloseTrigger className="aj-fechar" aria-label={t.fechar}><Svg de={IC_FECHAR} /></Dialog.CloseTrigger>
+            <Dialog.CloseTrigger className="aj-fechar" aria-label={t.fechar}><Svg de={FECHAR} /></Dialog.CloseTrigger>
             {aberto && <ConteudoFeedback />}
           </Dialog.Content>
         </Dialog.Positioner>

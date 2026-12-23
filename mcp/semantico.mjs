@@ -148,7 +148,9 @@ export function criarSemantico({
     return valor;
   }
 
-  async function embedPassagens(textos, { lote = 16, onLote = null } = {}) {
+  // O ONNX ocupa o processo inteiro em cada lote, e uma busca espera por ele. Medido em 160 blocos longos: com 16, a busca leva 750 ms e a
+  // memória chega a 1,4 GB; com 4, 190 ms e 1,0 GB, no mesmo tempo total.
+  async function embedPassagens(textos, { lote = 4, onLote = null } = {}) {
     if (!textos.length) return { vetores: new Int8Array(0), dim };
     // Em indexação em massa (>24 blocos), usa pipeline temporário 4 threads no-spin e descarta após o lote;
     // em atualizações incrementais (anotar/escrever), reutiliza o pipeline 1-thread já residente.

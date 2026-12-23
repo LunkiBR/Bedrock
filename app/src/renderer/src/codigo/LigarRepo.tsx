@@ -8,7 +8,7 @@ import { api, mudar, useLoja } from '@/loja';
 import { f, tt, useT } from '@/i18n';
 import { Menu, MenuConteudo } from '@/ui/Menu';
 import { Svg } from '@/ui/Svg';
-import { IC_REPO } from '@/ui/icones-svg';
+import { REPO } from '@/ui/icones-svg';
 import { mensagemDe } from './carga';
 
 export async function ligarRepo(projeto: Entidade, nome: string): Promise<boolean> {
@@ -74,7 +74,7 @@ export function LigarRepo({ projeto }: { projeto: Entidade }): ReactElement {
           {carregando && seus === null && <p className="texto-menu">{t.lendo}</p>}
           {erroLista && <p className="texto-menu">{erroLista}</p>}
           {livres.length > 0 && <div className="rotulo">{t.seus}</div>}
-          {livres.map(r => <Menu.Item key={r} value={r}><Svg de={IC_REPO} /><span className="nome-ent">{r}</span></Menu.Item>)}
+          {livres.map(r => <Menu.Item key={r} value={r}><Svg de={REPO} /><span className="nome-ent">{r}</span></Menu.Item>)}
           {livres.length > 0 && <Menu.Separator className="sep" />}
           <Menu.Item value="__digitar"><span className="nome-ent">{t.digitar}</span></Menu.Item>
           <p className="texto-menu">{!carregando && !erroLista && seus !== null && seus.length === 0 ? t.semToken : ''}{t.soLe}</p>

@@ -4,34 +4,34 @@
 .ck.vazio { width: 15px; height: 15px; }
 
 /* A PR não tem descrição: uma linha quieta, sem caixa. */
-.pr-sem-descricao { max-width: 720px; margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; color: var(--texto-3); }
+.pr-sem-descricao { max-width: 720px; margin: 0 0 var(--v24); font-size: var(--letra-3); line-height: 1.5; color: var(--texto-3); }
 /* A descrição é texto puro; as quebras de linha dela ficam. */
 .pr-corpo { white-space: pre-line; overflow-wrap: anywhere; }
-.pr-cortada { margin: 12px 0 0; font-size: 13px; color: var(--texto-3); }
-.pr-cortada a { display: inline-flex; align-items: center; gap: 4px; color: var(--texto-2); }
+.pr-cortada { margin: var(--v12) 0 0; font-size: var(--letra-2); color: var(--texto-3); }
+.pr-cortada a { display: inline-flex; align-items: center; gap: var(--v4); color: var(--texto-2); }
 
 /* Ligar ao GitHub: escrever dono/nome na própria seção. */
-.ligar-form { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ligar-erro { flex-basis: 100%; margin: 0; font-size: 13.5px; color: var(--conflito); }
+.ligar-form { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--v8); }
+.ligar-erro { flex-basis: 100%; margin: 0; font-size: var(--letra-2); color: var(--conflito); }
 .ligar-form input, .gh-campo input {
-  flex: 1; min-width: 200px; max-width: 360px; height: 32px; padding: 0 10px; border: 1px solid var(--linha); border-radius: var(--canto-p);
-  background: var(--leito); color: var(--texto); font: 400 14px var(--mono);
+  flex: 1; min-width: 200px; max-width: 360px; height: 32px; padding: 0 var(--v12); border: 1px solid var(--linha); border-radius: var(--canto-p);
+  background: var(--leito); color: var(--texto); font: 400 var(--letra-3) var(--mono);
 }
 .ligar-form input:focus-visible, .gh-campo input:focus-visible { outline-offset: 1px; border-color: var(--texto-3); }
 .ligar-form input::placeholder, .gh-campo input::placeholder { color: var(--texto-3); }
 
 /* Configurações > GitHub: o campo do token abre embaixo da linha. */
-.gh-form { margin: 0 0 12px 48px; display: grid; gap: 8px; }
-.gh-form label { font: 500 13px var(--ui); color: var(--texto-3); }
-.gh-campo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.gh-tutorial, .gh-seguro { max-width: 600px; padding: 14px 16px; border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--leito); font-size: 13.5px; line-height: 1.55; color: var(--texto-2); }
-.gh-tutorial summary { cursor: pointer; font: 500 14px var(--ui); color: var(--texto); }
-.gh-tutorial ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.gh-form { margin: 0 0 var(--v12) var(--v48); display: grid; gap: var(--v8); }
+.gh-form label { font: 500 var(--letra-2) var(--ui); color: var(--texto-3); }
+.gh-campo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--v8); }
+.gh-tutorial, .gh-seguro { max-width: 600px; padding: var(--v12) var(--v16); border: 1px solid var(--linha); border-radius: var(--canto-m); background: var(--leito); font-size: var(--letra-2); line-height: 1.55; color: var(--texto-2); }
+.gh-tutorial summary { cursor: pointer; font: 500 var(--letra-3) var(--ui); color: var(--texto); }
+.gh-tutorial ol { margin: var(--v8) 0 0; padding-left: var(--v24); display: grid; gap: var(--v8); }
 .gh-tutorial a { color: var(--texto); }
-.gh-tutorial code { padding: 1px 5px; border-radius: 5px; background: var(--fundo-hover); font: 500 12.5px var(--mono); color: var(--texto); }
-.gh-seguro > b:first-child { display: block; margin-bottom: 6px; font: 500 14px var(--ui); color: var(--texto); }
-.gh-seguro ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-.gh-msg { margin: 0 0 12px 48px; font-size: 13.5px; color: var(--conflito); }
+.gh-tutorial code { padding: var(--v2) var(--v4); border-radius: 5px; background: var(--fundo-hover); font: 500 var(--letra-2) var(--mono); color: var(--texto); }
+.gh-seguro > b:first-child { display: block; margin-bottom: var(--v6); font: 500 var(--letra-3) var(--ui); color: var(--texto); }
+.gh-seguro ul { margin: 0; padding-left: var(--v16); display: grid; gap: var(--v4); }
+.gh-msg { margin: 0 0 var(--v12) var(--v48); font-size: var(--letra-2); color: var(--conflito); }
 .gh-form .gh-msg { margin: 0; }
 .gh-msg.ok { color: var(--firme); }
 

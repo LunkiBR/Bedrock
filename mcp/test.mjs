@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { avaliar, chamarModelo, lerEscolha, MODELOS, rodar } from './porteiro.mjs';
-import { ehDono, lerDono } from './dono.mjs';
+import { assinar, ehDono, lerDono, peloAgente } from './dono.mjs';
 import { versaoCodigo } from './versao.mjs';
 import { classificarPendencia, indicePessoas } from './pendencias.mjs';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -277,6 +278,9 @@ try {
     arguments: { nota: 'Roadmap', modo: 'substituir_trecho', de: 'Entregar v1', para: 'Entregar v1.1' },
   });
   assert.equal(rawEd.structuredContent?.diff?.depois, 'Entregar v1.1');
+  // O que parece código de substituição entra como foi escrito.
+  await client.callTool({ name: 'editar', arguments: { nota: 'Roadmap', modo: 'substituir_trecho', de: 'v1.1', para: "v1.1 por US$1 ($& e $')" } });
+  assert.match(readFileSync(join(pasta, 'Projetos', 'Atlas', 'Roadmap.md'), 'utf8'), /Entregar v1\.1 por US\$1 \(\$& e \$'\) com/);
 
   // 5. organizar: criar pessoa, atalho, renomear (wikilink + apelido), mover e lixeira reversível
   await client.callTool({ name: 'organizar', arguments: { acao: 'criar', tipo: 'pessoa', novoTitulo: 'Clara Lima', destino: 'Pessoas', cargo: 'PM', apelidos: ['Clarinha'] } });
@@ -325,7 +329,7 @@ try {
   // 8. Cada escrita que deu certo deixa uma linha em .bedrock/atividade.jsonl (o app vigia o arquivo); a recusada por segredo, não.
   const ativ = readFileSync(join(pasta, '.bedrock', 'atividade.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
   // 5 anotar que deram certo (fato, os dois títulos, a decisão nova e o substitui por id); os recusados não entram.
-  assert.deepEqual(ativ.map(l => l.ferramenta), [...Array(5).fill('anotar'), 'escrever', 'editar', ...Array(5).fill('organizar'), 'aplicar_revisao']);
+  assert.deepEqual(ativ.map(l => l.ferramenta), [...Array(5).fill('anotar'), 'escrever', 'editar', 'editar', ...Array(5).fill('organizar'), 'aplicar_revisao']);
   for (const l of ativ) {
     assert.match(l.quando, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/, 'hora local com fuso');
     assert.equal(l.origem, 'test-mcp-universal');
@@ -523,9 +527,31 @@ try {
   assert.match(textoDe(await client.callTool({ name: 'orientar', arguments: {} })), /\S/);
   assert.equal((await saude())?.codigo, versaoCodigo(), 'a ponte trocou o daemon antigo pelo do código no disco');
 
+  // Um site aberto no navegador não alcança o daemon: nem com Origin, nem por um domínio apontado para cá, nem com text/plain.
+  const bater = (headers, rota = '/anotar') => new Promise((ok, erro) => {
+    const r = request({ host: '127.0.0.1', port: porta, path: rota, method: 'POST', headers }, s => { s.resume(); ok(s.statusCode); });
+    r.on('error', erro);
+    r.end(JSON.stringify({ entidade: 'Atlas', nome: 'Atlas', texto: 'Gravado por um site.', tipo: 'fato' }));
+  });
+  const emJson = { 'content-type': 'application/json' };
+  assert.equal(await bater({ origin: 'https://site.exemplo', 'content-type': 'text/plain' }), 403);
+  assert.equal(await bater({ ...emJson, origin: 'null' }), 403);
+  assert.equal(await bater({ ...emJson, host: `site.exemplo:${porta}` }), 403);
+  assert.equal(await bater({ 'content-type': 'text/plain' }), 415);
+  assert.ok(!readFileSync(arqEstado, 'utf8').includes('Gravado por um site'), 'nada do site chegou à base');
+  assert.equal(await bater({ ...emJson, host: `localhost:${porta}` }, '/escopo'), 200, 'programa local segue atendido');
+
   // Rodar de novo não acha nada pendente e não chama o modelo.
   assert.equal((await rodar(pasta, { entidade: 'atlas', chamar, hoje })).entradas, 0);
   assert.equal(pedidos.length, 1);
+
+  // O que foi encerrado e volta a valer no mesmo dia, com o mesmo texto, é um registro novo; repetir o vigente não duplica
+  const dizer = async (texto, mais = {}) => (await client.callTool({ name: 'anotar', arguments: { entidade: 'Atlas', texto, tipo: 'fato', ...mais } })).structuredContent.id;
+  const sala1 = await dizer('A reunião é na sala azul.'), sala2 = await dizer('A reunião é na sala verde.', { substitui: sala1 }), sala3 = await dizer('A reunião é na sala azul.', { substitui: sala2 });
+  assert.notEqual(sala3, sala1);
+  assert.equal(await dizer('A reunião é na sala azul.'), sala3);
+  const salas = JSON.parse(readFileSync(join(pasta, '.bedrock', 'estado', 'atlas.json'), 'utf8')).agora.filter(x => /reunião é na sala/.test(x.texto));
+  assert.deepEqual(salas.map(x => [x.id, !x.validaAte]), [[sala3, true], [sala2, false], [sala1, false]]);
 
   // O gabarito: casa pelas chaves e conta os pares de fecha.
   const nota = avaliar({ entidade: 'atlas', entradas: [
@@ -893,7 +919,45 @@ try {
       assert.equal(lerDono().nome, 'Rita');
       for (const q of ['Rita', 'rita (Porteiro)', 'RÍTA (revisão da migração)', 'Rita Souza', 'dono']) assert.ok(ehDono(q), `${q} é o dono`);
       for (const q of ['Ritana', 'Rita Costa', 'Rita-Maria', 'Ana', '', undefined, 'agente']) assert.ok(!ehDono(q), `${q} não é o dono`);
+      // A assinatura do agente: o nome é de quem disse, a marca é de quem anotou, e ninguém se passa pelo deck.
+      assert.deepEqual([undefined, ' ', 'Agente', 'dono', 'rita souza', 'Rita (Porteiro)', 'Ana'].map(assinar), ['agente', 'agente', 'agente', 'Rita (agente)', 'Rita (agente)', 'Rita (agente)', 'Ana (agente)']);
+      assert.ok(peloAgente('Rita (agente)') && !peloAgente('Rita (Porteiro)') && !peloAgente('agente'));
     } finally { if (antes === undefined) delete process.env.BEDROCK_CONFIG; else process.env.BEDROCK_CONFIG = antes; }
+  }
+
+  // Quem disse: o anotar guarda e mostra; o Porteiro desmembra a palavra do dono, e só outra palavra dele a fecha sozinha.
+  {
+    const anota = async (texto, quem) => {
+      const r = await client.callTool({ name: 'anotar', arguments: { entidade: 'Atlas', texto, tipo: 'fato', ...(quem ? { quem } : {}) } });
+      return itemDe(lerEstado(), r.structuredContent.id).quemDisse;
+    };
+    assert.equal(await anota('O Atlas atende o turno da noite.', 'dono'), 'dono (agente)');
+    assert.equal(await anota('O Atlas ficou lento na medição de hoje.'), 'agente');
+    const esc = textoDe(await client.callTool({ name: 'escopo', arguments: { nome: 'Atlas' } }));
+    assert.match(esc, /\| dono\] O Atlas atende o turno da noite/);
+    assert.match(esc, /\| [\d-]+\] O Atlas ficou lento/, 'a do agente fica sem nome');
+
+    const pastaQ = join(baseTmp, 'QuemDisse');
+    const item = (id, quemDisse, texto) => ({ id, tipo: 'fato', texto, quemDisse, firmeza: 'dito', origem: 'lido', data: '2026-11-01', validaAte: null });
+    const parte = (id, quemDisse, texto) => ({ ...item(id, quemDisse, texto), origem: 'inferido', confianca: 'alta' });
+    const novos = [item('q-dono', 'dono (agente)', 'O caminhão agora sai às nove.'), item('q-agente', 'agente', 'Pelo registro, a doca fecha às seis.')];
+    for (const d of ['estado', 'linha']) mkdirSync(join(pastaQ, '.bedrock', d), { recursive: true });
+    writeFileSync(join(pastaQ, '.bedrock', 'entidades.json'), JSON.stringify({ entidades: {} }));
+    writeFileSync(join(pastaQ, '.bedrock', 'linha', 'q.jsonl'), novos.map(x => JSON.stringify(x)).join('\n') + '\n');
+    writeFileSync(join(pastaQ, '.bedrock', 'estado', 'q.json'), JSON.stringify({ versao: 1, projeto: 'q', titulo: 'Q', decisoes: [], emAberto: [], agora: [
+      ...novos, parte('q-hora', 'dono (agente)', 'O caminhão sai às oito.'), parte('q-doca', 'dono (agente)', 'A doca fecha às cinco.'), parte('q-deck', 'dono (Porteiro)', 'O caminhão é azul.'),
+    ] }));
+    const um = (ref, texto, fecha) => [{ ref, tipo: 'fato', texto, confianca: 'alta', fecha, motivo: 'mudou' }];
+    const r = await rodar(pastaQ, { entidade: 'q', hoje, chamar: async () => ({ uso: { entrada: 1, saida: 1 }, saida: { entradas: [
+      { entrada: 'q-dono', afirmacoes: um('b1', 'O caminhão sai às nove e é branco.', ['q-hora', 'q-deck']) },
+      { entrada: 'q-agente', afirmacoes: um('b2', 'A doca fecha às seis.', ['q-doca']) },
+    ] } }) });
+    assert.equal(r.entradas, 2, 'a palavra do dono que o agente anotou também é desmembrada');
+    const q = Object.fromEntries(JSON.parse(readFileSync(join(pastaQ, '.bedrock', 'estado', 'q.json'), 'utf8')).agora.map(x => [x.id, x.validaAte]));
+    assert.equal(q['q-hora'], '2026-11-01', 'o dono muda a própria palavra');
+    assert.equal(q['q-doca'], null, 'dedução do agente não fecha a palavra do dono');
+    assert.equal(q['q-deck'], null, 'o que o dono aprovou no deck só fecha com ele');
+    assert.equal(r.propostas, 2, 'os dois casos presos viram pergunta no deck');
   }
 
   // Pendências da base inteira: a regra pura (hoje fixo, quinta 2026-12-10) e a ferramenta sobre estados de verdade.
@@ -1079,6 +1143,24 @@ try {
       const frente = reg.raizFrentes.map(id => reg.entidades[id]).find(e => e.titulo === 'Pessoas');
       assert.ok(frente && frente.id !== 'pessoas' && frente.tipo === 'frente', 'a frente Pessoas ganhou outro id');
       assert.equal(frente.filhos.length, 1, 'a pessoa mora na frente nova');
+
+      // Nomes que só diferem na caixa são uma nota só, também no Linux; mudar só o acento ou a caixa muda o arquivo junto.
+      const usar = async (name, args) => { const x = await cliOcupado.callTool({ name, arguments: args }); assert.ok(!x.isError, textoDe(x)); return textoDe(x); };
+      const daReuniao = () => readdirSync(join(pastaOcupada, 'Trabalho', 'Pessoas')).filter(f => /^reuni/i.test(f));
+      await usar('escrever', { entidade: 'pessoas', titulo: 'Reuniao Geral', conteudo: 'primeira' });
+      assert.match(await usar('escrever', { entidade: 'pessoas', titulo: 'Reuniao geral', conteudo: 'segunda' }), /atualizada/);
+      assert.deepEqual(daReuniao(), ['Reuniao Geral.md']);
+      for (const novoTitulo of ['Reunião Geral', 'REUNIÃO GERAL']) {
+        await usar('organizar', { acao: 'renomear', alvo: 'pessoas/reuniao-geral', novoTitulo });
+        assert.deepEqual(daReuniao(), [`${novoTitulo}.md`]);
+        assert.equal(JSON.parse(readFileSync(join(pastaOcupada, '.bedrock', 'entidades.json'), 'utf8')).entidades['pessoas/reuniao-geral'].caminho, `Trabalho/Pessoas/${novoTitulo}.md`);
+      }
+
+      // Uma revisão com a entidade apontando para fora da base não grava fora dela.
+      const alvo = join(baseTmp, 'alvo.json'), antes = JSON.stringify({ lista: [{ id: 'k', texto: 't' }] });
+      writeFileSync(alvo, antes);
+      await cliOcupado.callTool({ name: 'aplicar_revisao', arguments: { decisoes: [{ uid: 'u', origemTipo: 'estado_item', entidadeId: '../../../alvo', campoEstado: 'lista', itemId: 'k', textoOriginal: 't', acao: 'confirmar' }] } });
+      assert.equal(readFileSync(alvo, 'utf8'), antes);
     } finally {
       await cliOcupado.close().catch(() => {});
       await encerrarDaemonsDe(pastaOcupada);

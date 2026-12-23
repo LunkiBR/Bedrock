@@ -1,19 +1,19 @@
 /* Avisos na barra e o histórico de cada entidade. Fora do protótipo: seguem o .menu, o .btn e o .rotulo dele. */
-.avisos-btn { display: inline-flex; align-items: center; gap: 7px; }
-.avisos-qtd { min-width: 18px; padding: 3px 5px; border-radius: 9px; background: var(--texto); color: var(--placa); font: 600 11px/1 var(--ui); font-variant-numeric: tabular-nums; text-align: center; }
+.avisos-btn { display: inline-flex; align-items: center; gap: var(--v6); }
+.avisos-qtd { min-width: 18px; padding: var(--v4) var(--v4); border-radius: 9px; background: var(--texto); color: var(--placa); font: 600 var(--letra-1)/1 var(--ui); font-variant-numeric: tabular-nums; text-align: center; }
 .menu.avisos { width: 360px; }
 .menu.avisos .texto-menu { max-width: none; }
 .menu .aviso-item { align-items: flex-start; white-space: normal; }
-.menu .aviso-item .ponto { margin-top: 6px; }
+.menu .aviso-item .ponto { margin-top: var(--v6); }
 .p-novo { background: var(--texto); } .p-lido { background: var(--linha); }
-.aviso-texto { display: grid; gap: 3px; min-width: 0; }
+.aviso-texto { display: grid; gap: var(--v4); min-width: 0; }
 .aviso-titulo { overflow-wrap: anywhere; }
 .aviso-item.novo .aviso-titulo { color: var(--texto); font-weight: 500; }
-.aviso-detalhe { font-size: 13px; line-height: 1.4; color: var(--texto-3); overflow-wrap: anywhere; }
-.menu .aviso-item .onde { flex: none; padding-top: 1px; overflow: visible; white-space: nowrap; }
+.aviso-detalhe { font-size: var(--letra-2); line-height: 1.4; color: var(--texto-3); overflow-wrap: anywhere; }
+.menu .aviso-item .onde { flex: none; padding-top: var(--v2); overflow: visible; white-space: nowrap; }
 
 .historico ol { list-style: none; margin: 0; padding: 0; display: grid; }
-.historico li { display: grid; grid-template-columns: 7px 1fr auto; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--linha); color: var(--texto-2); }
+.historico li { display: grid; grid-template-columns: 7px 1fr auto; gap: var(--v12); align-items: baseline; padding: var(--v8) 0; border-top: 1px solid var(--linha); color: var(--texto-2); }
 .historico li:first-child { border-top: 0; }
 .historico li .ponto { transform: translateY(-1px); }
 .historico .campos { color: var(--texto-3); }

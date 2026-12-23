@@ -55,7 +55,8 @@ O Bedrock foi desenhado em torno disso:
 - 🗺️ **Frentes, projetos e pessoas:** trabalho, faculdade, clientes e pessoal viram frentes com projetos, notas, fontes e linha do tempo. Uma pessoa é um registro só, com vários apelidos e papéis diferentes em cada contexto.
 - 🤝 **O agente organiza, você decide:** ele cria, move (atualizando os links), renomeia (guardando o nome antigo como apelido) e arquiva. Toda gravação mostra o que mudou, o que se apaga vai para uma lixeira reversível, senhas e chaves conhecidas são bloqueadas antes de chegar ao disco, e o que é incerto vira cartão para você confirmar ou descartar.
 - 🗂️ **Sai do Obsidian sem risco:** o seu próprio agente lê os vaults, conversa com você e reorganiza tudo. Os vaults nunca são alterados.
-- 📁 **Arquivos de verdade, só seus:** Markdown em pastas e JSON no seu disco, sem nuvem nem conta, e o servidor funciona com o app fechado. Se você parar de usar o Bedrock, as notas continuam suas. Tudo o que pode usar a rede está listado em [SECURITY.md](SECURITY.md).
+- 📁 **Arquivos de verdade, só seus:** Markdown em pastas e JSON no seu disco, sem conta, e o servidor funciona com o app fechado. Se você parar de usar o Bedrock, as notas continuam suas. Tudo o que pode usar a rede está listado em [SECURITY.md](SECURITY.md).
+- ☁️ **Nuvem só se você quiser, e sua:** ponha mais uma cópia num servidor seu, e o Claude do celular ou um agente que só tem navegador lê e anota com o seu computador desligado. O app mostra quem pode entrar e tudo o que gravaram, com desfazer. Veja o [CLOUD.pt-BR.md](CLOUD.pt-BR.md).
 - 🔌 **Funciona com o seu agente:** Claude Desktop, Claude Code, Codex e Antigravity, e as ferramentas que usam o Antigravity, como o T3. O app (árvore, grafo, busca com <kbd>Ctrl</kbd> <kbd>K</kbd>, tema claro e escuro, perfis locais) vê a mesma base.
 
 **Não sabe se vale trocar?** Peça ao seu agente: *"Leia o AVALIAR.md do Bedrock e avalie se vale eu trocar."*
@@ -96,13 +97,14 @@ Se aparecer o mapa da sua base, deu certo.
 | App em português e em inglês | Importadores de qualquer pasta Markdown, do Notion e das sessões do Claude Code |
 | Migração do Obsidian | Primeira abertura que leva você ao primeiro resultado em minutos |
 | Atualização automática no Windows, com canal beta | Botões no app para conectar cada cliente de IA |
+| Nuvem opcional no seu próprio servidor, com sincronia e acesso por agente | O site dos agentes em inglês |
 | CI no Windows e no macOS em toda mudança | |
 
 ## Privacidade
 
-O Bedrock não tem nuvem nem conta online.
+O Bedrock não tem conta online nem servidor nosso.
 Suas notas ficam numa pasta do seu disco, e o servidor local escuta só em `127.0.0.1`.
-O Bedrock nunca envia as suas notas por conta própria.
+O Bedrock nunca envia as suas notas por conta própria: elas só saem do computador se você ligar o app a [um servidor seu](CLOUD.pt-BR.md), e só para ele.
 Duas coisas usam a rede sozinhas: o app instalado no Windows procura versão nova nos Releases deste repositório ao abrir e a cada hora, sem token nenhum, e o modelo de busca é baixado uma vez do Hugging Face na primeira busca.
 Nenhuma delas envia as suas notas.
 O seu agente de IA vê o que as ferramentas do Bedrock devolvem a ele, como em qualquer conversa com esse agente.

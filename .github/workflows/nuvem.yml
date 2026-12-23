@@ -1,0 +1,47 @@
+# A imagem da nuvem montada e usada de verdade. Só monta e testa: publicar no servidor é à mão, com o plano de research/nuvem.md.
+name: Nuvem
+
+on:
+  pull_request:
+    paths: ['nuvem/**', 'site/**', 'mcp/**', '.github/workflows/nuvem.yml']
+  push:
+    branches: [main, 'claude/bedrock-nuvem-*']
+    paths: ['nuvem/**', 'site/**', 'mcp/**', '.github/workflows/nuvem.yml']
+
+concurrency:
+  group: nuvem-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+        working-directory: mcp
+      - name: Montar a imagem
+        run: docker build -f nuvem/Dockerfile -t bedrock-nuvem .
+      # As mesmas travas do compose.yml: pasta do sistema só leitura, sem privilégio, 2 GB de memória.
+      - name: Subir e usar
+        run: |
+          mkdir -p dados && sudo chown 1000:1000 dados
+          docker run -d --name bedrock-nuvem --init --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges --memory 2g \
+            -p 127.0.0.1:8080:8080 -v "$PWD/dados:/dados" -e BEDROCK_ENDERECO=127.0.0.1:8080 bedrock-nuvem
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:8080/saude && break; sleep 1; done
+          docker exec bedrock-nuvem node nuvem/servidor.mjs token criar Fumaca --escopo dono --arquivo /dados/token
+          sudo cat dados/token > token
+          node nuvem/fumaca.mjs http://127.0.0.1:8080 token
+          docker stats --no-stream bedrock-nuvem
+          docker image ls bedrock-nuvem
+      - name: O que o contêiner disse
+        if: always()
+        run: docker logs --tail 50 bedrock-nuvem

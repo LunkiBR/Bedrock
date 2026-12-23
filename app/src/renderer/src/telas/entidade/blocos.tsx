@@ -6,6 +6,7 @@ import { ehNota, filhosDe } from '@/dominio';
 import { f, tt, useT } from '@/i18n';
 import { abrir, useLoja } from '@/loja';
 import { IconeNo } from '@/ui/IconeNo';
+import { Peca } from '@/ui/Peca';
 import { Svg } from '@/ui/Svg';
 import { ATALHO } from '@/ui/icones-svg';
 
@@ -72,7 +73,7 @@ export function SecaoSub({ x, ch }: { x: Entidade; ch: string[] }): ReactElement
   return (
     <section className="bloco-visao">
       <div className="sub-cab">
-        <button type="button" className="sub-titulo" onClick={() => abrir(x.id, ch)}><IconeNo e={x} /><h3>{x.titulo}</h3></button>
+        <button type="button" className="sub-titulo" onClick={() => abrir(x.id, ch)}><Peca chave={x.icone} cor={x.cor} projeto={x.tipo === 'projeto'} /><h3>{x.titulo}</h3></button>
         <Atalho y={x} ch={ch} />
       </div>
       {x.frase && <p className="sub-frase">{x.frase}</p>}

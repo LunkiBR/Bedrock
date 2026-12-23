@@ -1,12 +1,12 @@
 // A versão do código que o daemon roda, tirada dos arquivos que ele carrega: muda quando um deles muda no disco.
 // O daemon guarda a dele ao subir; a ponte (servidor.mjs) compara com a do disco e, se diferente, reinicia o daemon.
-// A ponte e os testes ficam de fora: mudar a ponte não pede daemon novo.
+// A ponte, as ferramentas dela e os testes ficam de fora: mudar a ponte não pede daemon novo.
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIR = import.meta.dirname;
-const FORA = new Set(['servidor.mjs', 'versao.mjs']);
+const FORA = new Set(['servidor.mjs', 'ferramentas.mjs', 'versao.mjs']);
 
 // shortcut: usa a data de modificação, não o conteúdo; um checkout sem mudança só custa um reinício a mais.
 export function versaoCodigo(dir = DIR) {

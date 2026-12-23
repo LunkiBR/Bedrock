@@ -1,21 +1,21 @@
-// Os cartões da frente (peça e nome) e as bands dos projetos, com a prévia e o "…". Usados na Início e na visão.
+// Os cartões da frente (peça e nome) e os dos projetos (capa de rocha, peça e nome), com a prévia e o "…". Usados na Início e na visão.
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement } from 'react';
-import { HUE, type Entidade } from '@contrato/base';
+import type { Entidade } from '@contrato/base';
 import { quandoMudou } from '@/dominio';
 import { f, plural, useT } from '@/i18n';
 import { abrir, useChegou, useNovo } from '@/loja';
 import { ICONE_MUD, rotuloMud, type Mudou } from '@/mudou';
+import { corteDe, estiloArte } from '@/ui/arte';
 import { Peca } from '@/ui/Peca';
 import { useAtiva } from '@/ui/Previa';
 import { Svg } from '@/ui/Svg';
 import { Opcoes } from './Opcoes';
 
-export const ATIV = { hoje: 1, semana: 0.6, parado: 0.22 } as const;
+export const ATIV = { hoje: 1, semana: 0.7, parado: 0.35 } as const;
 
-// O estilo da band: o matiz do projeto, a arte do mesmo nome e o quanto ela se acende pela atividade.
+// O estilo da capa: o matiz do projeto, o pedaço da rocha que é dele e o quanto os veios se acendem pela atividade.
 export function estiloBand(pr: Entidade): CSSProperties {
-  const cor = pr.cor ?? 'roxo';
-  return { '--h': HUE[cor], '--arte': 'url("' + new URL('bands/' + cor + '.png', document.baseURI).href + '")', '--ativ': ATIV[pr.atividade ?? 'semana'] } as CSSProperties;
+  return { ...estiloArte('arco', pr.cor ?? 'roxo'), '--corte': corteDe(pr.id), '--ativ': ATIV[pr.atividade ?? 'semana'] } as CSSProperties;
 }
 
 // Clicar (menos no "…" e no que mora fora do cartão, como o menu) ou Enter/Espaço no próprio cartão abre a entidade.
@@ -32,7 +32,7 @@ export const ativar = (id: string, caminho?: string[]) => ({
 function Sinal({ e }: { e: Entidade }): ReactElement {
   const t = useT().telas.cartao;
   const c = e.itens.filter(([s]) => s === 'conflito').length, i = e.itens.filter(([s]) => s === 'incerto').length;
-  if (c) return <span className="sinal atencao"><i className="ponto p-conflito" />{f(t.emConflito, { n: c })}</span>;
+  if (c) return <span className="sinal atencao"><i className="ponto p-conflito" />{plural(c, t.emConflito)}</span>;
   if (i) return <span className="sinal atencao"><i className="ponto p-incerto" />{plural(i, t.incertos)}</span>;
   return <span className="sinal">{f(t.mudou, { quando: quandoMudou(e.mudouEm) })}</span>;
 }
@@ -74,6 +74,7 @@ export function Band({ pr, caminho, mud }: { pr: Entidade; caminho?: string[] | 
   return (
     <div className={'cartao-band' + (ativa ? ' ativa' : '') + (novo ? ' novo' : '') + (chegou ? ' chegou' : '')} data-alvo={pr.id} role="button" tabIndex={0} aria-label={f(t.ariaProjeto, { nome: pr.titulo, quando }) + (novo ? t.novo : '')} aria-describedby="previa" {...ativar(pr.id, caminho)}>
       <div className="band" aria-hidden="true" style={estiloBand(pr)} />
+      <Peca chave={pr.icone} cor={pr.cor} projeto />
       <div className="corpo-band">
         <span className="nome">{pr.titulo}</span>
         <span className="quando">{quando}</span>

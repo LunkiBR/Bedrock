@@ -1,6 +1,8 @@
 // Controles à direita da barra: o painel Leitura (tamanho do texto e entrelinha) e o botão do tema.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useT } from '@/i18n';
+import { Svg } from '@/ui/Svg';
+import { LEITURA, LUA, SOL } from '@/ui/icones-svg';
 import { alternarTema, definirLeitura, px, useLeitura, useTema, virgula } from '@/telas/ajustes/leitura';
 
 export function Controles(): ReactElement {
@@ -31,8 +33,8 @@ export function Controles(): ReactElement {
 
   return (
     <>
-      <button type="button" className="btn" ref={botao} aria-expanded={aberto} aria-controls="leitura" onClick={() => setAberto(!aberto)}>{t.leitura}</button>
-      <button type="button" className="btn" onClick={() => void alternarTema()}>{tema === 'rasa' ? t.escuro : t.claro}</button>
+      <button type="button" className="icone-btn" ref={botao} aria-expanded={aberto} aria-controls="leitura" aria-label={t.leitura} title={t.leitura} onClick={() => setAberto(!aberto)}><Svg de={LEITURA} /></button>
+      <button type="button" className="icone-btn" aria-label={tema === 'rasa' ? t.escuro : t.claro} title={tema === 'rasa' ? t.escuro : t.claro} onClick={() => void alternarTema()}><Svg de={tema === 'rasa' ? LUA : SOL} /></button>
       <div className={'leitura' + (aberto ? ' aberta' : '')} id="leitura" role="dialog" aria-label={t.ajustesLeitura} ref={painel}>
         <label>{t.tamanhoTexto} <span className="mono">{px(corpo)}</span>
           <input type="range" min={14} max={22} step={1} value={corpo} onChange={ev => definirLeitura({ corpo: Number(ev.target.value) })} />

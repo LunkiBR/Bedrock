@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { useIdioma } from './i18n';
 import { iniciar } from './loja';
+import { Falha } from './shell/Falha';
 import { MAC, WIN } from './ui/teclas';
 
 // No Mac os semáforos ficam à esquerda e no Windows os botões ficam na barra de cima; em tela cheia eles somem.
@@ -29,4 +30,4 @@ function Raiz(): ReactElement {
   const idioma = useIdioma();
   return <StrictMode><App key={idioma} /></StrictMode>;
 }
-void iniciar().then(() => createRoot(raiz).render(<Raiz />));
+void iniciar().then(() => createRoot(raiz).render(<Raiz />), (erro: unknown) => createRoot(raiz).render(<Falha erro={erro} />));

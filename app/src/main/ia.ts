@@ -2,13 +2,13 @@
 // O Porteiro roda com o app fechado, então a chave não pode ficar no safeStorage do Electron, que só o app decifra:
 // fica cifrada pelo DPAPI do Windows, que qualquer processo deste usuário do Windows decifra e nenhum outro usuário.
 // Os arquivos ficam em ~/.config/bedrock/, fora da pasta do Bedrock (que é sincronizada e lida por agentes).
-import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { PROVEDORES, Provedor, type EstadoIa, type SalvarIa, type TestarIa } from '@contrato/ia';
 import type { ResultadoTeste } from '@contrato/ipc';
+import { powershell } from './cofre';
 import { f, tm } from './i18n';
 
 // shortcut: uma escolha e uma chave por usuário do Windows, comum a todos os perfis; separar por perfil quando um computador tiver duas pessoas.
@@ -21,18 +21,6 @@ export const arqChave = (dir: string, p: Provedor): string => join(dir, p === 'a
 const nomes = (p: Provedor): { nome: string; oNome: string; doNome: string } => ({ nome: PROVEDORES[p].nome, oNome: PROVEDORES[p].oNome, doNome: PROVEDORES[p].doNome });
 
 const disponivel = (): boolean => process.platform === 'win32';
-
-function powershell(script: string, env: Record<string, string>, entrada = ''): Promise<string> {
-  return new Promise((ok, falha) => {
-    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...process.env, ...env }, windowsHide: true });
-    let saida = '';
-    p.stdout.on('data', (d: Buffer) => { saida += d.toString('utf8'); });
-    p.on('error', falha);
-    p.on('close', cod => (cod === 0 ? ok(saida) : falha(new Error(tm().ia.cofreMudo))));
-    // A chave entra pela entrada padrão: nunca na linha de comando nem no ambiente, que outros processos podem ler.
-    p.stdin.end(entrada);
-  });
-}
 
 export async function estadoIa(dir = dirIa()): Promise<EstadoIa> {
   let provedor: Provedor = 'anthropic';

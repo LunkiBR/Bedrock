@@ -40,3 +40,10 @@ jobs:
         run: |
           npm ci
           npm test
+      - name: Site e nuvem
+        shell: bash
+        run: |
+          node site/test.mjs
+          node nuvem/test.mjs
+          # O roteiro do teste com os agentes só existe no bedrock-dev.
+          if [ -f site/test-roteiro.mjs ]; then node site/test-roteiro.mjs; fi

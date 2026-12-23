@@ -1,9 +1,9 @@
 // A entrada do app: escolher um perfil (com a senha, se ele tiver) ou criar um. Os perfis ficam só neste computador.
-import { useState, type CSSProperties, type FormEvent, type ReactElement } from 'react';
+import { useState, type FormEvent, type ReactElement } from 'react';
 import type { PerfilPublico } from '@contrato/perfil';
 import { criarPerfil, entrarPerfil, useLoja } from '@/loja';
 import { Avatar } from '@/ui/Avatar';
-import { useTema } from '@/telas/ajustes/leitura';
+import { estiloArte } from '@/ui/arte';
 import { useT } from '@/i18n';
 import '@/estilos/ajustes.css';
 import '@/estilos/entrar.css';
@@ -67,7 +67,6 @@ function ComSenha({ p, aoVoltar }: { p: PerfilPublico; aoVoltar: () => void }): 
 
 export function Entrar(): ReactElement {
   const t = useT().shell.entrar;
-  const rasa = useTema() === 'rasa';
   const perfis = useLoja(e => e.sessao?.perfis ?? []);
   const [modo, setModo] = useState<'escolher' | 'criar' | PerfilPublico>('escolher');
   const [erro, setErro] = useState<string | null>(null);
@@ -102,7 +101,7 @@ export function Entrar(): ReactElement {
   return (
     <div className="app entrar-app">
       <div className="janela-barra" />
-      <main className="entrar" style={{ '--arte': 'url("' + new URL('arte/orbita-marca' + (rasa ? '-clara' : '') + '.webp', document.baseURI).href + '")' } as CSSProperties}>
+      <main className="entrar" style={estiloArte('morro')}>
         <div className="entrar-caixa">
           <p className="logo" aria-hidden="true">bedrock</p>
           {corpo}

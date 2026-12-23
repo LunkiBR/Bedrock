@@ -6,6 +6,11 @@ export const shell: typeof ptTextos = {
     barraLateral: 'Sidebar', barraLateralDica: 'Sidebar (Ctrl B)', historico: 'Screen history',
     voltar: 'Back', voltarDica: 'Back (Alt ←)', avancar: 'Forward', avancarDica: 'Forward (Alt →)'
   },
+  falha: {
+    titulo: 'Bedrock could not open',
+    texto: 'Your notes are still in the folder, just as they were. This is what happened:',
+    denovo: 'Try again'
+  },
   entrar: {
     senhasDiferentes: 'The two passwords do not match.',
     primeiroTitulo: 'Create your profile', novoTitulo: 'New profile',
@@ -19,6 +24,7 @@ export const shell: typeof ptTextos = {
   lado: {
     navegacao: 'Navigation', bedrockInicio: 'Bedrock, home', inicio: 'Home', buscar: 'Search', buscarDica: 'Search (Ctrl K)',
     grafo: 'Graph', pendencias: 'Open items', entrada: 'Inbox',
+    chegou: 'What arrived', paraEscolher: { um: '{n} place to choose', outros: '{n} places to choose' },
     venceSemana: { um: '{n} due this week', outros: '{n} due this week' },
     criarDica: 'Create (Alt N)', novo: 'New', ordenar: 'Sort', recolherTudo: 'Collapse all', expandirTudo: 'Expand all',
     frentes: 'Fronts', novaFrente: 'New front', nenhumaFrente: 'No fronts yet', projetos: 'Projects', novoProjeto: 'New project'
@@ -36,7 +42,7 @@ export const shell: typeof ptTextos = {
     ajuda: 'Help and about', feedback: 'Send feedback', sair: 'Sign out of profile'
   },
   controles: {
-    leitura: 'Reading', escuro: 'Dark', claro: 'Light', ajustesLeitura: 'Reading settings', tamanhoTexto: 'Text size', entrelinha: 'Line spacing'
+    leitura: 'Reading', escuro: 'Use the dark theme', claro: 'Use the light theme', ajustesLeitura: 'Reading settings', tamanhoTexto: 'Text size', entrelinha: 'Line spacing'
   },
   aviso: { desfazer: 'Undo', fechar: 'Close' },
   feedback: {
@@ -77,7 +83,7 @@ export const shell: typeof ptTextos = {
     vazio: 'Nothing here. When a source finishes reading, or the agent needs you, the notification shows up here.', marcarLidos: 'Mark all as read'
   },
   trilha: {
-    inicio: 'Home', grafo: 'Graph', pendencias: 'Open items', ladoDe: 'Places next to {nome}', ladoDica: 'Places next to it', maisNiveis: '{n} more levels',
+    inicio: 'Home', grafo: 'Graph', pendencias: 'Open items', chegou: 'What arrived', ladoDe: 'Places next to {nome}', ladoDica: 'Places next to it', maisNiveis: '{n} more levels',
     niveisEscondidos: 'Hidden levels', voceEsta: 'You are in'
   },
   ramos: {

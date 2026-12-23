@@ -3,10 +3,10 @@
 // Painel não modal (role="dialog"): Esc ou clicar fora fecha e o foco volta à engrenagem.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import type { Base, Cor, Entidade } from '@contrato/base';
-import { filhosDe, lugaresDe } from '@/dominio';
+import { filhosDe, lugaresDe, quandoMudou } from '@/dominio';
 import { useT } from '@/i18n';
 import { useLoja } from '@/loja';
-import { PECAS, Peca } from '@/ui/Peca';
+import { Ficha, PECAS } from '@/ui/Peca';
 import { COR_CHAVES, alternarHierarquia, aplicarCorEIcone, corDe, iconesDo } from './mudancas';
 
 const Linha = ({ k, children, grupo }: { k: string; children: ReactNode; grupo?: string }): ReactElement => (
@@ -58,19 +58,18 @@ export function Config({ e, caminho, ancora, aoFechar }: { e: Entidade; caminho:
 
   return (
     <div className="config aberta" role="dialog" aria-label={t.propriedades} tabIndex={-1} ref={painel} style={{ position: 'fixed', outline: 'none' }}>
-      <div className="config-cab"><b>{t.propriedades}</b><span className="rotulo">{t.frontmatter}</span></div>
+      <div className="config-cab"><b>{t.propriedades}</b></div>
       <dl className="props">
         <Linha k={t.tipo}>{t.tipos[tipo]}</Linha>
         {e.atividade && <Linha k={t.atividade}>{t.atividades[e.atividade]}</Linha>}
-        <Linha k={t.atualizado}>{e.mudouEm.slice(0, 10)}</Linha>
-        <Linha k={t.tags}><span className="tag">#{caminho[0]}</span></Linha>
+        <Linha k={t.atualizado}>{quandoMudou(e.mudouEm)}</Linha>
         <Linha k={t.cor} grupo={t.corGrupo}>
           {COR_CHAVES.map(k => <button key={k} type="button" role="radio" className="cor" aria-checked={cor === k} aria-label={t.cores[k]} title={t.cores[k]} style={{ background: corDe(k) }} onClick={() => setCor(k)} />)}
         </Linha>
         <Linha k={t.icone} grupo={t.iconeGrupo}>
           {iconesDo(e).map(k => (
             <button key={k} type="button" role="radio" className="icone-op" aria-checked={formaDe(k) === formaDe(icone)} aria-label={nomeForma(k)} title={nomeForma(k)} onClick={() => setIcone(k)}>
-              <Peca chave={k} cor={cor} projeto={e.tipo === 'projeto'} />
+              <Ficha chave={k} cor={cor} projeto={e.tipo === 'projeto'} />
             </button>
           ))}
         </Linha>
@@ -78,7 +77,7 @@ export function Config({ e, caminho, ancora, aoFechar }: { e: Entidade; caminho:
         {temPessoas && (
           <Linha k={t.hierarquia}>
             <button type="button" className="chave" role="switch" aria-checked={!!e.hierarquia} aria-label={t.mostrarHierarquia} onClick={() => void alternarHierarquia(e)} />
-            <span className="rotulo">{e.hierarquia ? 'true' : 'false'}</span>
+            <span className="rotulo">{e.hierarquia ? t.mostrando : t.escondido}</span>
           </Linha>
         )}
       </dl>
@@ -88,7 +87,7 @@ export function Config({ e, caminho, ancora, aoFechar }: { e: Entidade; caminho:
           <button type="button" className="btn primario" onClick={() => void aplicarCorEIcone(e, cor, icone)}>{t.aplicar}</button>
         </div>
       )}
-      <div className="config-pe"><code>{arquivo}</code><br />{t.soAgenteLe} <code>ESTADO-ATUAL.md</code>, <code>INDEX.md</code> {t.e} <code>capturas.md</code>. {t.resumoVem}</div>
+      <div className="config-pe">{t.soAgenteLe} <code>{arquivo}</code></div>
     </div>
   );
 }

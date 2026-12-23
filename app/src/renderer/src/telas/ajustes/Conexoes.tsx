@@ -6,7 +6,7 @@ import { rico } from '@/ui/rico';
 import { AjustesGithub } from '@/codigo/AjustesGithub';
 import { ModeloIa } from './ModeloIa';
 import { Svg } from '@/ui/Svg';
-import { BRILHO, ICONES, NOTA, QUADRADO } from '@/ui/icones-svg';
+import { NOTA, PENA, QUADRADO, TOMADA } from '@/ui/icones-svg';
 import { Chave, EstadoAj, Linha } from './pecas';
 import { conectarVault } from './vault';
 
@@ -59,7 +59,7 @@ function Leitor(): ReactElement {
     : url ? <EstadoAj ok={false}>{t.naoTestado}</EstadoAj>
     : <EstadoAj ok={false}>{t.desligado}</EstadoAj>;
   return (
-    <Linha titulo={t.titulo} ic={<Svg de={ICONES.fontes} />}
+    <Linha titulo={t.titulo} ic={<Svg de={TOMADA} />}
       texto={rico(t.texto, { estado: <span role="status">{estado}</span> })}>
       <input className="aj-campo" type="url" inputMode="url" placeholder="http://localhost:8765" autoComplete="off" spellCheck={false}
         aria-label={t.rotulo} aria-invalid={invalido} value={rascunho ?? guardado}
@@ -74,7 +74,7 @@ function Sessoes(): ReactElement {
   const t = useT().ajustes.conexoes.sessoes;
   const lendo = useLoja(e => e.ajustes?.sessoesLendo ?? true);
   return (
-    <Linha titulo={t.titulo} ic={<Svg de={BRILHO} />}
+    <Linha titulo={t.titulo} ic={<Svg de={PENA} />}
       texto={rico(t.texto, { estado: <EstadoAj ok={lendo}>{lendo ? t.lendo : t.pausado}</EstadoAj> })}>
       <Chave ligada={lendo} rotulo={t.rotulo} onMudar={() => void salvarAjustes({ sessoesLendo: !lendo })} />
     </Linha>

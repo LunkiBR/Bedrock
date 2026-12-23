@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Ajustes, Base, MudancaEntrada } from '@contrato/base';
 import type { ApiBedrock } from '@contrato/ipc';
+import type { EstadoNuvem } from '@contrato/nuvem';
 import type { ListaPendencias } from '@contrato/pendencias';
 import type { Evento, Notificacao } from '@contrato/registro';
 import type { EdicaoPerfil, EstadoSessao, NovoPerfil } from '@contrato/perfil';
@@ -18,6 +19,7 @@ export type Vista =
   | { tipo: 'inicio' }
   | { tipo: 'grafo' }
   | { tipo: 'pendencias' }
+  | { tipo: 'chegou' }
   | { tipo: 'entidade'; id: string; caminho: string[]; secao?: string }
   | { tipo: 'pr'; repo: string; numero: number; de: string | null };
 
@@ -52,6 +54,8 @@ export interface Estado {
   // O que falta decidir, perguntar ou esperar em cada projeto (a tela Pendências e o número na lateral), e qual pendência está aberta no painel.
   pendencias: ListaPendencias | null;
   pendSel: string | null;
+  // O Bedrock na nuvem, opcional: ligada ou não, a última sincronia e quantos lugares esperam uma escolha.
+  nuvem: EstadoNuvem | null;
   // Há para onde voltar ou avançar no histórico de telas (os botões da barra).
   podeVoltar: boolean;
   podeAvancar: boolean;
@@ -67,7 +71,7 @@ function lerLargura(perfil: string | undefined): number {
   try { const n = Number(localStorage.getItem(chaveLargura(perfil))); return n ? limitarLargura(n) : LADO_LARGURA.padrao; } catch { return LADO_LARGURA.padrao; }
 }
 
-let estado: Estado = { sessao: null, base: null, ajustes: null, vista: { tipo: 'inicio' }, aviso: null, recentes: [], avisos: [], claroNoSistema: false, propriedades: false, janelaAjustes: null, janelaFeedback: false, ladoRecolhido: lerLadoSalvo(), ladoLargura: LADO_LARGURA.padrao, desde: [], abertoEm: {}, chegou: [], pendencias: null, pendSel: null, podeVoltar: false, podeAvancar: false };
+let estado: Estado = { sessao: null, base: null, ajustes: null, vista: { tipo: 'inicio' }, aviso: null, recentes: [], avisos: [], claroNoSistema: false, propriedades: false, janelaAjustes: null, janelaFeedback: false, ladoRecolhido: lerLadoSalvo(), ladoLargura: LADO_LARGURA.padrao, desde: [], abertoEm: {}, chegou: [], pendencias: null, pendSel: null, nuvem: null, podeVoltar: false, podeAvancar: false };
 
 const midiaClara = (): MediaQueryList => window.matchMedia('(prefers-color-scheme: light)');
 export const temaEfetivo = (t: Ajustes['tema'], claro: boolean): 'abissal' | 'rasa' => t === 'sistema' ? (claro ? 'rasa' : 'abissal') : t;
@@ -85,7 +89,7 @@ function definir(p: Partial<Estado>): void {
     if (voltarPilha.length > 60) voltarPilha.shift();
     avancarPilha.length = 0;
   }
-  if (p.sessao !== undefined) { voltarPilha.length = 0; avancarPilha.length = 0; } // outro perfil, outra história
+  if (p.sessao !== undefined) { voltarPilha.length = 0; avancarPilha.length = 0; desfaziveis.length = 0; } // outro perfil, outra história
   if (p.base && p.base !== estado.base) {
     if (!p.desde) agendarDesde();
     if (!p.pendencias) agendarPendencias();
@@ -112,8 +116,10 @@ export async function iniciar(): Promise<void> {
     if (estado.ajustes) aplicarAjustesNaPagina(estado.ajustes);
   });
   api().aoAvisar(l => definir({ avisos: l }));
+  api().aoMudarNuvem(nuvem => { if (estado.base) definir({ nuvem }); });
   api().aoMudar((b, c) => {
     const agente = c?.origem === 'agente';
+    for (let i = desfaziveis.length - 1; i >= 0; i--) if (!c || desfaziveis[i]?.ids.some(id => c.ids.includes(id))) desfaziveis.splice(i, 1);
     definir({ base: b, vista: vistaValida(estado.vista, b), ...(agente ? { chegou: [...new Set(c.ids.flatMap(id => [id, projetoDe(b, id) ?? id]))] } : {}) });
     if (agente) { clearTimeout(tChegou); tChegou = setTimeout(() => definir({ chegou: [] }), 1700); }
   });
@@ -174,8 +180,8 @@ function vistaValida(v: Vista, b: Base): Vista {
 async function abrirSessao(sessao: EstadoSessao, carregar: boolean): Promise<void> {
   if (!carregar) { definir({ sessao }); return; }
   // Os ajustes trazem a pasta do Bedrock do perfil.
-  const [base, avisos, ajustes, desde, pendencias] = await Promise.all([api().ler(), api().avisos(), api().lerAjustes(), api().desdeOntem(), api().pendencias().catch(() => null)]);
-  definir({ sessao, base, avisos, ajustes, desde, pendencias, pendSel: null, abertoEm: lerAbertos(sessao.atual?.id), ladoLargura: lerLargura(sessao.atual?.id), chegou: [], vista: { tipo: 'inicio' }, recentes: [], aviso: null });
+  const [base, avisos, ajustes, desde, pendencias, nuvem] = await Promise.all([api().ler(), api().avisos(), api().lerAjustes(), api().desdeOntem(), api().pendencias().catch(() => null), api().nuvemEstado()]);
+  definir({ sessao, base, avisos, ajustes, desde, pendencias, nuvem, pendSel: null, abertoEm: lerAbertos(sessao.atual?.id), ladoLargura: lerLargura(sessao.atual?.id), chegou: [], vista: { tipo: 'inicio' }, recentes: [], aviso: null });
 }
 
 export const mensagemDe = (e: unknown): string => e instanceof Error ? e.message.replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '') : String(e);
@@ -198,7 +204,7 @@ export const trocarSenha = (atual: string | null, nova: string | null): Promise<
 export async function sairPerfil(): Promise<void> {
   try {
     const sessao = await api().sair();
-    definir({ sessao, base: null, avisos: [], desde: [], pendencias: null, pendSel: null, abertoEm: {}, chegou: [], vista: { tipo: 'inicio' }, recentes: [], aviso: null });
+    definir({ sessao, base: null, avisos: [], desde: [], pendencias: null, nuvem: null, pendSel: null, abertoEm: {}, chegou: [], vista: { tipo: 'inicio' }, recentes: [], aviso: null });
   } catch (e) { falhou(e); }
 }
 
@@ -224,12 +230,24 @@ export function falhou(e: unknown): void {
   avisar({ titulo: tt().loja.naoDeuCerto, detalhe: mensagemDe(e), erro: true });
 }
 
+// As mudanças desta sessão que ainda dá para desfazer com Ctrl Z, da mais velha à mais nova. Quando alguém de fora (o agente, outro programa)
+// mexe numa entidade, o que se fez nela antes sai da fila: desfazer apagaria a mudança que chegou depois.
+const desfaziveis: { token: string; rotulo: string; ids: string[] }[] = [];
+
+export async function desfazerUltima(): Promise<void> {
+  const u = desfaziveis.at(-1);
+  if (!u) { avisar({ titulo: tt().loja.nadaADesfazer }); return; }
+  if (await desfazer(u.token)) avisar({ titulo: tt().loja.desfeito, detalhe: u.rotulo });
+}
+
 // Manda uma mudança ao principal. Com `aviso`, mostra o aviso com Desfazer.
 export async function mudar(m: MudancaEntrada, aviso?: { titulo: string; detalhe?: string }): Promise<boolean> {
   try {
     const r = await api().mudar(m);
     definir({ base: r.base, vista: vistaValida(estado.vista, r.base) });
-    if (aviso) avisar({ ...aviso, desfazer: () => desfazer(r.desfazer) });
+    desfaziveis.push({ token: r.desfazer, rotulo: m.rotulo, ids: Object.keys(m.entidades ?? {}) });
+    if (desfaziveis.length > 50) desfaziveis.shift();
+    if (aviso) avisar({ ...aviso, desfazer: async () => { await desfazer(r.desfazer); } });
     return true;
   } catch (e) {
     falhou(e);
@@ -237,14 +255,17 @@ export async function mudar(m: MudancaEntrada, aviso?: { titulo: string; detalhe
   }
 }
 
-export async function desfazer(token: string): Promise<void> {
+export async function desfazer(token: string): Promise<boolean> {
+  const i = desfaziveis.findIndex(x => x.token === token);
+  if (i >= 0) desfaziveis.splice(i, 1);
   try {
     const b = await api().desfazer(token);
     definir({ base: b, vista: vistaValida(estado.vista, b), aviso: null });
-  } catch (e) { falhou(e); }
+    return true;
+  } catch (e) { falhou(e); return false; }
 }
 
-export function trocarBase(b: Base): void { definir({ base: b, vista: { tipo: 'inicio' }, recentes: [] }); }
+export function trocarBase(b: Base): void { desfaziveis.length = 0; definir({ base: b, vista: { tipo: 'inicio' }, recentes: [] }); }
 
 // Quando há um bloco para voar (o cartão da entidade, ou o cabeçalho que se deixa), a troca roda dentro da transição e só acontece no quadro seguinte;
 // por isso o que precisa chegar junto com a vista vai em `junto`, e não depois da chamada.
@@ -284,6 +305,7 @@ export const voltar = (): void => viajar(voltarPilha, avancarPilha);
 export const avancar = (): void => viajar(avancarPilha, voltarPilha);
 export const irGrafo = (): void => comTransicao([], () => definir({ vista: { tipo: 'grafo' } }));
 export const irPendencias = (): void => comTransicao([], () => definir({ vista: { tipo: 'pendencias' } }));
+export const irChegou = (): void => comTransicao([], () => definir({ vista: { tipo: 'chegou' } }));
 export const selecionarPendencia = (id: string | null): void => definir({ pendSel: id });
 export const abrirAjustes = (secao = 'conta'): void => definir({ janelaAjustes: { secao, n: (estado.janelaAjustes?.n ?? 0) + 1 } });
 export const fecharAjustes = (): void => definir({ janelaAjustes: null });

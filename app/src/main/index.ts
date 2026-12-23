@@ -25,6 +25,9 @@ import { carregarToken, guardarToken, tokenAtual } from './github-token';
 import { Provedor, SalvarIa, TestarIa } from '@contrato/ia';
 import { estadoIa, removerChave, salvarIa, testarIa } from './ia';
 import { gravarCartoes, lerCartoes } from './chat';
+import { EscolhaConflito, NovoAcesso, PedidoLigar, PodeAcesso } from '@contrato/nuvem';
+import { Nuvem } from './nuvem';
+import { criarMotor } from './nuvem/motor';
 import { criarAtualizacao } from './atualizacao';
 import { criarRegistro, ligarRegistro, montarDiagnostico, type Ambiente } from './diagnostico';
 import { ResultadoDiagnostico } from '@contrato/diagnostico';
@@ -35,7 +38,7 @@ import { configurarIdioma, f as fmt, localeMain, plural, tm, validacaoTraduzida 
 // Os dados são do perfil aberto: nada é lido nem gravado antes de entrar num perfil.
 // Cada perfil tem a sua pasta do Bedrock (as notas em .md) e, no userData, a senha e o token do GitHub.
 const perfis = new Perfis(app.getPath('userData'));
-interface Sessao { id: string; armazem: Armazem; avisos: Avisos }
+interface Sessao { id: string; armazem: Armazem; avisos: Avisos; nuvem: Nuvem }
 let sessao: Sessao | null = null;
 const aberta = (): Sessao => { if (!sessao) throw new Error(tm().index.perfilPrimeiro); return sessao; };
 const arquivoAjustes = join(app.getPath('userData'), 'ajustes.json');
@@ -76,7 +79,7 @@ const pastaPadrao = (): string => (!app.isPackaged && process.env.BEDROCK_PASTA)
 
 // Abre a pasta do Bedrock de um perfil: o armazém vigia a pasta e os avisos moram em .bedrock.
 // A pasta de dados antiga do perfil (base.json) é convertida uma vez.
-async function abrirArmazem(id: string, pasta: string): Promise<Pick<Sessao, 'armazem' | 'avisos'>> {
+async function abrirArmazem(id: string, pasta: string): Promise<Omit<Sessao, 'id'>> {
   // O que chegou por fora vai à interface com os ids e a origem; o que o agente gravou vira também um aviso que abre a entidade.
   const armazem: Armazem = new Armazem(pasta, (b, chegou) => {
     const s = sessao;
@@ -89,7 +92,15 @@ async function abrirArmazem(id: string, pasta: string): Promise<Pick<Sessao, 'ar
   ligarDaemon(pasta).catch((e: unknown) => console.error('Bedrock: não consegui ligar o daemon do MCP', e));
   const avisos = new Avisos(join(armazem.interna, 'avisos.json'));
   await avisos.abrir();
-  return { armazem, avisos };
+  // Carregado à parte: num arquivo próprio, o cliente nunca se confunde com o programa que o Electron abriu e não roda a linha de comando dele.
+  const { dirDaNuvem } = await import('../../../nuvem/cliente.mjs');
+  const daqui = (): Sessao | null => (sessao?.armazem === armazem ? sessao : null);
+  const nuvem = new Nuvem({
+    armazem, dir: dirDaNuvem(pasta), motor: criarMotor(),
+    aoMudar: e => { if (daqui()) janela?.webContents.send(CANAIS.nuvemMudou, e); },
+    avisar: n => { const s = daqui(); if (s) notificar(s, n).catch((e: unknown) => console.error('Bedrock: não consegui avisar', e)); }
+  });
+  return { armazem, avisos, nuvem };
 }
 
 const devMod = Object.values(
@@ -200,6 +211,8 @@ async function entrar(id: string): Promise<void> {
   github.limpar();
   sessao = s;
   ajustes = { ...ajustes, pasta };
+  // A tela não espera a nuvem: o que ela souber chega por nuvemMudou.
+  s.nuvem.abrir().catch((e: unknown) => console.error('Bedrock: não consegui abrir a nuvem', e));
   // O token do perfil é o que baixa as versões novas.
   void atualizacao.procurar();
 }
@@ -208,6 +221,7 @@ async function sair(): Promise<void> {
   const s = sessao;
   sessao = null;
   ajustes = { ...ajustes, pasta: '' };
+  s?.nuvem.fechar();
   await s?.armazem.fechar();
   await carregarToken(null);
   github.limpar();
@@ -342,13 +356,15 @@ function registrar(): void {
     if (r.canceled || !pasta || !isAbsolute(pasta) || pasta === ajustes.pasta) return null;
     perfis.conferirPasta(s.id, pasta);
     const novo = await abrirArmazem(s.id, pasta);
-    const velho = s.armazem;
+    const { armazem: velho, nuvem: nuvemVelha } = s;
     Object.assign(s, novo);
+    nuvemVelha.fechar();
     await velho.fechar();
     await perfis.definirPasta(s.id, pasta);
     ajustes = { ...ajustes, pasta };
     avisar(s, s.armazem.atual());
     janela.webContents.send(CANAIS.avisou, s.avisos.todos());
+    await s.nuvem.abrir();
     return ajustes;
   });
   lidar(CANAIS.abrirPasta, async () => {
@@ -437,6 +453,24 @@ function registrar(): void {
   lidar(CANAIS.iaTestar, (t: unknown) => { aberta(); return testarIa(TestarIa.parse(t)); });
   lidar(CANAIS.iaRemover, (p: unknown) => { aberta(); return removerChave(Provedor.parse(p)); });
 
+  // O Bedrock na nuvem. A chave vai do campo para o cofre e não volta para a tela; o segredo de um acesso novo passa por ela uma vez.
+  lidar(CANAIS.nuvemEstado, () => aberta().nuvem.estado());
+  lidar(CANAIS.nuvemLigar, (p: unknown) => aberta().nuvem.ligar(PedidoLigar.parse(p)));
+  lidar(CANAIS.nuvemDesligar, () => aberta().nuvem.desligar());
+  lidar(CANAIS.nuvemAgora, (c: unknown) => aberta().nuvem.agora(z.boolean().parse(c)));
+  lidar(CANAIS.nuvemPainel, () => aberta().nuvem.painel());
+  lidar(CANAIS.nuvemDarAcesso, (a: unknown) => aberta().nuvem.darAcesso(NovoAcesso.parse(a)));
+  lidar(CANAIS.nuvemRevogar, (a: unknown) => aberta().nuvem.revogar(z.object({ nome: z.string().min(1).max(200), pode: PodeAcesso }).parse(a)));
+  lidar(CANAIS.nuvemDesfazer, (n: unknown) => aberta().nuvem.desfazer(z.number().int().positive().parse(n)));
+  lidar(CANAIS.nuvemConflitos, () => aberta().nuvem.conflitos());
+  lidar(CANAIS.nuvemResolver, async (e: unknown) => {
+    const s = aberta(), token = await s.nuvem.resolver(EscolhaConflito.parse(e));
+    avisar(s, s.armazem.atual());
+    return token;
+  });
+  lidar(CANAIS.nuvemReabrir, async (t: unknown) => { const s = aberta(); await s.nuvem.reabrir(z.uuid().parse(t)); avisar(s, s.armazem.atual()); });
+  lidar(CANAIS.copiarTexto, (t: unknown) => { clipboard.writeText(z.string().min(1).max(4000).parse(t)); });
+
   if (!app.isPackaged || import.meta.env.MAIN_VITE_FEED === 'dev') {
     devMod?.registrarDev?.({ lidar, urlFeedback: destinoFeedback, pastaPerfil: () => (sessao ? perfis.pastaDe(sessao.id) : null) });
   }
@@ -466,5 +500,5 @@ else {
     await criarJanela();
   });
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit', () => { void sessao?.armazem.fechar(); });
+  app.on('will-quit', () => { sessao?.nuvem.fechar(); void sessao?.armazem.fechar(); });
 }

@@ -43,11 +43,12 @@ export type Evento = z.infer<typeof Evento>;
 export const Chegada = z.object({ ids: z.array(z.string()), origem: z.enum(['agente', 'pasta']) });
 export type Chegada = z.infer<typeof Chegada>;
 
-// Um aviso dentro do app: uma fonte que terminou de ler ou falhou, um vault importado, uma versão nova do app e, depois, o que o agente quiser contar.
+// Um aviso dentro do app: uma fonte que terminou de ler ou falhou, um vault importado, uma versão nova do app, o que um agente gravou
+// e o que a nuvem pede (uma escolha, uma chave nova).
 export const Notificacao = z.object({
   id: z.string(),
   quando: z.iso.datetime(),
-  tipo: z.enum(['fonte', 'importacao', 'agente', 'atualizacao']),
+  tipo: z.enum(['fonte', 'importacao', 'agente', 'atualizacao', 'nuvem']),
   titulo: z.string().max(300),
   detalhe: z.string().max(2000).optional(),
   entidade: z.string().max(200).optional(),

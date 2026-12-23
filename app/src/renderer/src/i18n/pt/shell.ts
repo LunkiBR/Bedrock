@@ -4,6 +4,11 @@ export const shell = {
     barraLateral: 'Barra lateral', barraLateralDica: 'Barra lateral (Ctrl B)', historico: 'Histórico de telas',
     voltar: 'Voltar', voltarDica: 'Voltar (Alt ←)', avancar: 'Avançar', avancarDica: 'Avançar (Alt →)'
   },
+  falha: {
+    titulo: 'O Bedrock não conseguiu abrir',
+    texto: 'As suas notas continuam na pasta, do jeito que estavam. O motivo foi este:',
+    denovo: 'Tentar de novo'
+  },
   entrar: {
     senhasDiferentes: 'As duas senhas não são iguais.',
     primeiroTitulo: 'Crie o seu perfil', novoTitulo: 'Novo perfil',
@@ -17,6 +22,7 @@ export const shell = {
   lado: {
     navegacao: 'Navegação', bedrockInicio: 'Bedrock, início', inicio: 'Início', buscar: 'Buscar', buscarDica: 'Buscar (Ctrl K)',
     grafo: 'Grafo', pendencias: 'Pendências', entrada: 'Entrada',
+    chegou: 'O que chegou', paraEscolher: { um: '{n} lugar para escolher', outros: '{n} lugares para escolher' },
     venceSemana: { um: '{n} vence esta semana', outros: '{n} vencem esta semana' },
     criarDica: 'Criar (Alt N)', novo: 'Novo', ordenar: 'Ordenar', recolherTudo: 'Recolher tudo', expandirTudo: 'Expandir tudo',
     frentes: 'Frentes', novaFrente: 'Nova frente', nenhumaFrente: 'Nenhuma frente ainda', projetos: 'Projetos', novoProjeto: 'Novo projeto'
@@ -34,7 +40,7 @@ export const shell = {
     ajuda: 'Ajuda e sobre', feedback: 'Enviar feedback', sair: 'Sair do perfil'
   },
   controles: {
-    leitura: 'Leitura', escuro: 'Escuro', claro: 'Claro', ajustesLeitura: 'Ajustes de leitura', tamanhoTexto: 'Tamanho do texto', entrelinha: 'Entrelinha'
+    leitura: 'Leitura', escuro: 'Usar o tema escuro', claro: 'Usar o tema claro', ajustesLeitura: 'Ajustes de leitura', tamanhoTexto: 'Tamanho do texto', entrelinha: 'Entrelinha'
   },
   aviso: { desfazer: 'Desfazer', fechar: 'Fechar' },
   feedback: {
@@ -75,7 +81,7 @@ export const shell = {
     vazio: 'Nada por aqui. Quando uma fonte terminar de ler, ou o agente precisar de você, o aviso chega aqui.', marcarLidos: 'Marcar todos como lidos'
   },
   trilha: {
-    inicio: 'Início', grafo: 'Grafo', pendencias: 'Pendências', ladoDe: 'Lugares ao lado de {nome}', ladoDica: 'Lugares ao lado', maisNiveis: 'Mais {n} níveis',
+    inicio: 'Início', grafo: 'Grafo', pendencias: 'Pendências', chegou: 'O que chegou', ladoDe: 'Lugares ao lado de {nome}', ladoDica: 'Lugares ao lado', maisNiveis: 'Mais {n} níveis',
     niveisEscondidos: 'Níveis escondidos', voceEsta: 'Você está em'
   },
   ramos: {

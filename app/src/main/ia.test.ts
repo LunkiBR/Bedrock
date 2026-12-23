@@ -46,8 +46,8 @@ describe('modelo de IA do Porteiro', () => {
   });
 
   // O que o Porteiro lê: o arquivo do DPAPI que o "node porteiro.mjs chave" também grava.
-  // Fora da CI: no runner do GitHub o PowerShell não consegue cifrar com o DPAPI do usuário.
-  it.runIf(process.platform === 'win32' && !process.env.CI)('guarda cifrado pelo DPAPI, lê de volta e remove', async () => {
+  // No GitHub os testes rodam de dentro do PowerShell 7, que passa os módulos dele para o powershell.exe.
+  it.runIf(process.platform === 'win32')('guarda cifrado pelo DPAPI, lê de volta e remove', async () => {
     const dir = await novaPasta();
     const e = await salvarIa({ provedor: 'anthropic', chave: CHAVE }, dir);
     expect(e.provedor).toBe('anthropic');

@@ -7,7 +7,7 @@ export const ajustes: typeof ptTextos = {
     secoesRotulo: 'Settings sections',
     titulo: 'Settings',
     fechar: 'Close settings',
-    secoes: { conta: 'Account', aparencia: 'Appearance', conexoes: 'Connections', atalhos: 'Shortcuts', dados: 'Data', sobre: 'About' }
+    secoes: { conta: 'Account', aparencia: 'Appearance', conexoes: 'Connections', nuvem: 'Cloud', atalhos: 'Shortcuts', dados: 'Data', sobre: 'About' }
   },
   atalhos: {
     buscar: 'Search',

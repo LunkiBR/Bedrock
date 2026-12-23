@@ -7,8 +7,7 @@ import { f, useT } from '@/i18n';
 import { abrir, irInicio, useLoja } from '@/loja';
 import { Svg } from '@/ui/Svg';
 import { IconeNo } from '@/ui/IconeNo';
-import { CASA, OK, SETA_D } from '@/ui/icones-svg';
-import { GRAFO, PENDENCIAS } from './icones-lado';
+import { CASA, GRAFO, NUVEM, OK, PENDENCIAS, SETA_D } from '@/ui/icones-svg';
 import { irmaosNaTrilha, ordenarArvore } from './arvore';
 import { lerLado } from './estadoLado';
 import { Menu, MenuFlutuante } from './MenuFlutuante';
@@ -32,6 +31,7 @@ export function Trilha(): ReactElement {
   if (vista.tipo === 'inicio') conteudo = casa(true);
   else if (vista.tipo === 'grafo') conteudo = <>{casa(false)}<Sep /><span className="seg atual" aria-current="page"><Svg de={GRAFO} /><span>{t.grafo}</span></span></>;
   else if (vista.tipo === 'pendencias') conteudo = <>{casa(false)}<Sep /><span className="seg atual" aria-current="page"><Svg de={PENDENCIAS} /><span>{t.pendencias}</span></span></>;
+  else if (vista.tipo === 'chegou') conteudo = <>{casa(false)}<Sep /><span className="seg atual" aria-current="page"><Svg de={NUVEM} /><span>{t.chegou}</span></span></>;
   else {
     const c = vista.tipo === 'entidade' ? vista.caminho : vista.de ? caminhoDe(base, vista.de) : [];
     const n = c.length;

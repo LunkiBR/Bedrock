@@ -89,7 +89,7 @@ const pac: Base = {
   }
 };
 const dec = (id: string, texto: string, extra: Partial<AfirmacaoBusca> = {}): AfirmacaoBusca =>
-  ({ id, entidade: 'pac', tipo: 'decisao', texto, data: '2026-12-01', substituida: false, ...extra });
+  ({ id, entidade: 'pac', tipo: 'decisao', texto, data: '2026-12-01', quemDisse: 'Mari', substituida: false, ...extra });
 const afirmacoes = [
   dec('a1', 'O autocad-mcp roda no PC da sala', { data: '2026-11-20', substituida: true, trocadaPor: 'O autocad-mcp roda no notebook' }),
   dec('a2', 'O autocad-mcp roda no notebook', { data: '2026-12-02' }),

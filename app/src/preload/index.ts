@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { Base } from '@contrato/base';
 import type { Chegada, Notificacao } from '@contrato/registro';
 import type { EstadoAtualizacao } from '@contrato/atualizacao';
+import type { EstadoNuvem } from '@contrato/nuvem';
 import { CANAIS, type ApiBedrock } from '@contrato/ipc';
 
 const api: ApiBedrock = {
@@ -43,6 +44,23 @@ const api: ApiBedrock = {
   iaSalvar: s => ipcRenderer.invoke(CANAIS.iaSalvar, s),
   iaTestar: t => ipcRenderer.invoke(CANAIS.iaTestar, t),
   iaRemover: p => ipcRenderer.invoke(CANAIS.iaRemover, p),
+  nuvemEstado: () => ipcRenderer.invoke(CANAIS.nuvemEstado),
+  nuvemLigar: p => ipcRenderer.invoke(CANAIS.nuvemLigar, p),
+  nuvemDesligar: () => ipcRenderer.invoke(CANAIS.nuvemDesligar),
+  nuvemAgora: confirmar => ipcRenderer.invoke(CANAIS.nuvemAgora, confirmar),
+  nuvemPainel: () => ipcRenderer.invoke(CANAIS.nuvemPainel),
+  nuvemDarAcesso: a => ipcRenderer.invoke(CANAIS.nuvemDarAcesso, a),
+  nuvemRevogar: a => ipcRenderer.invoke(CANAIS.nuvemRevogar, a),
+  nuvemDesfazer: n => ipcRenderer.invoke(CANAIS.nuvemDesfazer, n),
+  nuvemConflitos: () => ipcRenderer.invoke(CANAIS.nuvemConflitos),
+  nuvemResolver: e => ipcRenderer.invoke(CANAIS.nuvemResolver, e),
+  nuvemReabrir: t => ipcRenderer.invoke(CANAIS.nuvemReabrir, t),
+  aoMudarNuvem: cb => {
+    const f = (_: unknown, e: EstadoNuvem) => cb(e);
+    ipcRenderer.on(CANAIS.nuvemMudou, f);
+    return () => ipcRenderer.off(CANAIS.nuvemMudou, f);
+  },
+  copiarTexto: t => ipcRenderer.invoke(CANAIS.copiarTexto, t),
   aoMudar: cb => {
     const f = (_: unknown, b: Base, c: Chegada | null) => cb(b, c ?? null);
     ipcRenderer.on(CANAIS.mudou, f);

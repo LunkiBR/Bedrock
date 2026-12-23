@@ -13,7 +13,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { escreverAtomico } from './escrita-atomica.mjs';
-import { dirConfig, ehDono, lerDono } from './dono.mjs';
+import { dirConfig, ehDono, lerDono, peloAgente } from './dono.mjs';
+import { registroMarkdown } from './registro.mjs';
 
 export const MODELO = 'claude-haiku-5-5';
 // Fora da pasta do Bedrock, que é sincronizada e lida por agentes. Os mesmos caminhos e formatos de app/src/main/ia.ts.
@@ -121,7 +122,8 @@ function salvarVisaoGeral(vg, hoje) {
 
 // ---------- Estado ----------
 
-const protegido = (vg, it) => doDono(it.quemDisse) || topicoDoDono(vg, it);
+// O que o dono disse e o agente só anotou, outra palavra do dono pode fechar; dedução do agente, não.
+const protegido = (vg, it, pai) => (doDono(it.quemDisse) && !(peloAgente(it.quemDisse) && doDono(pai.quemDisse))) || topicoDoDono(vg, it);
 
 function inserir(est, campo, item) {
   if (itensDo(est).some(x => x.id === item.id)) return;
@@ -204,37 +206,6 @@ export function decidirProposta(pasta, id, acao, contexto = '', hoje = hojeIso()
 }
 
 // ---------- O Registro-Decisoes: vista gerada do estado ----------
-
-const LISTAS = [['decisoes', 'Decisões'], ['agora', 'Fatos'], ['emAberto', 'Em aberto']];
-const recentes = l => [...(l || [])].sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-const umaLinha = t => String(t).replace(/\s+/g, ' ').trim();
-
-// O arquivo inteiro: as vigentes e, riscadas, as que deixaram de valer. A anotação desmembrada some: as partes dela estão na lista.
-export function registroMarkdown(est, { id, entidade, rotulo, hoje }) {
-  const partes = [
-    '---', `id: ${id}`, 'tipo: decisao', `entidade: ${entidade}`, 'vigencia: vigente', 'gerado: true', `atualizado: ${hoje}`,
-    `resumo: ${JSON.stringify(`Decisões, fatos e pendências de ${rotulo}, gerados do estado do projeto.`)}`, '---',
-    `# Registro de Decisões - ${rotulo}`, '',
-    `Gerado pelo Bedrock a partir de .bedrock/estado/${entidade}.json a cada mudança. Não edite aqui: o que mudar se anota, ou se revisa no deck. O que deixou de valer aparece riscado.`,
-  ];
-  for (const [campo, titulo] of LISTAS) {
-    const itens = recentes(est[campo]).filter(x => !x.desmembradaEm);
-    if (!itens.length) continue;
-    partes.push('', `## ${titulo}`);
-    for (const x of itens) partes.push(x.validaAte ? `- ~~[${x.data}] ${umaLinha(x.texto)}~~ (deixou de valer em ${x.validaAte})` : `- [${x.data}] ${umaLinha(x.texto)}`);
-  }
-  return partes.join('\n') + '\n';
-}
-
-// O que a busca indexa do Registro: só as vigentes, para nunca devolver o que deixou de valer.
-export function registroVigentes(est) {
-  const partes = [];
-  for (const [campo, titulo] of LISTAS) {
-    const itens = recentes(est[campo]).filter(x => !x.validaAte);
-    if (itens.length) partes.push(`## ${titulo}`, ...itens.map(x => `- [${x.data}] ${umaLinha(x.texto)}`), '');
-  }
-  return partes.join('\n');
-}
 
 // Reescreve o Registro que já existe para a entidade; quem cria o primeiro é o anotar.
 function atualizarRegistro(pasta, slug, est, hoje) {
@@ -424,7 +395,7 @@ function aplicarLote({ slug, est, vg, grupo, saida, hoje, propostas, limbo, regi
         const presos = [];
         for (const f of alvos) {
           const x = itensDo(est).find(i => i.id === f);
-          if (x && !x.validaAte) (protegido(vg, x) ? presos : livres).push(x);
+          if (x && !x.validaAte) (protegido(vg, x, pai) ? presos : livres).push(x);
         }
         if (livres[0]) novo.substitui = livres[0].id;
         const nota = anexar(vg, campo, novo);
@@ -454,11 +425,11 @@ async function rodarEntidade(pasta, slug, { chamar, hoje, lote, log }) {
   const porId = new Map(itensDo(est).map(x => [x.id, x]));
   // Toda anotação ainda inteira, inclusive a substituída: o anotar fecha a anotação inteira mesmo quando a substituta só corrige
   // um trecho, então ela é desmembrada também e a substituta fecha só as partes que corrige.
-  // Ficam como estão a já desmembrada, a do dono e a que o dono fechou no deck.
+  // Ficam como estão a já desmembrada, a que o dono escreveu ou aprovou (a que ele disse e o agente anotou entra) e a que ele fechou no deck.
   const peloDeck = new Set(passos.flatMap(p => (p.acao === 'descartar' ? [p.ref] : p.acao === 'atualizar' ? [p.substitui] : [])));
   const fila = passos.filter(p => {
     const it = porId.get(p.id);
-    return it && it.origem === 'lido' && !it.desmembradaEm && !doDono(it.quemDisse) && !peloDeck.has(it.id);
+    return it && it.origem === 'lido' && !it.desmembradaEm && (!doDono(it.quemDisse) || peloAgente(it.quemDisse)) && !peloDeck.has(it.id);
   }).map(passo => ({ passo, item: porId.get(passo.id) }));
   const soma = { entradas: 0, estado: 0, propostas: 0, limbo: 0, uso: { entrada: 0, saida: 0 } };
   for (let i = 0; i < fila.length; i += lote) {
@@ -572,6 +543,9 @@ export function avaliar(gabarito, registros) {
 
 // ---------- A chave (DPAPI do Windows) ----------
 
+// Sem herdar PSModulePath: aberto de dentro do PowerShell 7, o powershell.exe acharia os módulos do 7 e não conseguiria cifrar.
+const ambientePs = arq => ({ ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PSMODULEPATH')), BEDROCK_ARQ_CHAVE: arq });
+
 export function salvarChave(provedor = 'anthropic') {
   if (process.platform !== 'win32') throw new Error('o cofre do Porteiro v0 é o DPAPI do Windows');
   if (!Object.hasOwn(FORMATO_CHAVE, provedor)) throw new Error(`provedor desconhecido: ${provedor}`);
@@ -579,7 +553,7 @@ export function salvarChave(provedor = 'anthropic') {
   mkdirSync(DIR_IA, { recursive: true });
   const r = spawnSync('powershell.exe', ['-NoProfile', '-Command',
     "$s = Read-Host 'Cole a chave da API do Porteiro (nao aparece na tela)' -AsSecureString; ConvertFrom-SecureString $s | Set-Content -Encoding ascii -LiteralPath $env:BEDROCK_ARQ_CHAVE"],
-  { stdio: 'inherit', env: { ...process.env, BEDROCK_ARQ_CHAVE: ARQ_CHAVE } });
+  { stdio: 'inherit', env: ambientePs(ARQ_CHAVE) });
   if (r.status !== 0) throw new Error('a chave não foi gravada');
   lerChave(provedor);
   console.log(`Chave gravada com DPAPI em ${ARQ_CHAVE}: só o seu usuário do Windows decifra.`);
@@ -591,7 +565,7 @@ export function lerChave(provedor = 'anthropic') {
   if (!existsSync(ARQ_CHAVE)) throw new Error(`sem chave do ${provedor}: ponha em Configurações > Conexões > Modelo de IA, ou rode "node porteiro.mjs chave --provedor ${provedor}"`);
   const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
     '$s = Get-Content -LiteralPath $env:BEDROCK_ARQ_CHAVE | ConvertTo-SecureString; [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))'],
-  { encoding: 'utf8', env: { ...process.env, BEDROCK_ARQ_CHAVE: ARQ_CHAVE } });
+  { encoding: 'utf8', env: ambientePs(ARQ_CHAVE) });
   const chave = String(r.stdout || '').trim();
   if (r.status !== 0 || !FORMATO_CHAVE[provedor].test(chave)) throw new Error(`a chave gravada não decifrou como uma chave do ${provedor}`);
   return chave;

@@ -631,7 +631,7 @@
    "itens": [],
    "criadaEm": "2026-10-03T21:00:00.000Z",
    "mudouEm": "2026-12-03T20:00:00.000Z",
-   "conteudo": "# Pesquisa: segundos cérebros\n- Panorama de segundos cérebros e memória de agentes.\n"
+   "conteudo": "# Pesquisa: segundos cérebros\n- Panorama de segundos cérebros e memória de agentes.\n- As leituras ficam no [[Diário de leitura]].\n"
   },
   "bedrock/laco": {
    "id": "bedrock/laco",
@@ -657,7 +657,7 @@
    "itens": [],
    "criadaEm": "2026-10-03T21:00:00.000Z",
    "mudouEm": "2026-12-03T20:00:00.000Z",
-   "conteudo": "# O que testar\n- Perguntas para ver se o agente acha o que importa.\n"
+   "conteudo": "# O que testar\n- Perguntas para ver se o agente acha o que importa.\n- Um caso real para testar: a pesquisa da [[Forno Bom Pizzaria]].\n"
   },
   "forno/pesquisa": {
    "id": "forno/pesquisa",
@@ -670,7 +670,7 @@
    "itens": [],
    "criadaEm": "2026-10-03T21:00:00.000Z",
    "mudouEm": "2026-12-01T21:00:00.000Z",
-   "conteudo": "# Pesquisa\n- Delivery e retirada, combos e interface para idoso e criança.\n"
+   "conteudo": "# Pesquisa\n- Delivery e retirada, combos e interface para idoso e criança.\n- O caixa do dia segue o modelo do [[Farol Finanças]].\n- As fotos do cardápio podem usar as peças da Vela Estúdio.\n"
   },
   "entrada": {
    "id": "entrada",

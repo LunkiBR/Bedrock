@@ -3,14 +3,14 @@ import type { Base, Entidade } from '@contrato/base';
 import type { Evento, Quem } from '@contrato/registro';
 import { tt } from '@/i18n';
 import { caminhoDe } from './dominio';
-import { CIRCULO, LOSANGO, PAGINA, QUADRADO, RAMOS, VISTO } from './ui/icones-svg';
+import { CIRCULO, LOSANGO, OK, PAGINA, QUADRADO, RAMOS } from './ui/icones-svg';
 
 export type TipoMud = 'decisao' | 'substituida' | 'fato' | 'em_aberto' | 'nota' | 'estrutura' | 'revisao';
 export interface Mudou { pr: Entidade; quem: Quem; quando: string; itens: [TipoMud, string][]; n: number }
 
 // O ícone de cada tipo de mudança: decisão (losango), fato (quadrado), pendência (círculo), nota, estrutura e revisão.
 export const ICONE_MUD: Record<TipoMud, string> = {
-  decisao: LOSANGO, substituida: LOSANGO, fato: QUADRADO, em_aberto: CIRCULO, nota: PAGINA, estrutura: RAMOS, revisao: VISTO
+  decisao: LOSANGO, substituida: LOSANGO, fato: QUADRADO, em_aberto: CIRCULO, nota: PAGINA, estrutura: RAMOS, revisao: OK
 };
 // O rótulo de cada tipo, no idioma de agora ("Decisão: ", vazio para nota, estrutura e revisão).
 export const rotuloMud = (t: TipoMud): string => ((tt().dominio.mud as Partial<Record<TipoMud, string>>)[t] ?? '');

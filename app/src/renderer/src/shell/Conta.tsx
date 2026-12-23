@@ -4,10 +4,9 @@ import { useRef, type ReactElement } from 'react';
 import { Menu, MenuConteudo } from '@/ui/Menu';
 import { Avatar } from '@/ui/Avatar';
 import { Svg } from '@/ui/Svg';
-import { ICONES } from '@/ui/icones-svg';
+import { AJUDA, AJUSTES, CONTA, EXPANDIR, FEEDBACK, LUA, SAIR, SOL, TECLADO, TOMADA } from '@/ui/icones-svg';
 import { abrirAjustes, abrirFeedback, sairPerfil, useLoja } from '@/loja';
 import { alternarTema, useTema } from '@/telas/ajustes/leitura';
-import { IC_CONTA, IC_FEEDBACK, IC_SOBE_DESCE } from './icones-ajustes';
 import { teclas } from '@/ui/teclas';
 import { f, useT } from '@/i18n';
 
@@ -38,12 +37,12 @@ export function Conta({ compacta = false }: { compacta?: boolean }): ReactElemen
       finalFocusEl={() => (navegou.current ? document.body : null)} onOpenChange={d => { if (d.open) navegou.current = false; }}>
       <Menu.Trigger asChild>
         {compacta
-          ? <button type="button" className="trilho-item conta-trilho" aria-label={rotulo} title={p?.nome}>{p?.foto ? <Avatar foto={p.foto} tamanho={26} /> : <Svg de={IC_CONTA} />}</button>
+          ? <button type="button" className="trilho-item conta-trilho" aria-label={rotulo} title={p?.nome}>{p?.foto ? <Avatar foto={p.foto} tamanho={26} /> : <Svg de={CONTA} />}</button>
           : (
             <button type="button" className="conta" aria-label={rotulo}>
               <Avatar foto={p?.foto} tamanho={30} />
               <span className="quem"><b>{p?.nome}</b><small>{p?.email || t.perfilLocal}</small></span>
-              <Svg de={IC_SOBE_DESCE} className="seta-conta" />
+              <Svg de={EXPANDIR} className="seta-conta" />
             </button>
           )}
       </Menu.Trigger>
@@ -53,14 +52,14 @@ export function Conta({ compacta = false }: { compacta?: boolean }): ReactElemen
           <span><b>{p?.nome}</b><small>{p?.email || t.perfilLocalLongo}</small></span>
         </div>
         <Menu.Separator className="sep" />
-        <Menu.Item value="config"><Svg de={ICONES.config} />{t.configuracoes}<Chip teclas="Ctrl ," /></Menu.Item>
-        <Menu.Item value="atalhos"><Svg de={ICONES.atalhos} />{t.atalhos}<Chip teclas="Ctrl /" /></Menu.Item>
-        <Menu.Item value="fontes"><Svg de={ICONES.fontes} />{t.fontes}{ligadas > 0 && <span className="atalho">{ligadas}</span>}</Menu.Item>
-        <Menu.Item value="tema"><Svg de={rasa ? ICONES.tema : ICONES.sol} />{rasa ? t.temaEscuro : t.temaClaro}</Menu.Item>
-        <Menu.Item value="ajuda"><Svg de={ICONES.ajuda} />{t.ajuda}</Menu.Item>
-        <Menu.Item value="feedback"><Svg de={IC_FEEDBACK} />{t.feedback}</Menu.Item>
+        <Menu.Item value="config"><Svg de={AJUSTES} />{t.configuracoes}<Chip teclas="Ctrl ," /></Menu.Item>
+        <Menu.Item value="atalhos"><Svg de={TECLADO} />{t.atalhos}<Chip teclas="Ctrl /" /></Menu.Item>
+        <Menu.Item value="fontes"><Svg de={TOMADA} />{t.fontes}{ligadas > 0 && <span className="atalho">{ligadas}</span>}</Menu.Item>
+        <Menu.Item value="tema"><Svg de={rasa ? LUA : SOL} />{rasa ? t.temaEscuro : t.temaClaro}</Menu.Item>
+        <Menu.Item value="ajuda"><Svg de={AJUDA} />{t.ajuda}</Menu.Item>
+        <Menu.Item value="feedback"><Svg de={FEEDBACK} />{t.feedback}</Menu.Item>
         <Menu.Separator className="sep" />
-        <Menu.Item value="sair"><Svg de={ICONES.sair} />{t.sair}</Menu.Item>
+        <Menu.Item value="sair"><Svg de={SAIR} />{t.sair}</Menu.Item>
       </MenuConteudo>
     </Menu.Root>
   );

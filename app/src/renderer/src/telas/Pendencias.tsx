@@ -1,16 +1,16 @@
 // A tela Pendências: o que falta decidir, perguntar ou esperar em cada projeto, da base inteira e do mais urgente ao mais quieto.
 // Não é uma lista de tarefas: uma pendência fecha quando a decisão ou a resposta é registrada (o agente anota e a linha some).
 // A lista é a das PRs (prs-lista); clicar numa linha abre o painel ao lado com o que se sabe dela. O movimento segue research/movimento.md.
-import { useEffect, useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import type { Base } from '@contrato/base';
 import type { Pendencia } from '@contrato/pendencias';
 import { f, plural, useT } from '@/i18n';
 import { abrir, selecionarPendencia, useChegou, useLoja } from '@/loja';
-import { chaveDe, idade, prazoExtenso, primeiroNome, quandoLinha, quemRegistrou, restoDoTexto } from '@/pendencias';
-import { FECHAR, PENDENCIAS } from '@/shell/icones-lado';
+import { chaveDe, idade, meusNomes, prazoExtenso, quandoLinha, quemRegistrou, restoDoTexto } from '@/pendencias';
+import { FECHAR, PENDENCIAS } from '@/ui/icones-svg';
 import { IconeNo } from '@/ui/IconeNo';
 import { Svg } from '@/ui/Svg';
-import { SETA_D } from '@/ui/icones-svg';
+import { GrupoLista, andarNasLinhas, useEscFecha } from './lista';
 
 const GRUPOS = ['semana', 'aguardando', 'sem-prazo'] as const;
 // Quantas linhas cada grupo mostra de início, e quantas "e mais" revela por vez.
@@ -33,20 +33,12 @@ function Linha({ p, hoje, i }: { p: Pendencia; hoje: string; i: number }): React
 
 function Grupo({ titulo, itens, hoje, fechadoDeInicio }: { titulo: string; itens: Pendencia[]; hoje: string; fechadoDeInicio: boolean }): ReactElement {
   const t = useT().telas.pend;
-  const [fechado, setFechado] = useState(fechadoDeInicio);
   const [ver, setVer] = useState(A_VISTA);
   return (
-    <>
-      <button type="button" className="pr-grupo" aria-expanded={!fechado} onClick={() => setFechado(!fechado)}>
-        <Svg de={SETA_D} className="chev" /><span>{titulo}</span><span className="qtd-g">{itens.length}</span>
-      </button>
-      <div className="pend-corpo" data-fechado={fechado || undefined} inert={fechado}>
-        <div>
-          {itens.slice(0, ver).map((p, i) => <Linha key={chaveDe(p)} p={p} hoje={hoje} i={i} />)}
-          {itens.length > ver && <button type="button" className="pend-mais" onClick={() => setVer(ver + PASSO)}>{f(t.maisN, { n: itens.length - ver })}</button>}
-        </div>
-      </div>
-    </>
+    <GrupoLista titulo={titulo} n={itens.length} fechadoDeInicio={fechadoDeInicio}>
+      {itens.slice(0, ver).map((p, i) => <Linha key={chaveDe(p)} p={p} hoje={hoje} i={i} />)}
+      {itens.length > ver && <button type="button" className="pend-mais" onClick={() => setVer(ver + PASSO)}>{f(t.maisN, { n: itens.length - ver })}</button>}
+    </GrupoLista>
   );
 }
 
@@ -56,8 +48,7 @@ function Painel({ p, hoje }: { p: Pendencia; hoje: string }): ReactElement | nul
   const perfil = useLoja(s => s.sessao?.atual?.nome ?? '');
   const e = base.entidades[p.projeto], nota = p.nota ? base.entidades[p.nota] : undefined;
   if (!e) return null;
-  // Quem usa o Bedrock: o dono da base (o papel pessoal "Dono ...") com os apelidos, e o nome do perfil.
-  const meus = [perfil.trim().split(/\s+/)[0] ?? '', ...Object.values(base.entidades).filter(x => x.tipo === 'pessoa' && /^dono\b/i.test(x.papeis?.pessoal ?? '')).flatMap(x => [primeiroNome(x.titulo), ...(x.apelidos ?? [])])];
+  const meus = meusNomes(base, perfil);
   const resto = restoDoTexto(p.texto, p.titulo);
   const pessoas = p.com.map(c => base.entidades[c.id]).filter((x): x is NonNullable<typeof x> => !!x);
   const linha = (nome: string, valor: ReactElement | string): ReactElement => <><dt>{nome}</dt><dd>{valor}</dd></>;
@@ -101,28 +92,7 @@ export function Pendencias(): ReactElement {
   const itens = lista?.itens.filter(i => base.entidades[i.projeto]) ?? [];
   const atual = sel ? itens.find(i => chaveDe(i) === sel) : undefined;
   useEffect(() => { if (atual) setUltimo(atual); }, [atual]);
-  // Esc fecha o painel; o segundo Esc sobe para a Início (App.tsx), porque este só age quando há painel.
-  useEffect(() => {
-    if (!sel) return;
-    const tecla = (ev: globalThis.KeyboardEvent): void => {
-      if (ev.key !== 'Escape' || ev.defaultPrevented || document.querySelector('.menu:not([hidden]), [role="dialog"][data-state="open"], dialog[open], .leitura.aberta, .previa.aberta')) return;
-      ev.preventDefault();
-      selecionarPendencia(null);
-    };
-    document.addEventListener('keydown', tecla);
-    return () => document.removeEventListener('keydown', tecla);
-  }, [sel]);
-  // Setas andam pelas linhas; com o painel aberto, cada linha nova já o mostra.
-  const andar = (ev: KeyboardEvent<HTMLElement>): void => {
-    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-    const linhas = [...ev.currentTarget.querySelectorAll<HTMLElement>('.pend-linha')].filter(l => !l.closest('[inert]'));
-    const k = linhas.findIndex(l => l === document.activeElement), alvo = linhas[Math.max(0, Math.min(linhas.length - 1, k + (ev.key === 'ArrowDown' ? 1 : -1)))];
-    if (!alvo) return;
-    ev.preventDefault();
-    alvo.focus({ preventScroll: true });
-    alvo.scrollIntoView({ block: 'nearest' });
-    if (sel && alvo.dataset.chave) selecionarPendencia(alvo.dataset.chave);
-  };
+  useEscFecha(sel, () => selecionarPendencia(null));
 
   const atrasadas = itens.filter(i => i.atrasada).length;
   const resumo = itens.length === 0 ? t.nadaAberto : f(t.emAberto, { n: itens.length }) + (atrasadas ? ' · ' + plural(atrasadas, t.atrasadas) : '');
@@ -137,7 +107,7 @@ export function Pendencias(): ReactElement {
       {lista && itens.length === 0 && <div className="vazio-visao">{t.vazio}</div>}
       {itens.length > 0 && lista && (
         <div className={'pend-grade' + (atual ? ' com-painel' : '')}>
-          <div className="prs-lista pend-lista" role="group" aria-label={t.lista} onKeyDown={andar}>
+          <div className="prs-lista pend-lista" role="group" aria-label={t.lista} onKeyDown={ev => andarNasLinhas(ev, sel !== null, selecionarPendencia)}>
             {GRUPOS.map(g => por(g).length > 0 && (
               <Grupo key={g} titulo={t.grupo[g]} itens={por(g)} hoje={lista.hoje} fechadoDeInicio={g === 'sem-prazo' && por('semana').length + por('aguardando').length > 0 && !por(g).some(i => chaveDe(i) === sel)} />
             ))}

@@ -10,6 +10,7 @@ import {
   GAP_FR, K_NOTA, K_PESSOA, K_PROJ, K_RAIZ, K_SUB, MAX_DEC, R1, R2, TAU, Y_T0, Y_T1, dataLonga, ehItem, grupoLigados, nomeGrupo, semente, somaEstados, unidadeDe,
   type Grupo, type Oraculo
 } from './oraculo-modelo';
+import { fitasDe } from './oraculo-fitas';
 
 // anel (unidades do mundo)
 const R_IN = 60, R_ARC = 95.5, ARC_W = 1.7, R_GRP = 92.6, R_LIN = 58.3, R_DEC = 55, R_LBL = 101, R_NL = 98.5;
@@ -52,7 +53,7 @@ const VS_BARRA = `
   }`;
 const FS_BARRA = `
   uniform float uClaro; varying vec3 vC; varying float vA, vX;
-  void main() { gl_FragColor = vec4(vC * (.82 + .3 * vX), vA * mix(.92, 1., uClaro));
+  void main() { gl_FragColor = vec4(vC * mix(.82 + .3 * vX, 1., uClaro), vA * mix(.92, 1., uClaro));
     #include <colorspace_fragment>
   }`;
 const VS_ARCO = `
@@ -122,6 +123,15 @@ const FS_LINHA = `
     gl_FragColor = vec4(vC, vA);
     #include <colorspace_fragment>
   }`;
+// fitas entre frentes: cor chapada, mais leve no meio, e sem somar luz
+const VS_FITA = `
+  attribute vec3 cor; attribute float alfa, luz; uniform float uVis; varying vec3 vC; varying float vA;
+  void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); vC = cor; vA = min(alfa * luz, .92) * uVis; }`;
+const FS_FITA = `
+  varying vec3 vC; varying float vA;
+  void main() { if (vA < .002) discard; gl_FragColor = vec4(vC, vA);
+    #include <colorspace_fragment>
+  }`;
 const VS_TRONCO = `
   attribute vec4 aSem; uniform float uTime, uVis, uEsc, uMin, uMax, uMov; uniform vec3 uCor; varying vec3 vC; varying float vA;
   void main() {
@@ -154,8 +164,9 @@ const FS_SUAVE = `
   }`;
 
 type Uni = Record<string, T.IUniform>;
-const material = (vs: string, fs: string, uniforms: Uni, nf: number, claro: boolean): T.ShaderMaterial =>
-  new T.ShaderMaterial({ vertexShader: '#define NF ' + nf + '\n' + vs, fragmentShader: fs, uniforms, transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: claro ? T.NormalBlending : T.AdditiveBlending });
+// Nada soma luz: onde muita coisa se cruza, somar virava um clarão branco no escuro.
+const material = (vs: string, fs: string, uniforms: Uni, nf: number): T.ShaderMaterial =>
+  new T.ShaderMaterial({ vertexShader: '#define NF ' + nf + '\n' + vs, fragmentShader: fs, uniforms, transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, blending: T.NormalBlending });
 function quadInstanciado(n: number): T.InstancedBufferGeometry {
   const g = new T.InstancedBufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute([0, -0.5, 0, 1, -0.5, 0, 1, 0.5, 0, 0, 0.5, 0], 3));
@@ -210,8 +221,8 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
   const angGrupo = (g: Grupo, I?: Float32Array, E?: Float32Array): number => (I ?? ini)[g.f]! + (g.s0 + g.s1) / 2 * (E ?? ext)[g.f]!;
   const xy = (a: number, r: number): [number, number] => [r * Math.sin(a), r * Math.cos(a)]; // 2D: x à direita, y para cima
 
-  // ---- cores: lidas dos tokens; o tema claro desce a luminosidade para o desenho aparecer sobre o fundo claro ----
-  const Lc = (L: number): number => (claro ? Math.max(0.25, L - 0.3) : L);
+  // ---- cores: lidas dos tokens. No papel branco a escala se inverte: o que no escuro acende, no claro fica mais denso; o que recua, clareia ----
+  const Lc = (L: number): number => (claro ? cl(1.34 - L, 0.44, 0.8) : L);
   const cTexto2 = lerVar(raiz, '--texto-2'), cViol = lerVar(raiz, '--violeta');
   const cEst: RGB[] = ESTADOS.map(e => lerVar(raiz, COR_ESTADO[e]));
   const corFrente = (f: number, L: number, C: number): RGB => oklch(Lc(L), C, hueDe(frentes[f]!));
@@ -249,11 +260,12 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
     // o anel até os rótulos cabe na altura; dos lados sobra espaço para o texto dos rótulos
     const ppu2 = Math.max(0.4, Math.min((H / 2 - 84) / (R_LBL + 6), (W / 2 - 170) / R_LBL));
     D2 = (H / 2) / (ppu2 * tanM);
-    const ppu3 = Math.max(0.5, Math.min((H / 2 - 60) / 100, (W / 2 - (W > 1000 ? 150 : 30)) / 108));
+    // a copa fica abaixo do título e dos botões
+    const ppu3 = Math.max(0.5, Math.min((H / 2 - 60) / 114, (W / 2 - (W > 1000 ? 150 : 30)) / 108));
     D3 = (H / 2) / (ppu3 * tanM);
   }
   enquadrar();
-  const ALVO3 = new T.Vector3(0, (Y_T0 + Y_T1) / 2 - 20, 0);
+  const ALVO3 = new T.Vector3(0, (Y_T0 + Y_T1) / 2 - 2, 0);
   camera.position.set(0, 0, D2); controls.target.set(0, 0, 0); controls.update();
 
   // ---- uniforms comuns ----
@@ -264,7 +276,7 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
   };
   const escala = (): void => { uni.uEsc.value = H * dpr / (2 * tanM); };
   const geoms: T.BufferGeometry[] = [], mats: T.Material[] = [];
-  const mat = (vs: string, fs: string, u: Uni): T.ShaderMaterial => { const m = material(vs, fs, u, NF, claro); mats.push(m); return m; };
+  const mat = (vs: string, fs: string, u: Uni): T.ShaderMaterial => { const m = material(vs, fs, u, NF); mats.push(m); return m; };
   const geo = <G extends T.BufferGeometry>(g: G): G => { geoms.push(g); return g; };
 
   // ---- barras: uma por nota ou pessoa ----
@@ -289,8 +301,7 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
   const NA = arcos.length, gA = geo(quadInstanciado(NA)), aF = new Float32Array(NA), aS0 = new Float32Array(NA), aS1 = new Float32Array(NA), aR = new Float32Array(NA), aW = new Float32Array(NA), aCorA = new Float32Array(NA * 3), aLuzA = new Float32Array(NA).fill(1), aGrp = new Int32Array(NA);
   arcos.forEach((a, k) => { aF[k] = a[0]; aS0[k] = a[1]; aS1[k] = a[2] + (a[6] < 0 ? 0.002 : 0); aR[k] = a[3]; aW[k] = a[4]; aCorA.set(a[5], k * 3); aGrp[k] = a[6]; if (a[6] >= 0) aLuzA[k] = 0.55; });
   ia(gA, 'aF', aF, 1); ia(gA, 'aS0', aS0, 1); ia(gA, 'aS1', aS1, 1); ia(gA, 'aR', aR, 1); ia(gA, 'aW', aW, 1); ia(gA, 'aCor', aCorA, 3); const atALuz = ia(gA, 'aLuz', aLuzA, 1, true);
-  const arcoMat = mat(VS_ARCO, FS_ARCO, uni); arcoMat.blending = T.NormalBlending; // emendas sobrepostas não somam brilho
-  const arcoMesh = new T.Mesh(gA, arcoMat); arcoMesh.frustumCulled = false; arcoMesh.renderOrder = 1;
+  const arcoMesh = new T.Mesh(gA, mat(VS_ARCO, FS_ARCO, uni)); arcoMesh.frustumCulled = false; arcoMesh.renderOrder = 1;
 
   // ---- pontos: itens, grupos, frentes e decisões ----
   const P = { f: [] as number[], s: [] as number[], r2: [] as number[], p3: [] as number[], del: [] as number[], t2: [] as number[], t3: [] as number[], a2: [] as number[], est: [] as number[], cor: [] as number[], dono: [] as number[] };
@@ -335,20 +346,55 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
   const vIni2 = new Int32Array(NL), nSeg2 = new Int32Array(NL); let nV2 = 0;
   for (let l = 0; l < NL; l++) { nSeg2[l] = (lig[l]!.caminho.length + 1) * SUB; vIni2[l] = nV2; nV2 += nSeg2[l]! * 2; }
   const gL2 = geo(new T.BufferGeometry()), l2Pos = new Float32Array(nV2 * 3), l2Cor = new Float32Array(nV2 * 3), l2Alfa = new Float32Array(nV2), l2Luz = new Float32Array(nV2).fill(1), l2Dist = new Float32Array(nV2), l2Trac = new Float32Array(nV2);
-  const corLig = (f: number): RGB => { const c = corFrente(f, 0.74, 0.1); return [c[0] * 0.7 + cTexto2[0] * 0.3, c[1] * 0.7 + cTexto2[1] * 0.3, c[2] * 0.7 + cTexto2[2] * 0.3]; };
+  const corLig = (f: number): RGB => { const c = corFrente(f, 0.74, 0.1), k = claro ? 0.12 : 0.3, m = (x: 0 | 1 | 2): number => c[x] * (1 - k) + cTexto2[x] * k; return [m(0), m(1), m(2)]; };
+  // Em repouso, entre frentes quem aparece são as fitas; os fios de uma nota só acendem quando ela está em foco.
+  // Dentro da frente os fios ficam, bem leves quando são muitos.
+  const leve = Math.max(0.3, Math.min(1, Math.sqrt(48 / Math.max(NL, 1))));
+  const repouso = (l: number): number => (lig[l]!.cruza ? 0 : 1);
   for (let l = 0; l < NL; l++) {
-    const { a, b, trac, alfa } = lig[l]!, ca = corLig(fDe[a]!), cb = corLig(fDe[b]!), S = nSeg2[l]!;
+    const { a, b, trac, alfa, cruza } = lig[l]!, ca = corLig(fDe[a]!), cb = corLig(fDe[b]!), S = nSeg2[l]!;
     for (let s = 0; s < S; s++) for (let e = 0; e < 2; e++) {
       const v = vIni2[l]! + s * 2 + e, t = (s + e) / S;
       l2Cor[v * 3] = ca[0] + (cb[0] - ca[0]) * t; l2Cor[v * 3 + 1] = ca[1] + (cb[1] - ca[1]) * t; l2Cor[v * 3 + 2] = ca[2] + (cb[2] - ca[2]) * t;
-      l2Alfa[v] = alfa * (claro ? 1.6 : 1); l2Trac[v] = trac;
+      l2Alfa[v] = alfa * (cruza ? 1 : leve) * (claro ? 2 : 1); l2Trac[v] = trac; l2Luz[v] = repouso(l);
     }
   }
   const atL2Pos = ba(gL2, 'position', l2Pos, 3, true); ba(gL2, 'cor', l2Cor, 3); ba(gL2, 'alfa', l2Alfa, 1); const atL2Luz = ba(gL2, 'luz', l2Luz, 1, true);
   const atL2Dist = ba(gL2, 'dist', l2Dist, 1, true); ba(gL2, 'trac', l2Trac, 1); ba(gL2, 'ao', new Float32Array(nV2), 1);
   const uniL2 = { uVis: { value: 1 }, uGrow: { value: 1 }, uPer: { value: 1.6 } };
-  const feixes = new T.LineSegments(gL2, mat(VS_LINHA, FS_LINHA, uniL2)); feixes.frustumCulled = false; feixes.renderOrder = 0;
+  const feixes = new T.LineSegments(gL2, mat(VS_LINHA, FS_LINHA, uniL2)); feixes.frustumCulled = false; feixes.renderOrder = 0.5;
   const anel = new T.Group(); anel.add(feixes);
+
+  // ---- fitas entre frentes (oraculo-fitas.ts): F_T passos ao longo, F_E na largura ----
+  const F_T = 40, F_E = 6, F_V = (F_T + 1) * (F_E + 1);
+  const fitas = fitasDe(lig, fDe, ext0), NFt = fitas.length, pesoMax = fitas[0]?.peso ?? 1;
+  const gF = geo(new T.BufferGeometry()), fPos = new Float32Array(NFt * F_V * 3), fCor = new Float32Array(NFt * F_V * 3), fAlfa = new Float32Array(NFt * F_V), fLuz = new Float32Array(NFt * F_V).fill(1), fIdx: number[] = [];
+  fitas.forEach((ft, k) => {
+    const ca = corFrente(ft.a, claro ? 0.68 : 0.66, 0.115), cb = corFrente(ft.b, claro ? 0.68 : 0.66, 0.115), forca = 0.62 + 0.38 * Math.sqrt(ft.peso / pesoMax);
+    for (let i = 0; i <= F_T; i++) for (let e = 0; e <= F_E; e++) {
+      const v = k * F_V + i * (F_E + 1) + e, t = i / F_T, m = t * t * (3 - 2 * t);
+      for (let c = 0; c < 3; c++) fCor[v * 3 + c] = ca[c as 0]! + (cb[c as 0]! - ca[c as 0]!) * m;
+      fAlfa[v] = (claro ? 0.4 : 0.46) * forca * (1 - 0.55 * Math.sin(Math.PI * t));
+      if (i < F_T && e < F_E) { const n1 = v + F_E + 1; fIdx.push(v, n1, v + 1, v + 1, n1, n1 + 1); }
+    }
+  });
+  gF.setIndex(fIdx);
+  const atFPos = ba(gF, 'position', fPos, 3, true); ba(gF, 'cor', fCor, 3); ba(gF, 'alfa', fAlfa, 1); const atFLuz = ba(gF, 'luz', fLuz, 1, true);
+  const fitasMesh = new T.Mesh(gF, mat(VS_FITA, FS_FITA, { uVis: uniL2.uVis })); fitasMesh.frustumCulled = false; fitasMesh.renderOrder = 0; anel.add(fitasMesh);
+  function refazerFitas(): void {
+    fitas.forEach((ft, k) => {
+      for (let e = 0; e <= F_E; e++) {
+        // a borda de um lado encontra a borda oposta do outro, para a fita não torcer
+        const w = e / F_E, A = xy(ini[ft.a]! + (ft.a0 + (ft.a1 - ft.a0) * w) * ext[ft.a]!, R_LIN - 1), Bp = xy(ini[ft.b]! + (ft.b1 + (ft.b0 - ft.b1) * w) * ext[ft.b]!, R_LIN - 1);
+        const cx = (A[0] + Bp[0]) * 0.16, cy = (A[1] + Bp[1]) * 0.16; // vizinhas fazem um arco raso; opostas cruzam o meio
+        for (let i = 0; i <= F_T; i++) {
+          const v = (k * F_V + i * (F_E + 1) + e) * 3, t = i / F_T, q = 1 - t;
+          fPos[v] = q * q * A[0] + 2 * q * t * cx + t * t * Bp[0]; fPos[v + 1] = q * q * A[1] + 2 * q * t * cy + t * t * Bp[1];
+        }
+      }
+    });
+    atFPos.needsUpdate = true;
+  }
   const betaL = new Float32Array(NL).fill(BETA), betaAlvo = new Float32Array(NL).fill(BETA);
   const ctl = new Float32Array(16 * 2), pad = new Float32Array(20 * 2);
   function ponto2(no: [number, number], ponta: boolean): [number, number] {
@@ -377,7 +423,7 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
       px = x; py = y;
     }
   }
-  function refazerFeixes(): void { for (let l = 0; l < NL; l++) refazerFeixe(l); atL2Pos.needsUpdate = true; atL2Dist.needsUpdate = true; }
+  function refazerFeixes(): void { refazerFitas(); for (let l = 0; l < NL; l++) refazerFeixe(l); atL2Pos.needsUpdate = true; atL2Dist.needsUpdate = true; }
   refazerFeixes();
 
   // ---- árvore: galhos, raminhos, ligações 3D, anéis do tempo, tronco, seiva ----
@@ -463,6 +509,9 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
   let hover = -1, foco = -1, animando = false, girar = !reduz, interagindo = false, timerGiro = 0;
   const alvoE = new Float32Array(n).fill(1), luzE = new Float32Array(n).fill(1), lit = new Uint8Array(n);
   const alvoLg = new Float32Array(NL).fill(1), luzLg = new Float32Array(NL).fill(1);
+  // o anel tem a sua própria luz por fio (em repouso o que cruza frentes some), e cada fita a dela
+  const alvoL2 = Float32Array.from(lig, (_, l) => repouso(l)), luzL2 = Float32Array.from(alvoL2);
+  const alvoF = new Float32Array(NFt).fill(1), luzF = new Float32Array(NFt).fill(1);
   const alvoG = new Float32Array(grupos.length).fill(0.55), luzG = new Float32Array(grupos.length).fill(0.55);
   const ease = bezier(0.2, 0, 0, 1), easeIO = (t: number): number => t * t * (3 - 2 * t);
   const selAtual = (): number => notaSel >= 0 ? notaSel : grupoAberto >= 0 ? G_(grupoAberto) : setor >= 0 ? frentes[setor]! : -1;
@@ -483,7 +532,10 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
     if (f === foco) return;
     foco = f; animando = true; lit.fill(0);
     betaAlvo.fill(BETA);
-    if (foco === -1) { alvoE.fill(1); alvoLg.fill(1); alvoG.fill(0.55); return; }
+    if (foco === -1) { alvoE.fill(1); alvoLg.fill(1); alvoG.fill(0.55); alvoF.fill(1); for (let l = 0; l < NL; l++) alvoL2[l] = repouso(l); return; }
+    const fr = ehG(foco) ? grupos[gDe(foco)]!.f : fDe[foco]!, naFrente = !ehG(foco) && kind[foco] === K_RAIZ;
+    // numa frente as fitas dela acendem; numa nota ou projeto elas recuam e quem fala são os fios
+    fitas.forEach((ft, k) => { alvoF[k] = !naFrente ? 0.16 : ft.a === fr || ft.b === fr ? 1.7 : 0.14; });
     const dim = setor >= 0 || grupoAberto >= 0 ? 0.3 : DIM; // com uma frente aberta o resto fica de contexto, não some
     alvoE.fill(dim); alvoG.fill(0.3);
     const marca = (x: number, v: number): void => { lit[x] = 1; alvoE[x] = Math.max(alvoE[x] === dim ? 0 : alvoE[x]!, v); };
@@ -499,6 +551,7 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
         alvoLg[l] = da && db ? 0.9 : da || db ? 1.9 : DIM * 0.6;
         if (da !== db) { const out = da ? b : a; marca(out, 0.85); const go = grupoDoItem[out]! >= 0 ? grupoDoItem[out]! : grupoDaEnt.get(out); if (go !== undefined && go >= 0) alvoG[go] = Math.max(alvoG[go]!, 0.9); }
       }
+      alvoL2.set(alvoLg);
       return;
     }
     marca(foco, 1.5); subirCasas(foco);
@@ -510,6 +563,7 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
     for (let l = 0; l < NL; l++) {
       const a = lig[l]!.a, b = lig[l]!.b;
       alvoLg[l] = (a === foco || b === foco) ? 2 : (lit[a] && lit[b]) ? (cont ? 1 : 0.5) : DIM * 0.6;
+      alvoL2[l] = naFrente && lig[l]!.cruza ? 0 : alvoLg[l]!;
     }
     // a nota sob o mouse ou escolhida estica as suas ligações em linha reta
     if (!cont) for (const l of ligsDe[foco]!) betaAlvo[l] = BETA_ARTE;
@@ -524,12 +578,13 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
     for (let l = 0; l < NL; l++) {
       if (passo1(luzLg, alvoLg, l)) {
         mudou = true; const v = luzLg[l]!;
-        for (let k = vIni2[l]!, e = k + nSeg2[l]! * 2; k < e; k++) l2Luz[k] = v;
         for (let k = vIni3[l]!, e = k + nV3[l]!; k < e; k++) l3Luz[k] = v;
       }
+      if (passo1(luzL2, alvoL2, l)) { mudou = true; const v = luzL2[l]!; for (let k = vIni2[l]!, e = k + nSeg2[l]! * 2; k < e; k++) l2Luz[k] = v; }
       const db = betaAlvo[l]! - betaL[l]!;
       if (db !== 0) { betaL[l] = Math.abs(db) <= dobra ? betaAlvo[l]! : betaL[l]! + Math.sign(db) * dobra; if (abre >= 1) refazerFeixe(l); mudou = mudouForma = true; }
     }
+    for (let k = 0; k < NFt; k++) if (passo1(luzF, alvoF, k)) { mudou = true; atFLuz.needsUpdate = true; fLuz.fill(luzF[k]!, k * F_V, (k + 1) * F_V); }
     for (let k = 0; k < NB; k++) bLuz[k] = luzE[itens[k]!]!;
     for (let k = 0; k < NP; k++) pLuz[k] = luzE[donoP[k]!]!;
     const fFoco = foco === -1 ? -1 : ehG(foco) ? grupos[gDe(foco)]!.f : fDe[foco]!;
@@ -692,6 +747,7 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
   function aplicarU(): number {
     const v = u;
     const tilt = easeIO(cl(v / 0.42, 0, 1)), lift = cl((v - 0.2) / 0.72, 0, 1), cresce = ease(cl((v - 0.64) / 0.36, 0, 1));
+    ceu.visible = v > 0.02; // no anel as estrelas pareciam sujeira na tela
     uni.uTilt.value = tilt; uni.uLift.value = lift;
     uniL2.uVis.value = 1 - cl(v / 0.3, 0, 1);
     uniL3.uVis.value = cl((v - 0.6) / 0.2, 0, 1); uniL3.uGrow.value = cresce;
@@ -839,7 +895,12 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
     moverDica();
   }
   function moverDica(): void {
-    let x = mx + 16, y = my + 16; if (x + dicaW > W - 8) x = mx - 16 - dicaW; if (y + dicaH > H - 8) y = my - 16 - dicaH;
+    let x = mx + 16, y = my + 16;
+    // no anel a dica abre para fora do centro, para não tampar as fitas que ela explica
+    if (uAlvo === 0) { proj2(0, 0, w2d); if (mx < w2d[0]!) x = mx - 16 - dicaW; if (my < w2d[1]!) y = my - 16 - dicaH; }
+    if (x + dicaW > W - 8) x = Math.max(8, W - 8 - dicaW);
+    if (y + dicaH > H - 8) y = my - 16 - dicaH;
+    if (x < 8) x = 8;
     dica.style.transform = 'translate(' + Math.max(8, x) + 'px,' + Math.max(8, y) + 'px)';
   }
 
@@ -928,15 +989,14 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
     }
     for (let k = usados; k < POOL; k++) if (rotNota[k]!.op !== '0') op(rotNota[k]!, 0);
     // frentes
-    const lados: [Rot, number, number, string, number][][] = [[], []];
+    const noAnel: [Rot, number][] = [];
     frentes.forEach((r, f) => {
       const d = rotFr[f]!;
       if (ver2 > 0) {
-        const a = ini[f]! + ext[f]! / 2, [x, y] = xy(a, R_LBL); proj2(x, y, w2d);
-        const sx = Math.sin(a), lado = Math.abs(sx) < 0.22 ? 'c' : sx > 0 ? 'd' : 'e';
-        d.el.className = 'or-fr ' + lado; lados[lado === 'e' ? 0 : 1]!.push([d, w2d[0]!, w2d[1]!, lado, f]);
+        const sx = Math.sin(ini[f]! + ext[f]! / 2);
+        d.el.className = 'or-fr ' + (Math.abs(sx) < 0.22 ? 'c' : sx > 0 ? 'd' : 'e'); noAnel.push([d, f]);
         // com os nomes das notas no raio, o da frente só aparece quando o mouse está nela (senão os textos se sobrepõem)
-        op(d, ver2 * (f === setor && abre > 0.5 ? 0 : comNota[f] ? (foco === r ? 1 : 0) : setor >= 0 ? 0.45 : foco !== -1 && !ehG(foco) && fDe[foco] !== f ? 0.45 : 1));
+        op(d, ver2 * (f === setor && abre > 0.5 ? 0 : comNota[f] ? (foco === r ? 1 : 0) : setor >= 0 ? 0.7 : foco !== -1 && !ehG(foco) && fDe[foco] !== f ? 0.7 : 1));
       } else if (ver3 > 0) {
         tela(galho[f]!.dx * R1, galho[f]!.y1 + 3, galho[f]!.dz * R1, sc); d.el.className = 'or-fr t3';
         const wf = larguraTxt(ents[r]!.titulo, 16);
@@ -944,19 +1004,21 @@ export function criarCena(o: Oraculo, raiz: HTMLElement, opc: OpcoesCena): Cena 
         else op(d, 0);
       } else op(d, 0);
     });
-    // 2D: empurra os rótulos de cada lado para não se sobreporem, e encosta na borda em vez de sair da tela
-    for (const ls of lados) {
-      ls.sort((a, b) => a[2] - b[2]); let ult = -1e9;
-      for (const it of ls) {
-        const d = it[0]; if (d.cls !== d.el.className) { d.cls = d.el.className; d.w = d.el.offsetWidth; d.h = d.el.offsetHeight; }
-        let y = it[2]; if (it[3] !== 'c') { y = Math.max(y, ult + d.h / 2 + 2); ult = y + d.h / 2; }
-        const cima = Math.cos(ini[it[4]]! + ext[it[4]]! / 2) > 0;
-        const tx = it[3] === 'e' ? 'translate(-100%,-50%)' : it[3] === 'd' ? 'translate(0,-50%)' : cima ? 'translate(-50%,-100%)' : 'translate(-50%,0)';
-        let x0 = it[3] === 'e' ? it[1] - d.w : it[3] === 'd' ? it[1] : it[1] - d.w / 2; const y0 = it[3] === 'c' ? (cima ? y - d.h : y) : y - d.h / 2;
-        const desl = Math.max(0, 10 - x0) - Math.max(0, x0 + d.w - (W - 10)); x0 += desl;
-        trans(d, 'translate(' + (it[1] + desl).toFixed(1) + 'px,' + y.toFixed(1) + 'px) ' + tx);
-        if (naReserva(x0, y0, x0 + d.w, y0 + d.h) || y0 < 6 || y0 + d.h > H - 6) op(d, 0);
+    // 2D: cada nome se apoia no anel pelo lado de fora. Os das frentes maiores escolhem primeiro; o que não cabe sobe um degrau para fora e, se ainda assim
+    // bater em outro, some (a frente continua na lista de cores, no canto).
+    noAnel.sort((p, q) => (foco === frentes[q[1]] ? 1 : 0) - (foco === frentes[p[1]] ? 1 : 0) || nItens[q[1]]! - nItens[p[1]]! || p[1] - q[1]);
+    for (const [d, f] of noAnel) {
+      if (d.op === '0') continue;
+      if (d.cls !== d.el.className) { d.cls = d.el.className; d.w = d.el.offsetWidth; d.h = d.el.offsetHeight; }
+      const a = ini[f]! + ext[f]! / 2, hx = cl(Math.sin(a) / 0.22, -1, 1);
+      let coube = false;
+      for (let k = 0; k < 2 && !coube; k++) {
+        const [x, y] = xy(a, R_LBL + k * 9); proj2(x, y, w2d);
+        const x0 = cl(w2d[0]! + (hx - 1) * d.w / 2, 10, Math.max(10, W - 10 - d.w)), y0 = w2d[1]! - (1 + Math.cos(a)) * d.h / 2;
+        if (y0 < 6 || y0 + d.h > H - 6 || !livre(x0, y0, x0 + d.w, y0 + d.h)) continue;
+        coube = true; trans(d, 'translate(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px)');
       }
+      if (!coube) op(d, 0);
     }
     // grupos: em 2D os da frente aberta; em 3D os grandes, os de perto e os acesos
     for (const g of grupos.slice().sort((a, b) => b.itens.length - a.itens.length)) {

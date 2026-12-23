@@ -11,6 +11,7 @@ import { ajustes } from './en/ajustes';
 import { codigo } from './en/codigo';
 import { fontes } from './en/fontes';
 import { historico } from './en/historico';
+import { nuvem } from './en/nuvem';
 import { ui } from './en/ui';
 
-export const en: Dicionario = { shell, loja, telas, busca, grafo, oraculo, dominio, ajustes, codigo, fontes, historico, ui };
+export const en: Dicionario = { shell, loja, telas, busca, grafo, oraculo, dominio, ajustes, codigo, fontes, historico, nuvem, ui };

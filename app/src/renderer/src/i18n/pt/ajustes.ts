@@ -6,7 +6,7 @@ export const ajustes = {
     secoesRotulo: 'Seções das configurações',
     titulo: 'Configurações',
     fechar: 'Fechar as configurações',
-    secoes: { conta: 'Conta', aparencia: 'Aparência', conexoes: 'Conexões', atalhos: 'Atalhos', dados: 'Dados', sobre: 'Sobre' }
+    secoes: { conta: 'Conta', aparencia: 'Aparência', conexoes: 'Conexões', nuvem: 'Nuvem', atalhos: 'Atalhos', dados: 'Dados', sobre: 'Sobre' }
   },
   atalhos: {
     buscar: 'Buscar',

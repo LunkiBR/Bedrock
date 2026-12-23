@@ -6,11 +6,12 @@ import { f, useT } from '@/i18n';
 import { abrir, pedidoPropriedadesFeito, useLoja } from '@/loja';
 import { comecarCriacao, type TipoNovo } from '@/shell/criar';
 import { SecaoCodigo } from '@/codigo/SecaoCodigo';
+import { Afirmacoes } from './entidade/Afirmacoes';
 import { Fontes } from '@/fontes/Fontes';
 import { Historico } from '@/historico/Historico';
 import { Previa } from '@/ui/Previa';
 import { Svg } from '@/ui/Svg';
-import { ATALHO, BRILHO, ICONES, NOTA } from '@/ui/icones-svg';
+import { AJUSTES, ATALHO, NOTA, PENA } from '@/ui/icones-svg';
 import { Cabecalho } from './Cabecalho';
 import { Cartao } from './entidade/Cartao';
 import { Config } from './entidade/Config';
@@ -41,7 +42,7 @@ export function Entidade({ id }: { id: string }): ReactElement | null {
   const fechar = (voltarFoco: boolean): void => { setConfig(false); if (voltarFoco) engrenagem.current?.focus(); };
   const botao = (
     <>
-      <button type="button" ref={engrenagem} className="icone-btn config-btn" aria-haspopup="dialog" aria-expanded={config} aria-label={t.propriedadesAria} onClick={() => setConfig(!config)}><Svg de={ICONES.config} /></button>
+      <button type="button" ref={engrenagem} className="icone-btn config-btn" aria-haspopup="dialog" aria-expanded={config} aria-label={t.propriedadesAria} onClick={() => setConfig(!config)}><Svg de={AJUSTES} /></button>
       {config && <Config e={e} caminho={caminho} ancora={engrenagem} aoFechar={fechar} />}
     </>
   );
@@ -52,7 +53,7 @@ export function Entidade({ id }: { id: string }): ReactElement | null {
       {lugares.length > 1 && <p className="lugares"><Svg de={ATALHO} />{f(t.estaEm, { lugares: lugares.join(t.eEm), n: lugares.length === 2 ? t.dois : lugares.length })}</p>}
       {e.itens.length > 0 && (
         <section className="bloco-visao resumo-ia animar">
-          <div className="cabeca-secao"><h3>{t.resumo}</h3><span className="feito-ia"><Svg de={BRILHO} /><span>{f(t.mudou, { quando: quandoMudou(e.mudouEm) })}</span></span></div>
+          <div className="cabeca-secao"><h3>{t.resumo}</h3><span className="feito-ia"><Svg de={PENA} /><span>{f(t.mudou, { quando: quandoMudou(e.mudouEm) })}</span></span></div>
           <ul className="lista-atencao">
             {e.itens.map(([st, x], i) => <li key={i} style={{ '--i': i } as CSSProperties}><i className={'ponto p-' + st} /><span>{x}<span className={'estado e-' + st}>{ROTULO[st]}</span></span></li>)}
           </ul>
@@ -71,6 +72,7 @@ export function Entidade({ id }: { id: string }): ReactElement | null {
         </Secao>
       )}
       {!fl.length && <div className="vazio-visao">{t.nada}{tiposEm(e).map(t => <Fragment key={t}>{novo(t)}</Fragment>)}</div>}
+      {e.tipo === 'projeto' && <Afirmacoes projeto={e.id} />}
       {notas.length > 0 && (
         <Secao titulo={t.notas} extra={novo('nota')}>
           <ul className="notas">

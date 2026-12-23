@@ -1,5 +1,5 @@
 // Busca (Ctrl K) com o motor do agente: decisões e pendências, nomes e apelidos, a seção da nota e o texto das fontes, com filtros.
-// Sem resultado, oferece tirar os filtros ou criar a nota. Diálogo do Ark UI (foco preso, Esc e clique fora fecham);
+// Também roda comandos (ir, criar, trocar o tema, desfazer). Sem resultado, oferece tirar os filtros ou criar a nota. Diálogo do Ark UI (foco preso, Esc e clique fora fecham);
 // a lista é um listbox ligado ao campo por aria-activedescendant, e Tab leva aos filtros.
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { Dialog } from '@ark-ui/react/dialog';
@@ -10,10 +10,13 @@ import { caminhoDe, ehNota } from '@/dominio';
 import { f, tt, useT } from '@/i18n';
 import { abrir, api, useLoja } from '@/loja';
 import { ICONE_MUD } from '@/mudou';
+import { meusNomes, quemRegistrou } from '@/pendencias';
 import { comecarCriacao } from '@/shell/criar';
 import { IconeNo } from '@/ui/IconeNo';
 import { Svg } from '@/ui/Svg';
 import { LUPA } from '@/ui/icones-svg';
+import { teclas } from '@/ui/teclas';
+import { comandos, comandosPara, type Comando } from './comandos';
 import { SEM_FILTRO, TIPOS_FILTRO, marcas, resultadosBusca, termosDe, type Filtro, type Resultado } from './ranking';
 
 // Estado da janela: `n` muda a cada abertura, para o campo recomeçar vazio mesmo com Ctrl K de novo.
@@ -38,13 +41,14 @@ const dataCurta = (d: string): string => f(tt().dominio.quando.dataCurta, { d: d
 
 function ItemAfirmacao({ a, base, ts }: { a: AfirmacaoBusca; base: Base; ts: string[] }): ReactElement {
   const t = useT().busca;
+  const perfil = useLoja(e => e.sessao?.atual?.nome ?? '');
   const texto = <Marcado t={a.texto} ts={ts} />;
   return (
     <>
       <Svg de={ICONE_MUD[a.tipo]} />
       <span className="bt">
         <span>{a.substituida ? <s>{texto}</s> : texto}</span>
-        <small>{base.entidades[a.entidade]?.titulo} · {dataCurta(a.data)}{a.trocadaPor && f(t.trocadaPor, { por: a.trocadaPor })}</small>
+        <small>{base.entidades[a.entidade]?.titulo} · {quemRegistrou(a.quemDisse, meusNomes(base, perfil))} · {dataCurta(a.data)}{a.trocadaPor && f(t.trocadaPor, { por: a.trocadaPor })}</small>
       </span>
       <span className={'selo' + (a.substituida ? ' sub' : '')}>{a.substituida ? t.substituida : t.selo[a.tipo]}</span>
     </>
@@ -91,7 +95,12 @@ function Caixa(): ReactElement {
   }, [q]);
 
   const res = resultadosBusca(base, q, recentes, filtro, { afirmacoes, agente: agente.q === q ? agente.achados : null });
-  const atual = Math.min(sel, Math.max(0, res.length - 1));
+  // Os comandos vêm primeiro quando o texto é um pedido (bate com eles e com nenhum nome da base); senão, no fim.
+  const [todos] = useState(comandos);
+  const cmds = filtro.tipo === 'tudo' && !filtro.em && !filtro.semana ? comandosPara(q, todos) : [];
+  const antes = q.trim().length > 1 && !res.some(r => !r.a && r.trecho === undefined) ? cmds.length : 0;
+  const total = res.length + cmds.length, atual = Math.min(sel, Math.max(0, total - 1));
+  const comandoEm = (j: number): Comando | undefined => (antes ? cmds[j] : cmds[j - res.length]);
   const titulo = q.trim();
   // O lugar aberto que pode virar filtro: a frente ou o projeto mais perto da tela atual.
   const em = vista.tipo === 'entidade' ? vista.caminho.filter(id => base.entidades[id] && !ehNota(base.entidades[id])).at(-1) ?? null : null;
@@ -104,6 +113,7 @@ function Caixa(): ReactElement {
     if (!r) return;
     fecharBusca(() => abrir(r.id, undefined, undefined, r.secao));
   };
+  const rodar = (c: Comando): void => fecharBusca(c.rodar);
   const criar = (): void => {
     if (!titulo) return;
     fecharBusca(() => comecarCriacao('nota', 'entrada', titulo));
@@ -111,19 +121,35 @@ function Caixa(): ReactElement {
   const tecla = (ev: React.KeyboardEvent<HTMLInputElement>): void => {
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault();
-      if (res.length) setSel((atual + (ev.key === 'ArrowDown' ? 1 : res.length - 1)) % res.length);
+      if (total) setSel((atual + (ev.key === 'ArrowDown' ? 1 : total - 1)) % total);
     } else if (ev.key === 'Enter') {
       ev.preventDefault();
-      if (res.length) escolher(res[atual]); else criar();
+      const c = comandoEm(atual);
+      if (c) rodar(c); else if (res.length) escolher(res[atual - antes]); else criar();
     }
   };
+
+  const listaComandos = cmds.length > 0 && (
+    <>
+      <div className="busca-grupo" role="presentation">{t.grupoComandos}</div>
+      {cmds.map((c, k) => {
+        const j = antes ? k : res.length + k;
+        return (
+          <div key={c.id} className="busca-item" role="option" id={'bi' + j} aria-selected={j === atual} onClick={() => rodar(c)} onMouseMove={() => { if (j !== atual) setSel(j); }}>
+            <Svg de={c.icone} /><span className="bt"><span>{c.titulo}</span></span>
+            {c.teclas && <span className="atalho">{teclas(c.teclas).split(' ').map(x => <kbd key={x}>{x}</kbd>)}</span>}
+          </div>
+        );
+      })}
+    </>
+  );
 
   return (
     <>
       <div className="busca-campo">
         <Svg de={LUPA} />
         <input id="buscaIn" type="search" placeholder={t.placeholder} autoComplete="off" spellCheck={false} autoFocus
-          role="combobox" aria-expanded="true" aria-controls="buscaLista" aria-autocomplete="list" aria-activedescendant={res.length ? 'bi' + atual : ''}
+          role="combobox" aria-expanded="true" aria-controls="buscaLista" aria-autocomplete="list" aria-activedescendant={total ? 'bi' + atual : ''}
           value={q} onChange={ev => { setQ(ev.target.value); setSel(0); }} onKeyDown={tecla} />
       </div>
       <div className="busca-filtros" role="group" aria-label={t.filtrarAria}>
@@ -135,14 +161,20 @@ function Caixa(): ReactElement {
         <button type="button" aria-pressed={filtro.semana} onClick={() => mudarFiltro({ ...filtro, semana: !filtro.semana })}>{t.semana}</button>
       </div>
       <div id="buscaLista" role="listbox" aria-label={t.resultados}>
-        {res.length > 0 ? res.map((r, j) => (
-          <Fragment key={j}>
-            {res[j - 1]?.grupo !== r.grupo && <div className="busca-grupo" role="presentation">{r.grupo}</div>}
-            <div className="busca-item" role="option" id={'bi' + j} aria-selected={j === atual} onClick={() => escolher(r)} onMouseMove={() => { if (j !== atual) setSel(j); }}>
-              {r.a ? <ItemAfirmacao a={r.a} base={base} ts={ts} /> : <ItemEntidade r={r} base={base} ts={ts} />}
-            </div>
-          </Fragment>
-        )) : (
+        {antes > 0 && listaComandos}
+        {res.map((r, k) => {
+          const j = k + antes;
+          return (
+            <Fragment key={j}>
+              {res[k - 1]?.grupo !== r.grupo && <div className="busca-grupo" role="presentation">{r.grupo}</div>}
+              <div className="busca-item" role="option" id={'bi' + j} aria-selected={j === atual} onClick={() => escolher(r)} onMouseMove={() => { if (j !== atual) setSel(j); }}>
+                {r.a ? <ItemAfirmacao a={r.a} base={base} ts={ts} /> : <ItemEntidade r={r} base={base} ts={ts} />}
+              </div>
+            </Fragment>
+          );
+        })}
+        {!antes && listaComandos}
+        {!total && (
           <div className="busca-vazia">
             <b>{f(t.nadaCom, { q: titulo })}{comFiltro && t.nessesFiltros}</b>
             <p>{comFiltro ? t.tirarFiltros : t.semResultado}</p>

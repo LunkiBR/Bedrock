@@ -7,7 +7,7 @@ import { api, avisar, falhou, useLoja } from '@/loja';
 import { f, plural, useT } from '@/i18n';
 import { rico } from '@/ui/rico';
 import { Svg } from '@/ui/Svg';
-import { IC_REPO } from '@/ui/icones-svg';
+import { REPO } from '@/ui/icones-svg';
 import { mensagemDe } from './carga';
 import '@/estilos/codigo.css';
 
@@ -71,7 +71,7 @@ export function AjustesGithub(): ReactElement {
   return (
     <>
       <div className="aj-linha">
-        <span className="aj-ic"><Svg de={IC_REPO} /></span>
+        <span className="aj-ic"><Svg de={REPO} /></span>
         <div className="aj-txt">
           <b>{t.titulo}</b>
           <p>

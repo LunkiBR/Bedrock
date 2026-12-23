@@ -1,6 +1,6 @@
 // Abre o app construído (out/) num perfil descartável, executa passos e tira capturas. Para conferir telas sem mexer nos dados reais.
 // Uso: node scripts/ver.mjs <pasta-de-saida> [passos.mjs]   (SAIDA=out-x usa um build feito com --outDir out-x)
-// A janela abre fora da tela (BEDROCK_OCULTA); VER_VISIVEL=1 mostra. A pasta do Bedrock fica em <perfil>/Bedrock (BEDROCK_PASTA).
+// A janela abre fora da tela (BEDROCK_OCULTA); VER_VISIVEL=1 mostra. A pasta do Bedrock fica em <perfil>/Bedrock (BEDROCK_PASTA) e a ligação com a nuvem em <perfil>/config (BEDROCK_CONFIG).
 // O app não liga o daemon do MCP para essa pasta descartável (BEDROCK_SEM_DAEMON); VER_DAEMON=1 liga, e quem ligou desliga.
 // passos.mjs exporta default async ({ pagina, foto, app }) => {}
 import { mkdtempSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { _electron as electron } from '@playwright/test';
 
 const saida = resolve(process.argv[2] ?? 'capturas');
 const perfil = mkdtempSync(join(tmpdir(), 'bedrock-ver-'));
-const app = await electron.launch({ args: [process.env.SAIDA ? join(process.env.SAIDA, 'main/index.js') : '.', '--user-data-dir=' + perfil], env: { ...process.env, BEDROCK_OCULTA: process.env.VER_VISIVEL === '1' ? '0' : '1', BEDROCK_PASTA: join(perfil, 'Bedrock'), BEDROCK_SEM_DAEMON: process.env.VER_DAEMON === '1' ? '0' : '1' }, cwd: resolve(import.meta.dirname, '..') });
+const app = await electron.launch({ args: [process.env.SAIDA ? join(process.env.SAIDA, 'main/index.js') : '.', '--user-data-dir=' + perfil], env: { ...process.env, BEDROCK_OCULTA: process.env.VER_VISIVEL === '1' ? '0' : '1', BEDROCK_PASTA: join(perfil, 'Bedrock'), BEDROCK_CONFIG: join(perfil, 'config'), BEDROCK_SEM_DAEMON: process.env.VER_DAEMON === '1' ? '0' : '1' }, cwd: resolve(import.meta.dirname, '..') });
 const pagina = await app.firstWindow();
 const erros = [];
 pagina.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });

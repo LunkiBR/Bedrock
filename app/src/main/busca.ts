@@ -15,7 +15,7 @@ export function afirmacoesDoEstado(e: EstadoProjeto): AfirmacaoBusca[] {
   const listas = [['decisao', e.decisoes], ['em_aberto', e.emAberto], ['fato', e.agora]] as const;
   return listas.flatMap(([tipo, l]) => l.map((a): AfirmacaoBusca => {
     const trocadaPor = nova.get(a.id);
-    return { id: a.id, entidade: e.projeto, tipo, texto: a.texto, data: a.data, substituida: a.validaAte !== null, ...(trocadaPor ? { trocadaPor } : {}) };
+    return { id: a.id, entidade: e.projeto, tipo, texto: a.texto, data: a.data, quemDisse: a.quemDisse, substituida: a.validaAte !== null, ...(trocadaPor ? { trocadaPor } : {}) };
   }));
 }
 

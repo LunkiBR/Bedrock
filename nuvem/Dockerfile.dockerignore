@@ -1,0 +1,12 @@
+*
+!mcp
+!site
+!nuvem
+!servicos/feedback/auth.mjs
+!app/package-lock.json
+!app/src/renderer/src/estilos
+**/node_modules
+mcp/test*.mjs
+site/medida
+**/*.md
+!site/orientacoes.md

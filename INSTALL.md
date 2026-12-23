@@ -61,7 +61,7 @@ Pergunte ao usuário se ele quer adicionar este bloco ao `~/.claude/CLAUDE.md` (
 
 O Bedrock (`~/Bedrock`, servido pelo MCP `bedrock`) guarda fatos, decisões, projetos e pessoas.
 - Consulte por padrão antes de perguntar algo sobre um projeto ou pessoa conhecida: comece por `buscar(pergunta, escopo)` e use `escopo(nome)` ou `ler(nota, secao)` quando precisar aprofundar.
-- Quando o usuário informar um fato, decisão ou pendência nova, registre no mesmo turno com `anotar(entidade, texto, tipo)` (com `substitui` se substituir algo antigo).
+- Quando o usuário informar um fato, decisão ou pendência nova, registre no mesmo turno com `anotar(entidade, texto, tipo, quem="dono")` (com `substitui` se substituir algo antigo). Sem `quem`, fica registrado como leitura ou dedução sua.
 - Use `editar()` para alterações cirúrgicas, `escrever()` para notas novas e `organizar()` para criar frentes/projetos/pessoas, mover, renomear, criar atalhos, arquivar ou enviar à lixeira reversível.
 - Use `revisar()` quando houver afirmações incertas ou menções ambíguas de pessoas para validar no deck estilo Tinder.
 - Nunca grave senhas, tokens ou chaves de API no Bedrock.

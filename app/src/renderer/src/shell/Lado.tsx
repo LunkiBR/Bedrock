@@ -2,9 +2,9 @@
 // Aqui moram os gestos da árvore: criar no lugar, menus, arrastar para mover, apagar.
 import { Fragment, useEffect, useRef, useState, type ReactElement } from 'react';
 import type { Base } from '@contrato/base';
-import { abrir, irGrafo, irInicio, irPendencias, useLoja } from '@/loja';
+import { abrir, irChegou, irGrafo, irInicio, irPendencias, useLoja } from '@/loja';
 import { Svg } from '@/ui/Svg';
-import { BANDEJA, CASA, LUPA, MAIS_G } from '@/ui/icones-svg';
+import { BANDEJA, CASA, EXPANDIR, GRAFO, LUPA, NUVEM, ORDENAR, PENDENCIAS, RECOLHER, SOMA } from '@/ui/icones-svg';
 import { IconeNo } from '@/ui/IconeNo';
 import { abrirBusca } from '@/busca/Busca';
 import { Conta } from './Conta';
@@ -15,7 +15,6 @@ import { aApagar, chavesComFilhos, ehAtalhoEm, prefixos, type Origem } from './a
 import { CtxLado } from './contextoLado';
 import { comecarCriacao } from './criar';
 import { abrirChaves, definirAbertos, useLado } from './estadoLado';
-import { EXPANDIR, GRAFO, ORDENAR, PENDENCIAS, RECOLHER } from './icones-lado';
 import { useArraste } from './arraste';
 import { teclas } from '@/ui/teclas';
 import { nomeDe } from '@/dominio';
@@ -33,9 +32,11 @@ export function Lado(): ReactElement {
   const [menu, setMenu] = useState<MenuLado | null>(null);
   const ladoRef = useRef<HTMLElement>(null);
   const { ctx: arraste, fantasma, emArraste } = useArraste(ladoRef);
-  const atual = vista.tipo === 'inicio' || vista.tipo === 'grafo' || vista.tipo === 'pendencias' ? vista.tipo : null;
+  const atual = vista.tipo === 'inicio' || vista.tipo === 'grafo' || vista.tipo === 'pendencias' || vista.tipo === 'chegou' ? vista.tipo : null;
   // O que pede o olhar esta semana (vence em até 7 dias ou já venceu): o número ao lado de Pendências.
   const naSemana = useLoja(e => e.pendencias?.itens.filter(i => i.grupo === 'semana').length ?? 0);
+  // O que chegou só aparece para quem usa a nuvem, ou ainda tem uma escolha a fazer; o número é o das escolhas.
+  const paraEscolher = useLoja(e => e.nuvem?.conflitos ?? 0), comNuvem = useLoja(e => !!e.nuvem?.ligada) || paraEscolher > 0;
 
   const abrirMenu = (p: PedidoMenu): void => setMenu({ ...p, n: ++nMenu } as MenuLado);
   const fechar = (): void => setMenu(null);
@@ -73,6 +74,7 @@ export function Lado(): ReactElement {
           <button className="trilho-item" type="button" aria-label={t.inicio} title={t.inicio} aria-current={atual === 'inicio' ? 'page' : undefined} onClick={irInicio}><Svg de={CASA} /></button>
           <button className="trilho-item" type="button" aria-label={t.grafo} title={t.grafo} aria-current={atual === 'grafo' ? 'page' : undefined} onClick={irGrafo}><Svg de={GRAFO} /></button>
           <button className="trilho-item" type="button" aria-label={t.pendencias} title={t.pendencias} aria-current={atual === 'pendencias' ? 'page' : undefined} onClick={irPendencias}><Svg de={PENDENCIAS} /></button>
+          {comNuvem && <button className="trilho-item" type="button" aria-label={t.chegou} title={t.chegou} aria-current={atual === 'chegou' ? 'page' : undefined} onClick={irChegou}><Svg de={NUVEM} /></button>}
           {base.entidades.entrada && <button className="trilho-item" type="button" aria-label={nomeDe(base.entidades.entrada)} title={nomeDe(base.entidades.entrada)} aria-current={vista.tipo === 'entidade' && vista.id === 'entrada' ? 'page' : undefined} onClick={() => abrir('entrada', ['entrada'])}><Svg de={BANDEJA} /></button>}
           {[base.raizFrentes, base.raizProjetos].map((ids, k) => ids.length > 0 && (
             <Fragment key={k}>
@@ -89,17 +91,18 @@ export function Lado(): ReactElement {
           <button type="button" className="ent" aria-current={atual === 'inicio' ? 'page' : undefined} onClick={irInicio}><Svg de={CASA} className="casa-ic" /><span className="nome-ent">{t.inicio}</span></button>
           <button type="button" className="ent" aria-current={atual === 'grafo' ? 'page' : undefined} onClick={irGrafo}><Svg de={GRAFO} /><span className="nome-ent">{t.grafo}</span></button>
           <button type="button" className="ent" aria-current={atual === 'pendencias' ? 'page' : undefined} onClick={irPendencias}><Svg de={PENDENCIAS} /><span className="nome-ent">{t.pendencias}</span>{naSemana > 0 && <span className="qtd" title={plural(naSemana, t.venceSemana)}>{naSemana}</span>}</button>
+          {comNuvem && <button type="button" className="ent" aria-current={atual === 'chegou' ? 'page' : undefined} onClick={irChegou}><Svg de={NUVEM} /><span className="nome-ent">{t.chegou}</span>{paraEscolher > 0 && <span className="qtd" title={plural(paraEscolher, t.paraEscolher)}>{paraEscolher}</span>}</button>}
           {base.entidades.entrada && <Ramo ids={['entrada']} cam={[]} paiId="entrada" />}
         </div>
         <div className="barra-arvore">
-          <button type="button" className="btn-novo" data-novo data-ancora-menu aria-haspopup="menu" aria-expanded={menu?.tipo === 'novo'} title={teclas(t.criarDica)} onClick={() => alternarMenu('novo', '[data-novo]')}><Svg de={MAIS_G} />{t.novo}</button>
+          <button type="button" className="btn-novo" data-novo data-ancora-menu aria-haspopup="menu" aria-expanded={menu?.tipo === 'novo'} title={teclas(t.criarDica)} onClick={() => alternarMenu('novo', '[data-novo]')}><Svg de={SOMA} />{t.novo}</button>
           <span className="ferr-arvore">
             <button type="button" className="ferr" data-ordenar data-ancora-menu aria-haspopup="menu" aria-expanded={menu?.tipo === 'ordem'} aria-label={t.ordenar} title={t.ordenar} onClick={() => alternarMenu('ordem', '[data-ordenar]')}><Svg de={ORDENAR} /></button>
             <button type="button" className="ferr" aria-label={rotuloTudo} title={rotuloTudo} onClick={() => definirAbertos(tudoAberto ? [...abertos].filter(k => !chaves.includes(k)) : [...abertos, ...chaves])}><Svg de={tudoAberto ? RECOLHER : EXPANDIR} /></button>
           </span>
         </div>
         <div className="grupo">
-          <div className="cabeca-grupo"><span className="rotulo">{t.frentes}</span><button type="button" className="mais-grupo" aria-label={t.novaFrente} title={t.novaFrente} onClick={() => comecarCriacao('frente', 'raiz:frentes')}><Svg de={MAIS_G} /></button></div>
+          <div className="cabeca-grupo"><span className="rotulo">{t.frentes}</span><button type="button" className="mais-grupo" aria-label={t.novaFrente} title={t.novaFrente} onClick={() => comecarCriacao('frente', 'raiz:frentes')}><Svg de={SOMA} /></button></div>
           <div className={caixa('raiz:frentes')} data-raiz="frentes">
             <Ramo ids={base.raizFrentes} cam={[]} paiId="frentes" />
             {!base.raizFrentes.length && criando?.chave !== 'raiz:frentes' && <p className="arvore-vazia">{t.nenhumaFrente}</p>}
@@ -107,7 +110,7 @@ export function Lado(): ReactElement {
         </div>
         {(base.raizProjetos.length > 0 || criando?.chave === 'raiz:projetos') && (
           <div className="grupo">
-            <div className="cabeca-grupo"><span className="rotulo">{t.projetos}</span><button type="button" className="mais-grupo" aria-label={t.novoProjeto} title={t.novoProjeto} onClick={() => comecarCriacao('projeto', 'raiz:projetos')}><Svg de={MAIS_G} /></button></div>
+            <div className="cabeca-grupo"><span className="rotulo">{t.projetos}</span><button type="button" className="mais-grupo" aria-label={t.novoProjeto} title={t.novoProjeto} onClick={() => comecarCriacao('projeto', 'raiz:projetos')}><Svg de={SOMA} /></button></div>
             <div className={caixa('raiz:projetos')} data-raiz="projetos"><Ramo ids={base.raizProjetos} cam={[]} paiId="projetos" /></div>
           </div>
         )}

@@ -17,10 +17,10 @@ test('a substituída leva o texto da que a trocou; pendências e fatos entram co
     agora: [af('f1', 'O autocad-mcp fica no PC da sala', { tipo: 'fato' })]
   }));
   expect(afirmacoesDoEstado(e)).toEqual([
-    { id: 'd1', entidade: 'pac', tipo: 'decisao', texto: 'Radix nos menus', data: '2026-12-01', substituida: true, trocadaPor: 'Ark UI nos menus' },
-    { id: 'd2', entidade: 'pac', tipo: 'decisao', texto: 'Ark UI nos menus', data: '2026-12-05', substituida: false },
-    { id: 'p1', entidade: 'pac', tipo: 'em_aberto', texto: 'Testar no Firefox', data: '2026-12-01', substituida: false },
-    { id: 'f1', entidade: 'pac', tipo: 'fato', texto: 'O autocad-mcp fica no PC da sala', data: '2026-12-01', substituida: false }
+    { id: 'd1', entidade: 'pac', tipo: 'decisao', texto: 'Radix nos menus', data: '2026-12-01', quemDisse: 'Mari', substituida: true, trocadaPor: 'Ark UI nos menus' },
+    { id: 'd2', entidade: 'pac', tipo: 'decisao', texto: 'Ark UI nos menus', data: '2026-12-05', quemDisse: 'Mari', substituida: false },
+    { id: 'p1', entidade: 'pac', tipo: 'em_aberto', texto: 'Testar no Firefox', data: '2026-12-01', quemDisse: 'Mari', substituida: false },
+    { id: 'f1', entidade: 'pac', tipo: 'fato', texto: 'O autocad-mcp fica no PC da sala', data: '2026-12-01', quemDisse: 'Mari', substituida: false }
   ]);
 });
 

@@ -18,10 +18,11 @@ import {
   parsearNota, serializarFrontmatter, estimarTokens,
 } from './stemmer-pt.mjs';
 import { escreverAtomico } from './escrita-atomica.mjs';
-import { lerDono } from './dono.mjs';
+import { assinar, lerDono } from './dono.mjs';
 import { criarSemantico, cossenoInt8 } from './semantico.mjs';
 import { classificarPendencia, idsDoDono, indicePessoas, ORDEM_GRUPO } from './pendencias.mjs';
-import { decidirProposta, propostasPendentes, registroMarkdown, registroVigentes } from './porteiro.mjs';
+import { decidirProposta, propostasPendentes } from './porteiro.mjs';
+import { registroMarkdown, registroVigentes } from './registro.mjs';
 
 const sha = s => createHash('sha256').update(s).digest('hex').slice(0, 16);
 // Data local: em UTC o que se anota à noite no Brasil sai com o dia seguinte.
@@ -194,6 +195,15 @@ function garantirDentroDaPasta(pastaBase, caminhoRel) {
     throw new Error(`Caminho inválido fora da pasta Bedrock: ${caminhoRel}`);
   }
   return { abs: destino, rel: rel.split(sep).join('/') };
+}
+
+// "Ata geral.md" e "Ata Geral.md" são o mesmo arquivo no Windows e no Mac, e dois no Linux do servidor. Aqui valem como um só, para a
+// base caber igual nos três. Devolve o caminho do que já existe com esse nome, ou null.
+function mesmoNomeNoDisco(abs) {
+  if (!existsSync(dirname(abs))) return null;
+  const igual = n => n.normalize('NFC').toLowerCase(), nome = basename(abs), nomes = readdirSync(dirname(abs));
+  const achado = nomes.includes(nome) ? nome : nomes.find(n => igual(n) === igual(nome));
+  return achado ? join(dirname(abs), achado) : null;
 }
 
 function ehArquivoIndice(relPath) {
@@ -1082,7 +1092,6 @@ export async function criarMotor(pastaEntrada, {
     try {
       let ultimoSave = 0;
       const { dim } = await sem.embedPassagens(faltam.map(b => b.textoIdx), {
-        lote: 16,
         onLote: ({ feitos, total, dim: d, fatia }) => {
           dimVec = d;
           for (const { idx, vec } of fatia) vetoresCache.set(faltam[idx].hash, vec);
@@ -1209,6 +1218,16 @@ export async function criarMotor(pastaEntrada, {
         timerWatcher.unref?.();
       });
     } catch { /* sem vigia */ }
+  }
+
+  // Quem trocou arquivos por fora do motor (a sincronia da nuvem) pede a releitura na hora, sem esperar o vigia.
+  async function reler(arquivos) {
+    for (const rel of arquivos) {
+      if (rel === '.bedrock/entidades.json') recarregarEntidadesPendente = true;
+      else if (rel.endsWith('.md') && !rel.split('/').some(p => p.startsWith('.'))) filaReindex.add(rel);
+    }
+    clearTimeout(timerWatcher);
+    await drenarWatcher();
   }
 
   // ---------- Helpers de escopo hierárquico (inclui atalhos cross-scope) ----------
@@ -1861,7 +1880,7 @@ export async function criarMotor(pastaEntrada, {
       for (const x of inteiros) {
         const velha = velhaDe(x.d, x.est);
         const fonteReg = linhaFonteAfirmacao(x.d, x.alvo.id);
-        linhasEstado.push(`- [${x.d.id} | ${x.tipo} | ${x.d.data}]${x.alvo.id !== domAlvo?.id ? ` (escopo ${x.alvo.key})` : ''} ${x.d.texto}${velha?.data ? ` (substituiu a decisão de ${velha.data})` : ''}${fonteReg ? `\n  ${fonteReg}` : ''}`);
+        linhasEstado.push(`- [${x.d.id} | ${x.tipo} | ${x.d.data}${deQuem(x.d)}]${x.alvo.id !== domAlvo?.id ? ` (escopo ${x.alvo.key})` : ''} ${x.d.texto}${velha?.data ? ` (substituiu a decisão de ${velha.data})` : ''}${fonteReg ? `\n  ${fonteReg}` : ''}`);
       }
       if (new Set(inteiros.map(x => x.d.data)).size > 1) linhasEstado.push('ordem: mais novo primeiro; se divergem, vale o mais novo');
       if (porTitulo.length) linhasEstado.push('mais com os termos, só o título (ler(id) traz o texto):', ...porTitulo.map(x => `- [${x.d.id} | ${x.tipo} | ${x.d.data}]${x.alvo.id !== domAlvo?.id ? ` (escopo ${x.alvo.key})` : ''} ${tituloLongo(x.d.texto)}`));
@@ -2117,7 +2136,7 @@ export async function criarMotor(pastaEntrada, {
     for (const [campo, max, rotulo, secao] of [['decisoes', 6, 'decisões vigentes', 'Decisões'], ['emAberto', 5, 'em aberto', 'Em aberto'], ['agora', 5, 'fatos vigentes', 'Fatos']]) {
       const todas = vigentesDe(campo);
       const cab = todas.length <= max ? `${rotulo} (${todas.length === 1 ? 'a única' : `todas as ${todas.length}`})` : `${rotulo} (${max} de ${todas.length}, as mais recentes${verTodas(secao)})`;
-      const itens = todas.slice(0, max).map(d => `- [${d.id} | ${d.data}] ${d.texto}${linhaFonteAfirmacao(d, alvo.id) ? `\n  ${linhaFonteAfirmacao(d, alvo.id)}` : ''}`).join('\n');
+      const itens = todas.slice(0, max).map(d => `- [${d.id} | ${d.data}${deQuem(d)}] ${d.texto}${linhaFonteAfirmacao(d, alvo.id) ? `\n  ${linhaFonteAfirmacao(d, alvo.id)}` : ''}`).join('\n');
       if (itens) linhas.push(`${cab}:\n${itens}`);
     }
 
@@ -2456,9 +2475,8 @@ export async function criarMotor(pastaEntrada, {
     };
     for (let n = 1; n < 200; n++) {
       const cand = montar(n);
-      if (caminhoIgnorar && normCaminho(cand) === normCaminho(caminhoIgnorar)) return cand;
-      const { abs } = garantirDentroDaPasta(pasta, cand);
-      if (!existsSync(abs)) return cand;
+      const { abs } = garantirDentroDaPasta(pasta, cand), dele = mesmoNomeNoDisco(abs);
+      if (!dele || (caminhoIgnorar && dele === resolve(pasta, caminhoIgnorar))) return cand;
     }
     throw new Error(`Não foi possível gerar nome único em ${dirRel || 'raiz'} para "${nomeBase}".`);
   }
@@ -2595,8 +2613,11 @@ export async function criarMotor(pastaEntrada, {
     return rel;
   }
 
+  // De quem é a afirmação, na linha que o modelo lê: só quando não é do agente.
+  const deQuem = a => { const q = String(a.quemDisse || '').replace(/ \(.*$/, ''); return q && q !== 'agente' ? ` | ${q}` : ''; };
+
   // ---------- Operação 4: anotar() ----------
-  async function anotar({ entidade, texto, tipo = 'fato', substitui = null, quemDisse = 'agente', titulo = null, fonte = null }) {
+  async function anotar({ entidade, texto, tipo = 'fato', substitui = null, quem = null, quemDisse = assinar(quem), titulo = null, fonte = null }) {
     const t0 = performance.now();
     const segredo = detectarSegredo(texto);
     if (segredo) {
@@ -2607,7 +2628,7 @@ export async function criarMotor(pastaEntrada, {
     // Um nome que não é entidade criaria uma pasta solta na raiz com um Registro órfão.
     if (!alvoEsc) throw new Error(`Entidade "${entidade}" não encontrada: anote numa frente ou projeto que existe (veja orientar ou escopo) ou crie com organizar(acao="criar").`);
     const data = hojeIso();
-    const idPasso = `${slug}-${tipo}-${sha(texto + data).slice(0, 8)}`;
+    let idPasso = `${slug}-${tipo}-${sha(texto + data).slice(0, 8)}`;
     // De onde a afirmação veio (a nota da fonte e a seção), como o estado guarda: quem lê o registro volta ao original.
     const fonteDoEstado = fonte?.caminho ? { fonte: { caminho: String(fonte.caminho).slice(0, 400), ...(fonte.bloco ? { bloco: String(fonte.bloco).slice(0, 80) } : {}) } } : {};
 
@@ -2635,6 +2656,8 @@ export async function criarMotor(pastaEntrada, {
 
     // substitui aceita id ou trecho do texto, mas grava sempre o id: é o que o estado aceita.
     const todos = [...(estado.decisoes || []), ...(estado.agora || []), ...(estado.emAberto || [])];
+    // O mesmo texto no mesmo dia é a mesma anotação, menos quando ela já foi encerrada: aí voltou a valer, e é outra.
+    for (let n = 2; todos.some(x => x.id === idPasso && x.validaAte); n++) idPasso = `${slug}-${tipo}-${sha(`${texto}${data}#${n}`).slice(0, 8)}`;
     // Sem substitui, o registro novo não fecha nenhum antigo: os vigentes mais parecidos voltam no retorno para o agente conferir.
     const stemsNovo = stemsDe(texto);
     const parecidos = substitui ? [] : todos
@@ -2742,7 +2765,7 @@ export async function criarMotor(pastaEntrada, {
     const data = hojeIso();
     const nomeArq = `${nomeSeguro(titulo)}.md`;
     const relBruto = caminho ? caminho.replace(/^[\\/]+/, '').replace(/\\/g, '/') : `${dirRel}/${nomeArq}`;
-    const { abs, rel } = garantirDentroDaPasta(pasta, relBruto);
+    const pedido = garantirDentroDaPasta(pasta, relBruto), { abs, rel } = garantirDentroDaPasta(pasta, relative(pasta, mesmoNomeNoDisco(pedido.abs) ?? pedido.abs));
 
     // Preserva id existente se estiver atualizando a mesma nota
     let id = `${slugId(slug)}/${slugId(titulo)}`;
@@ -3449,7 +3472,7 @@ export async function criarMotor(pastaEntrada, {
                 const item = lista.find(x => (d.itemId && x.id === d.itemId) || x.texto === d.textoOriginal);
                 if (item && item.texto && !item.texto.includes(`[[${alvoTit}`)) {
                   const rxTermo = new RegExp(`(^|[^\\p{L}\\p{N}_/\\[])(${termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}\\p{N}_])`, 'u');
-                  item.texto = item.texto.replace(rxTermo, `$1[[${alvoTit}|$2]]`);
+                  item.texto = item.texto.replace(rxTermo, (_t, antes, achado) => `${antes}[[${alvoTit}|${achado}]]`);
                   est.atualizado = data;
                   escreverAtomico(absNota, JSON.stringify(est, null, 2));
                   arquivosTocados.add(d.fonteCaminho);
@@ -3464,7 +3487,7 @@ export async function criarMotor(pastaEntrada, {
               for (let i = 0; i < linhas.length; i++) {
                 if (trechoRef && !linhas[i].includes(trechoRef)) continue;
                 if (linhas[i].includes(`[[${alvoTit}`)) continue;
-                const novaLn = linhas[i].replace(rxTermo, `$1[[${alvoTit}|$2]]`);
+                const novaLn = linhas[i].replace(rxTermo, (_t, antes, achado) => `${antes}[[${alvoTit}|${achado}]]`);
                 if (novaLn !== linhas[i]) {
                   linhas[i] = novaLn;
                   trocou = true;
@@ -3557,7 +3580,7 @@ export async function criarMotor(pastaEntrada, {
           registrarNaLinha(slug, 'fato', `Proposta do Porteiro aceita: ${r.texto}${obs}`, { acao: 'aceitar_proposta', ref: d.itemId });
         }
       } else if (d.origemTipo === 'estado_item') {
-        const arqEst = join(pasta, '.bedrock', 'estado', `${d.entidadeId}.json`);
+        const arqEst = join(pasta, '.bedrock', 'estado', `${slug}.json`);
         if (!existsSync(arqEst)) continue;
         let est;
         try { est = JSON.parse(lerTextoSeguro(arqEst)); } catch { continue; }
@@ -3597,7 +3620,7 @@ export async function criarMotor(pastaEntrada, {
           comContexto.push({ entidade: entTit, antes: d.textoOriginal, depois: textoNovo, fonte: d.fonteCaminho || null });
         }
         escreverAtomico(arqEst, JSON.stringify(est, null, 2));
-        arquivosTocados.add(`.bedrock/estado/${d.entidadeId}.json`);
+        arquivosTocados.add(`.bedrock/estado/${slug}.json`);
       }
     }
 
@@ -3734,7 +3757,8 @@ export async function criarMotor(pastaEntrada, {
       if (ocorrencias > 1 && !todas) {
         throw new Error(`Trecho aparece ${ocorrencias} vezes em "${rel}". Passe mais contexto em "de" ou use todas=true.`);
       }
-      novoCorpo = todas ? partes.join(novoTxt) : novoCorpo.replace(alvoTxt, novoTxt);
+      // join, e não replace: no replace, um "$&" no texto novo vira o trecho antigo.
+      novoCorpo = partes.join(novoTxt);
       diff = {
         antes: alvoTxt.length > 320 ? `${alvoTxt.slice(0, 317)}...` : alvoTxt,
         depois: novoTxt.length > 320 ? `${novoTxt.slice(0, 317)}...` : novoTxt,
@@ -4252,9 +4276,8 @@ export async function criarMotor(pastaEntrada, {
         ? [relAntigo]
         : [...notas.keys()].filter(c => normCaminho(c).startsWith(`${normCaminho(relAntigo)}/`));
 
-      if (normCaminho(relNovo) !== normCaminho(relAntigo)) {
-        moverSeguro(absOrigem, absDest);
-      }
+      // Mudar só o acento ou a caixa também muda o arquivo. Só a caixa: troca no lugar, sem o plano B do moverSeguro, que copia e apaga.
+      if (relNovo !== relAntigo) (mesmoNomeNoDisco(absDest) ? renameSync : moverSeguro)(absOrigem, absDest);
 
       const notasAfetadasNovas = ehArq
         ? [relNovo]
@@ -4272,7 +4295,7 @@ export async function criarMotor(pastaEntrada, {
         fm.atualizado = data;
         let corpoNovo = corpo;
         const rxH1 = new RegExp(`^#\\s+${tituloAntigo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm');
-        if (rxH1.test(corpoNovo)) corpoNovo = corpoNovo.replace(rxH1, `# ${tituloNovo}`);
+        if (rxH1.test(corpoNovo)) corpoNovo = corpoNovo.replace(rxH1, () => `# ${tituloNovo}`);
         escreverAtomico(absDest, `${serializarFrontmatter(fm)}${corpoNovo.trim()}\n`);
       }
 
@@ -4670,6 +4693,7 @@ export async function criarMotor(pastaEntrada, {
     revisar,
     aplicarRevisao,
     aquecer,
+    reler,
     info: () => ({
       pasta,
       temRegistro,

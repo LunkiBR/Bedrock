@@ -1,20 +1,24 @@
-// O grafo em faixas: uma coluna por frente, com os projetos dela. Passar o mouse mostra com quem cada projeto se liga (links e menções);
-// clicar numa frente a abre e as outras viram tiras; clicar num projeto o abre. O protótipo é design/grafo/faixas.html.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+// O grafo em faixas: um cartão por frente, com os projetos dela, e fios entre os projetos que se ligam (por link ou por menção).
+// Passar o mouse num projeto acende os fios dele e diz o porquê; clicar numa frente a abre na largura toda; clicar num projeto o abre.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { HUE, type Base } from '@contrato/base';
 import { f as fmt, plural, useT } from '@/i18n';
 import { abrir, useLoja } from '@/loja';
-import { Peca } from '@/ui/Peca';
+import { comecarCriacao } from '@/shell/criar';
+import { Ficha, Peca } from '@/ui/Peca';
 import { Svg } from '@/ui/Svg';
-import { construir, forte, ligacoesDe, porque, textoLigacao, type Ligacao } from '@/grafo/modelo';
+import { FECHAR } from '@/ui/icones-svg';
+import { comTransicao } from '@/ui/transicao';
+import { fio } from '@/grafo/fios';
+import { construir, forte, ligacoesDe, porque, textoLigacao, type Faixa, type Ligacao } from '@/grafo/modelo';
 import { melhorPosicao, type Ret } from '@/grafo/posicao';
 import { ModoGrafo, type TipoGrafo } from './ModoGrafo';
 import { Oraculo } from './Oraculo';
 
-const FECHAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 // Espera antes de acender: a primeira dica deixa o mouse parar; trocar de peça com uma dica aberta (ou fechada há pouco) é mais ligeiro.
 const ESPERA = { primeira: 320, troca: 180, saida: 140 };
 const caixa = (el: Element): Ret => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+const MAX_FIOS = 18; // em repouso; mais que isso vira emaranhado
 const matiz = (cor: keyof typeof HUE | undefined): CSSProperties => ({ '--h': HUE[cor ?? 'roxo'] }) as CSSProperties;
 
 // Dois grafos da mesma base: as faixas (o padrão) e o Oráculo (anel e árvore).
@@ -24,6 +28,58 @@ export function Grafo(): ReactElement {
   return tipo === 'oraculo' ? <Oraculo seletor={seletor} /> : <Faixas seletor={seletor} />;
 }
 
+// Quantas colunas de cartões cabem na mesa.
+const LARGURA = 248, VAO = 44;
+function useColunas(mesa: RefObject<HTMLElement | null>): number {
+  const [n, setN] = useState(4);
+  useLayoutEffect(() => {
+    const el = mesa.current;
+    if (!el) return;
+    const medir = (): void => setN(Math.max(1, Math.floor((el.clientWidth + VAO) / (LARGURA + VAO))));
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  return n;
+}
+
+// Os fios entre projetos, por trás dos cartões: saem da borda do cartão, na altura da linha do projeto. Em repouso aparece só a ligação mais forte de
+// cada projeto (com centenas de fios nada se lê); `foco` acende todos os dele; `calado` apaga todos.
+function Fios({ ligacoes, mesa, foco, calado, arranjo }: { ligacoes: Ligacao[]; mesa: RefObject<HTMLElement | null>; foco: string | null; calado: boolean; arranjo: string }): ReactElement {
+  const [d, setD] = useState<{ w: number; h: number; fios: { l: Ligacao; d: string; pontas: [number, number][] }[] }>({ w: 0, h: 0, fios: [] });
+  useLayoutEffect(() => {
+    const el = mesa.current;
+    if (!el) return;
+    const medir = (): void => {
+      const m = el.getBoundingClientRect(), onde = new Map<string, { linha: Ret; cartao: Ret }>();
+      for (const x of el.querySelectorAll<HTMLElement>('.gr-proj')) {
+        const id = x.dataset['id'], c = x.closest('.gr-frente');
+        if (!id || !c || onde.has(id)) continue;
+        const r = caixa(x), k = caixa(c);
+        onde.set(id, { linha: { ...r, x: r.x - m.left, y: r.y - m.top }, cartao: { ...k, x: k.x - m.left, y: k.y - m.top } });
+      }
+      setD({ w: m.width, h: m.height, fios: ligacoes.flatMap(l => { const a = onde.get(l.a), b = onde.get(l.b); return a && b ? [{ l, ...fio(a, b, m.width) }] : []; }) });
+    };
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [ligacoes.length, arranjo]);
+  const peso = (l: Ligacao): number => l.links * 2 + l.mencoes, fortes = new Set<Ligacao>(), vistos = new Set<string>();
+  for (const l of ligacoes.slice().sort((x, y) => peso(y) - peso(x))) if (fortes.size < MAX_FIOS && (!vistos.has(l.a) || !vistos.has(l.b))) { fortes.add(l); vistos.add(l.a); vistos.add(l.b); }
+  return (
+    <svg className={'gr-fios' + (foco || calado ? ' calados' : '')} width={d.w} height={d.h} aria-hidden="true">
+      {d.fios.map(({ l, d: caminho, pontas }) => (
+        <g key={l.a + '|' + l.b} className={(l.links ? 'link' : 'texto') + (fortes.has(l) ? '' : ' fraco') + (foco && (l.a === foco || l.b === foco) ? ' aceso' : '')}>
+          <path d={caminho} />
+          {pontas.map(([x, y], k) => <circle key={k} cx={x} cy={y} r="3" />)}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 function Faixas({ seletor }: { seletor: ReactNode }): ReactElement {
   const base = useLoja(e => e.base) as Base;
   const t = useT().grafo;
@@ -31,7 +87,8 @@ function Faixas({ seletor }: { seletor: ReactNode }): ReactElement {
   const [aberta, setAberta] = useState<string | null>(null);
   const [tecnicaId, setTecnicaId] = useState<string | null>(null);
   const [foco, setFoco] = useState<{ id: string; alvo: Ret } | null>(null);
-  const raiz = useRef<HTMLDivElement>(null), dicaEl = useRef<HTMLDivElement>(null);
+  const raiz = useRef<HTMLDivElement>(null), mesa = useRef<HTMLElement>(null), dicaEl = useRef<HTMLDivElement>(null);
+  const nCol = useColunas(mesa);
   const mira = useRef<string | null>(null), atual = useRef<string | null>(null), intencao = useRef(0), apagouEm = useRef(-1e9);
   const tecnica = g.tecnicas.find(t => t.id === tecnicaId) ?? null;
   // Uma frente que sumiu da base (apagada em outro lugar) não fica "aberta".
@@ -58,7 +115,7 @@ function Faixas({ seletor }: { seletor: ReactNode }): ReactElement {
 
   const abrirFrente = (id: string | null): void => {
     const antes = aberta;
-    setAberta(id);
+    comTransicao([], () => setAberta(id));
     // O foco acompanha: quem abre ou fecha cai no cabeçalho da frente, não no corpo da página.
     const alvo = id ?? antes;
     if (alvo) requestAnimationFrame(() => raiz.current?.querySelector<HTMLElement>(`[data-frente="${CSS.escape(alvo)}"] .gr-cab-btn`)?.focus());
@@ -98,12 +155,22 @@ function Faixas({ seletor }: { seletor: ReactNode }): ReactElement {
   useLayoutEffect(() => {
     const el = dicaEl.current, r = raiz.current;
     if (!el || !r || !foco) return;
-    const acesos = [...r.querySelectorAll<HTMLElement>('[data-id]:not(.apagado)')].filter(x => x.dataset['id'] !== foco.id && getComputedStyle(x).opacity !== '0').map(caixa).filter(c => c.w > 0);
-    const p = melhorPosicao(foco.alvo, { w: el.offsetWidth, h: el.offsetHeight }, acesos, { w: innerWidth, h: innerHeight });
+    const acesos = [...r.querySelectorAll<HTMLElement>('[data-id]:not(.apagado)')].filter(x => x.dataset['id'] !== foco.id && getComputedStyle(x).opacity !== '0').concat([...r.querySelectorAll<HTMLElement>('.gr-topo h2, .gr-topo p')]).map(caixa).filter(c => c.w > 0);
+    // A área é a da tela do grafo, não a da janela: a lateral cobriria a dica.
+    const area = r.closest('main')?.getBoundingClientRect();
+    const cartao = r.querySelector(`.gr-proj[data-id="${CSS.escape(foco.id)}"]`)?.closest('.gr-frente');
+    const p = melhorPosicao(foco.alvo, { w: el.offsetWidth, h: el.offsetHeight }, acesos, { x: area?.left ?? 0, y: area?.top ?? 0, w: area?.width ?? innerWidth, h: area?.height ?? innerHeight }, 10, cartao ? caixa(cartao) : undefined);
     el.style.translate = `${p.x}px ${p.y}px`;
   }, [foco]);
 
-  if (!g.faixas.length) return <p className="gr-vazio">{t.vazio}</p>;
+  if (!g.faixas.length) return (
+    <section className="gr-vazio">
+      <Peca chave="nova" cor="roxo" />
+      <h2>{t.vazioTitulo}</h2>
+      <p>{t.vazio}</p>
+      <button type="button" className="btn primario" onClick={() => comecarCriacao('frente', 'raiz:frentes')}>{t.criarFrente}</button>
+    </section>
+  );
 
   const lugarDoFoco = fid ? g.faixas.flatMap(f => f.projetos).find(p => p.id === fid) : undefined;
   const lig = lugarDoFoco ? ligacoesDe(g, fid as string).slice(0, 3) : [];
@@ -115,7 +182,54 @@ function Faixas({ seletor }: { seletor: ReactNode }): ReactElement {
     status = <><b className="tec">{tecnica.nome}</b> {fmt(t.statusTecnica, { projetos: plural(ps, t.projetos) })}</>;
   } else if (frenteAberta) {
     status = <><b>{frenteAberta.titulo}</b>{fmt(t.statusFrente, { projetos: plural(frenteAberta.projetos.length, t.projetos), notas: plural(frenteAberta.notas, t.notas) })}</>;
-  } else status = <>{t.statusPadrao}</>;
+  } else status = !g.ligacoes.length ? <>{fmt(t.resumoSemFios, { notas: plural(g.notas, t.notas), frentes: plural(g.faixas.filter(f => f.e).length, t.frentes) })}</> : <>{fmt(t.resumo, { notas: plural(g.notas, t.notas), frentes: plural(g.faixas.filter(f => f.e).length, t.frentes), ligacoes: plural(g.ligacoes.length, t.ligacoes) })} {t.statusPadrao}</>;
+
+  const comProjetos = g.faixas.filter(f => f.projetos.length), semProjetos = g.faixas.filter(f => !f.projetos.length);
+  // Os cartões vão, na ordem da base, para a coluna que estiver mais curta; a frente aberta sai da grade e ocupa a largura toda.
+  const colunas: Faixa[][] = Array.from({ length: Math.min(nCol, Math.max(comProjetos.length, 1)) }, () => []);
+  const alturas = colunas.map(() => 0);
+  for (const f of comProjetos) {
+    if (f.id === aberta) continue;
+    const k = alturas.indexOf(Math.min(...alturas));
+    colunas[k]?.push(f);
+    alturas[k] = (alturas[k] ?? 0) + 92 + f.projetos.length * 44 + f.grupos.filter(x => x.nome).length * 30;
+  }
+  const nLig = (id: string): number => g.ligacoes.filter(l => l.a === id || l.b === id).length;
+
+  const cartao = (f: Faixa): ReactElement => {
+    const eAberta = f.id === aberta;
+    const comTec = tecnica && !fid ? f.projetos.filter(p => forte(tecnica, p.id)).length : -1;
+    const meta = comTec >= 0 ? (comTec ? fmt(t.deTotal, { n: comTec, total: plural(f.projetos.length, t.projetos) }) : t.nenhumProjeto) : `${plural(f.projetos.length, t.projetos)} · ${plural(f.notas, t.notas)}`;
+    return (
+      <article key={f.id} className={'gr-frente' + (eAberta ? ' aberta' : '')} data-frente={f.id} aria-label={f.titulo} style={{ ...matiz(f.e?.cor), viewTransitionName: 'gr-' + g.faixas.indexOf(f) }}>
+        <header className="gr-cab">
+          <button type="button" className={'gr-cab-btn' + apaga(f.id)} data-id={f.id} aria-expanded={eAberta} onClick={() => abrirFrente(eAberta ? null : f.id)}>
+            <Peca chave={f.e?.icone} cor={f.e?.cor} />
+            <span className="gr-txt"><span className="gr-nome">{f.titulo}</span><span className="gr-meta">{meta}</span></span>
+          </button>
+          {eAberta && f.e && <button type="button" className="btn" onClick={() => abrir(f.id)}>{fmt(t.irPara, { nome: f.titulo })}</button>}
+          {eAberta && <button type="button" className="icone-btn" aria-label={fmt(t.fechar, { nome: f.titulo })} onClick={() => abrirFrente(null)}><Svg de={FECHAR} /></button>}
+        </header>
+        {f.grupos.map(gr => (
+          <div key={gr.nome} className="gr-grupo">
+            {gr.nome && <div className="gr-sub">{gr.nome}</div>}
+            {gr.projetos.map(p => {
+              const l = liga.get(p.id), com = tecnica && !fid && forte(tecnica, p.id), k = nLig(p.id);
+              const cls = 'gr-proj' + apaga(p.id) + (l ? (l.links ? ' liga-link' : ' liga-texto') : '') + (com ? ' tem-tec' : '');
+              const sub = l ? textoLigacao(l) : com ? fmt(t.deTotal, { n: tecnica.conta.get(p.id) ?? 0, total: plural(p.notas, t.notas) }) : plural(p.notas, t.notas) + (k ? ' · ' + plural(k, t.ligacoes) : '');
+              return (
+                <button key={p.id} type="button" className={cls} data-id={p.id} style={matiz(p.e.cor)} onClick={() => abrir(p.id)}>
+                  <Ficha chave={p.e.icone} cor={p.e.cor} projeto />
+                  <span className="gr-txt"><span className="gr-nome">{p.titulo}</span><span className="gr-meta">{sub}</span></span>
+                  {eAberta && <span className="gr-resumo">{p.e.frase ?? ''}</span>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </article>
+    );
+  };
 
   return (
     <div className="grafo" ref={raiz}>
@@ -132,57 +246,29 @@ function Faixas({ seletor }: { seletor: ReactNode }): ReactElement {
           {g.tecnicas.map(t => <button key={t.id} type="button" className="gr-chip" aria-pressed={t.id === tecnicaId} onClick={() => setTecnicaId(t.id === tecnicaId ? null : t.id)}>{t.nome}</button>)}
         </nav>
       )}
-      <section className="gr-arvore" aria-label={t.arvore} onPointerOver={aoMirar} onPointerLeave={() => mirar(null, null)} onFocus={aoMirar} onBlur={() => mirar(null, null)}>
-        <div className="gr-voce-linha"><div className="gr-voce"><Peca chave="perfil" cor="roxo" /><span className="gr-txt"><span className="gr-nome">{t.voce}</span><span className="gr-meta">{plural(g.notas, t.notas)}</span></span></div></div>
-        <div className="gr-trilha">
-          <div className={'gr-frentes' + (frenteAberta ? ' com-aberta' : '')}>
-            {g.faixas.map(f => {
-              const eAberta = f.id === aberta, outra = !!frenteAberta && !eAberta;
-              const comTec = tecnica && !fid ? f.projetos.filter(p => forte(tecnica, p.id)).length : -1;
-              const meta = comTec >= 0 ? (comTec ? fmt(t.deTotal, { n: comTec, total: plural(f.projetos.length, t.projetos) }) : t.nenhumProjeto) : `${plural(f.projetos.length, t.projetos)} · ${plural(f.notas, t.notas)}`;
-              return (
-                <div key={f.id} className={'gr-col' + (eAberta ? ' aberta' : '')} data-frente={f.id} style={matiz(f.e?.cor)}>
-                  <article className="gr-frente" aria-label={f.titulo}>
-                    <div className="gr-cheia" inert={outra}>
-                      <div className="gr-cab">
-                        <button type="button" className={'gr-cab-btn' + apaga(f.id)} data-id={f.id} aria-expanded={eAberta} onClick={() => abrirFrente(eAberta ? null : f.id)}>
-                          <Peca chave={f.e?.icone} cor={f.e?.cor} />
-                          <span className="gr-txt"><span className="gr-nome">{f.titulo}</span><span className="gr-meta">{meta}</span></span>
-                        </button>
-                        <button type="button" className="gr-fechar" aria-label={fmt(t.fechar, { nome: f.titulo })} onClick={() => abrirFrente(null)}><Svg de={FECHAR} /></button>
-                      </div>
-                      <div className="gr-lista">
-                        {!f.projetos.length && <p className="gr-sem-proj">{t.semProjetos}</p>}
-                        {f.grupos.map(gr => (
-                          <div key={gr.nome} className="gr-grupo">
-                            {gr.nome && <div className="gr-sub">{gr.nome}</div>}
-                            {gr.projetos.map(p => {
-                              const l = liga.get(p.id), com = tecnica && !fid && forte(tecnica, p.id);
-                              const cls = 'gr-proj' + apaga(p.id) + (l ? (l.links ? ' liga-link' : ' liga-texto') : '') + (com ? ' tem-tec' : '');
-                              const sub = l ? textoLigacao(l) : com ? fmt(t.deTotal, { n: tecnica.conta.get(p.id) ?? 0, total: plural(p.notas, t.notas) }) : plural(p.notas, t.notas);
-                              return (
-                                <button key={p.id} type="button" className={cls} data-id={p.id} style={{ ...matiz(p.e.cor), '--i': Math.min(f.projetos.indexOf(p), 8) } as CSSProperties} onClick={() => abrir(p.id)}>
-                                  <Peca chave={p.e.icone} cor={p.e.cor} projeto />
-                                  <span className="gr-txt"><span className="gr-nome">{p.titulo}</span><span className="gr-meta">{sub}</span></span>
-                                  <span className="gr-resumo" aria-hidden="true">{p.e.frase ?? ''}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <button type="button" className={'gr-tira' + apaga(f.id)} data-id={f.id} aria-label={fmt(t.abrir, { nome: f.titulo })} inert={!outra} onClick={() => abrirFrente(f.id)}>
-                      <Peca chave={f.e?.icone} cor={f.e?.cor} />
-                      <span className="gr-tira-nome" aria-hidden="true">{f.titulo}</span>
-                    </button>
-                  </article>
-                </div>
-              );
-            })}
+      <section className="gr-mesa" ref={mesa} aria-label={t.arvore} onPointerOver={aoMirar} onPointerLeave={() => mirar(null, null)} onFocus={aoMirar} onBlur={() => mirar(null, null)}>
+        <Fios ligacoes={g.ligacoes} mesa={mesa} foco={lugarDoFoco ? fid : null} calado={!!fid && !lugarDoFoco || !!tecnica && !fid} arranjo={nCol + '|' + (aberta ?? '')} />
+        {frenteAberta && frenteAberta.projetos.length > 0 && cartao(frenteAberta)}
+        <div className="gr-colunas">{colunas.map((c, k) => <div key={k} className="gr-coluna">{c.map(cartao)}</div>)}</div>
+        {semProjetos.length > 0 && (
+          <div className="gr-soltas">
+            <h3 className="gr-sub">{t.frentesSemProjeto}</h3>
+            <div>
+              {semProjetos.map(f => (
+                <button key={f.id} type="button" className={'gr-solta' + apaga(f.id)} onClick={() => abrir(f.id)}>
+                  <Ficha chave={f.e?.icone} cor={f.e?.cor} /><span className="gr-nome">{f.titulo}</span><span className="gr-meta">{plural(f.notas, t.notas)}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </section>
+      {g.ligacoes.length > 0 && (
+        <p className="gr-legenda">
+          {g.ligacoes.some(l => l.links) && <span><i />{t.legendaLink}</span>}
+          {g.ligacoes.some(l => !l.links) && <span className="texto"><i />{t.legendaCita}</span>}
+        </p>
+      )}
       {lugarDoFoco && (
         <div className="gr-dica" ref={dicaEl} role="tooltip">
           <b>{lugarDoFoco.titulo}</b>

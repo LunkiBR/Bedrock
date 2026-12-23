@@ -37,10 +37,10 @@ export function tiposEm(b: Base, ch: string): TipoNovo[] {
   return e.tipo === 'projeto' ? ['nota', 'subfrente'] : ['nota', 'subfrente', 'pessoa'];
 }
 
-// O lugar onde uma coisa nova entra: a frente ou subfrente aberta na tela; na Início, a Entrada.
+// O lugar onde uma coisa nova entra: a frente ou subfrente aberta na tela; na Início, no Grafo e nas listas, a Entrada.
 export function lugarAtual(b: Base, vista: Vista): string {
-  if (vista.tipo === 'inicio' || vista.tipo === 'grafo' || vista.tipo === 'pendencias') return 'entrada';
   if (vista.tipo === 'pr') { const c = vista.de ? caminhoDe(b, vista.de) : []; return c.length ? c.join('>') : 'entrada'; }
+  if (vista.tipo !== 'entidade') return 'entrada';
   const e = achar(b, vista.id), c = vista.caminho;
   if (!e) return 'entrada';
   if (!ehNota(e)) return e.id === 'entrada' ? 'entrada' : c.join('>');

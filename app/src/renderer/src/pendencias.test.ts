@@ -38,6 +38,7 @@ test('o primeiro nome pula o tratamento e o parêntese', () => {
 
 test('quem registrou: você, o agente ou o que está no estado', () => {
   const meus = ['Marina', 'Mari'];
+  expect([quemRegistrou('Mari (agente)', meus), quemRegistrou('dono (agente)', meus), quemRegistrou('Rafa (agente)', meus)]).toEqual(['você', 'você', 'Rafa']);
   expect([quemRegistrou('Mari', meus), quemRegistrou('Mári', ['Mari']), quemRegistrou('agente', meus), quemRegistrou('pesquisa de 2026-08-14', meus)]).toEqual(['você', 'você', 'o agente', 'pesquisa de 2026-08-14']);
 });
 

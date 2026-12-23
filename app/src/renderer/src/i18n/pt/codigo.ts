@@ -22,7 +22,7 @@ export const codigo = {
     tentar: 'Tentar de novo',
     semPrs: 'Este repositório ainda não tem PRs.',
     grupos: { aberta: 'Em andamento', entrou: 'Entrou', fechada: 'Fechada sem entrar' },
-    vazio: 'Ligue este projeto a um repositório do GitHub para ver as PRs no projeto e dentro das notas. O Bedrock só lê: você não faz push, pull nem nada no Git.'
+    vazio: 'Ligue este projeto a um repositório do GitHub para acompanhar aqui o que está em andamento. O Bedrock só lê: nada muda no GitHub.'
   },
   ligar: {
     rotuloLigou: 'Ligou {projeto} a {repo}',

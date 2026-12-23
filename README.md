@@ -55,7 +55,8 @@ Bedrock is designed around that:
 - 🗺️ **Fronts, projects and people:** work, school, clients and personal become fronts with projects, notes, sources and a timeline. A person is a single record, with several aliases and a different role in each context.
 - 🤝 **The agent organizes, you decide:** it creates, moves (updating links), renames (keeping the old name as an alias) and archives. Every write shows what changed, what gets deleted goes to a reversible trash, known passwords and keys are blocked before they reach the disk, and anything uncertain becomes a card for you to confirm or discard.
 - 🗂️ **Leave Obsidian without risk:** your own agent reads your vaults, talks with you and reorganizes everything. Your vaults are never changed.
-- 📁 **Real files, only yours:** Markdown in folders and JSON on your disk, no cloud and no account, and the server works with the app closed. If you stop using Bedrock, your notes are still yours. Everything that can touch the network is listed in [SECURITY.md](SECURITY.md).
+- 📁 **Real files, only yours:** Markdown in folders and JSON on your disk, no account, and the server works with the app closed. If you stop using Bedrock, your notes are still yours. Everything that can touch the network is listed in [SECURITY.md](SECURITY.md).
+- ☁️ **A cloud only if you want one, and yours:** run one more copy on your own server, and Claude on your phone or an agent that only has a browser can read and write with your computer off. The app shows who can enter and everything they saved, with undo. See [CLOUD.md](CLOUD.md).
 - 🔌 **Works with your agent:** Claude Desktop, Claude Code, Codex and Antigravity, and the tools that build on Antigravity, such as T3. The desktop app (tree, graph, search with <kbd>Ctrl</kbd> <kbd>K</kbd>, light and dark themes, local profiles) sees the same base.
 
 ## Install
@@ -93,13 +94,14 @@ If the map of your base shows up, it worked.
 | App in Portuguese and English | Importers for any Markdown folder, Notion and Claude Code sessions |
 | Obsidian migration | A first-run flow that gets you to value in minutes |
 | Automatic updates on Windows, with a beta channel | Buttons in the app to connect each AI client |
+| Optional cloud on your own server, with sync and access per agent | The agents' site in English |
 | CI on Windows and macOS for every change | |
 
 ## Privacy
 
-Bedrock has no cloud and no online account.
+Bedrock has no online account and no server of ours.
 Your notes stay in a folder on your disk, and the local server listens only on `127.0.0.1`.
-Bedrock never uploads your notes on its own.
+Bedrock never uploads your notes on its own: they leave your computer only if you connect the app to [a server of yours](CLOUD.md), and only to that server.
 Two things reach the network automatically: the installed Windows app checks this repository's Releases for a new version when it opens and every hour, without any token, and the search model is downloaded once from Hugging Face the first time you search.
 Neither sends your notes.
 Your AI agent sees what Bedrock's tools return to it, as in any conversation with that agent.
