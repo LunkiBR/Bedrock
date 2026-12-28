@@ -98,7 +98,7 @@ Se aparecer o mapa da sua base, deu certo.
 | Migração do Obsidian | Primeira abertura que leva você ao primeiro resultado em minutos |
 | Atualização automática no Windows, com canal beta | Botões no app para conectar cada cliente de IA |
 | Nuvem opcional no seu próprio servidor, com sincronia e acesso por agente | O site dos agentes em inglês |
-| CI no Windows e no macOS em toda mudança | |
+| CI no Windows, no macOS e no Linux em toda mudança | |
 
 ## Privacidade
 

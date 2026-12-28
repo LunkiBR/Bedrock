@@ -1,4 +1,6 @@
 design/grafo/grafo.json
+# As instruções dos agentes ficam só no repositório de desenvolvimento, onde o arquivo já é rastreado.
+AGENTS.md
 .claude/
 .lavish/
 *.log

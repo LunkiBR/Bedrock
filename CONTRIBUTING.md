@@ -25,7 +25,8 @@ Read the full text before signing.
 
 ## How changes are checked
 
-Every pull request runs the app checks (typecheck, lint and tests) and the MCP server tests on Windows and macOS.
+Every pull request runs the app checks (typecheck, lint and tests) and the MCP server tests on Windows, macOS and Linux.
+It also installs the previous version, updates it to yours and opens the app, on the three systems (`node app/scripts/testar-instalador.mjs`).
 A pull request is merged only when they pass.
 
 To run the checks yourself: `cd app && npm ci && npm run check`, and `cd mcp && npm ci && npm test` (Node.js 24 or newer).
