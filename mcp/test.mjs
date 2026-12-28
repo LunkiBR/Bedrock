@@ -493,19 +493,18 @@ try {
   assert.match(registro, /^gerado: true$/m);
   assert.match(registro, /## Decisões\n- \[[\d-]+\] A fila local do Atlas passa para o Cristal-202\.\n- ~~\[[\d-]+\] A fila local do Atlas fica no Cristal-101\.~~ \(deixou de valer em [\d-]+\)/);
   assert.ok(!registro.includes('volume de mensagens por minuto'), 'a anotação desmembrada sai do Registro');
-  // O daemon reindexa o Registro pelo vigia de arquivos, então a busca espera o índice alcançar o disco.
-  const noRegistro = async (pergunta, achar) => {
-    let hit;
-    for (let i = 0; i < 100; i++) {
-      const r = await ver('buscar', { pergunta, escopo: 'Atlas' });
-      hit = (r.structuredContent?.resultados || []).find(x => /Registro-Decisoes/.test(x.caminho || ''));
-      if (!!hit === achar) break;
-      await new Promise(ok => setTimeout(ok, 150));
-    }
-    return hit;
-  };
-  assert.match((await noRegistro('fila local Cristal', true))?.trecho || '', /Cristal-202/, 'a decisão vigente é achada no Registro');
-  assert.ok(!(await noRegistro('volume de mensagens por minuto', false)), 'o que deixou de valer não é achado no Registro');
+  // O Porteiro grava por fora e o daemon percebe pelo vigia de arquivos: espera o que deixou de valer sair do índice.
+  const noRegistro = r => (r.structuredContent?.resultados || []).some(x => /Registro-Decisoes/.test(x.caminho || ''));
+  let velhoNoIndice = true;
+  for (let i = 0; i < 100 && velhoNoIndice; i++) {
+    velhoNoIndice = noRegistro(await ver('buscar', { pergunta: 'volume de mensagens por minuto', escopo: 'Atlas' }));
+    if (velhoNoIndice) await new Promise(ok => setTimeout(ok, 150));
+  }
+  assert.ok(!velhoNoIndice, 'o que deixou de valer não é achado no Registro');
+  // Com o índice em dia, a decisão vigente sai inteira, uma vez só: o trecho do Registro que diria o mesmo não a repete.
+  const rCristal = await ver('buscar', { pergunta: 'fila local Cristal', escopo: 'Atlas' });
+  assert.match(textoDe(rCristal), new RegExp(`\\[${a4.id} \\| decisão[^\\n]+Cristal-202`), 'a decisão vigente responde');
+  assert.ok(!noRegistro(rCristal), 'o Registro não repete o que já saiu inteiro');
   // ler() abre uma afirmação pelo id que o contexto do início da sessão mostra.
   const lida = textoDe(await client.callTool({ name: 'ler', arguments: { nota: ids.an } }));
   assert.match(lida, new RegExp(`^${ids.an} \\(`));
