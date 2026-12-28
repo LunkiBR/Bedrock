@@ -81,15 +81,15 @@ if (Number.isNaN(majorNode) || majorNode < 24) {
 const npmCmd = platform() === 'win32' ? 'npm.cmd' : 'npm';
 const npxCmd = platform() === 'win32' ? 'npx.cmd' : 'npx';
 
-function rodar(cmd, cmdArgs, cwd) {
+function executar(cmd, cmdArgs, cwd) {
   const precisaShell = platform() === 'win32' && /\.(cmd|bat)$/i.test(cmd);
   const r = precisaShell
     ? spawnSync('cmd.exe', ['/d', '/s', '/c', [cmd, ...cmdArgs].join(' ')], { cwd, stdio: 'inherit' })
     : spawnSync(cmd, cmdArgs, { cwd, stdio: 'inherit' });
-  if (r.status !== 0) {
-    erroFatal(`Comando falhou (código ${r.status}): ${cmd} ${cmdArgs.join(' ')} em ${cwd}`);
-  }
+  if (r.status !== 0) console.error(`\n[erro] Comando falhou (código ${r.status}): ${cmd} ${cmdArgs.join(' ')} em ${cwd}`);
+  return r.status === 0;
 }
+const rodar = (...comando) => { if (!executar(...comando)) process.exit(1); };
 
 // 2. Instala dependências do MCP e compila os widgets MCP App
 passo('Instalando dependências do Bedrock MCP (mcp/)');
@@ -235,6 +235,7 @@ if (escolhidos.length) {
 }
 
 // 5. App Desktop opcional
+let faltaElectron = false;
 if (comApp) {
   passo('Instalando dependências do app desktop (app/)');
   rodar(npmCmd, ['install'], dirApp);
@@ -244,7 +245,8 @@ if (comApp) {
   } else {
     // Desde a versão 42 o pacote electron não tem postinstall: o npm install não traz o executável, e o "npm run dev" falharia com "Electron uninstall".
     passo('Baixando o Electron (só na primeira vez ou quando a versão muda)');
-    rodar(npxCmd, ['install-electron'], dirApp);
+    // Os hooks e o MCP não dependem dele: sem o download, a instalação vai até o fim e só lá diz o que faltou.
+    faltaElectron = !executar(npxCmd, ['install-electron'], dirApp);
     passo('Compilando app desktop (electron-vite build)');
     rodar(npxCmd, ['electron-vite', 'build'], dirApp);
   }
@@ -292,6 +294,11 @@ if (comHooks) {
 if (!semTeste) {
   passo('Validando servidor MCP ponta a ponta (mcp/test.mjs)');
   rodar(process.execPath, [join(dirMcp, 'test.mjs')], dirMcp);
+}
+
+if (faltaElectron) {
+  erroFatal(`O resto foi instalado, mas o download do Electron falhou e o app não abre sem ele.
+  Ele vem dos Releases do Electron no GitHub. Se a sua rede bloquear, aponte ELECTRON_MIRROR para um espelho e rode "cd app && npx install-electron".`);
 }
 
 console.log(`

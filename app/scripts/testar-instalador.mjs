@@ -1,7 +1,7 @@
 // Instala o Bedrock como uma pessoa instalaria e abre o app de verdade, para pegar o que o typecheck e o build não veem.
 // Uso: node app/scripts/testar-instalador.mjs [--de <ref>] [--pacote]
 //   --de      a versão que a pessoa já tem (padrão: origin/main): instala ela, passa para o HEAD e instala de novo, como no "Atualizar" do README;
-//   --pacote  no Windows, gera também o instalador do app e abre o app que sai dele (na CI, instala antes; na sua máquina, não mexe no app instalado).
+//   --pacote  no Windows, gera também o instalador do app e abre o app que sai dele (no GitHub Actions, instala antes; na sua máquina, não mexe no app instalado).
 // Só testa o que está no commit. Tudo acontece num clone e numa pasta de usuário descartáveis: nem o repositório nem ~/Bedrock mudam.
 // No Linux sem tela, rode com xvfb-run -a. SEM_SANDBOX=1 abre o Electron sem sandbox (root ou a CI do Ubuntu).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -22,7 +22,8 @@ const antes = git(repo, 'rev-parse', de + '^{commit}');
 const agora = git(repo, 'rev-parse', 'HEAD');
 
 // O native troca o nome curto do Windows (C:\Users\RUNNER~1) pelo inteiro: com o curto, o Vite não acha o index.html dentro da raiz.
-const raiz = mkdtempSync(join(realpathSync.native(tmpdir()), 'bedrock-instalador-'));
+// O espaço no nome é de propósito: em C:\Users\Ana Silva tudo passa por um caminho assim.
+const raiz = mkdtempSync(join(realpathSync.native(tmpdir()), 'bedrock instalador-'));
 const clone = join(raiz, 'bedrock');
 const app = join(clone, 'app');
 const casa = join(raiz, 'casa');
@@ -35,8 +36,6 @@ const env = {
 };
 // Só para o app: no instalador, mudariam o teste do MCP que ele roda no fim.
 const envApp = { ...env, BEDROCK_PASTA: base, BEDROCK_CONFIG: join(casa, 'config'), BEDROCK_OCULTA: '1', BEDROCK_SEM_DAEMON: '1' };
-mkdirSync(env.APPDATA, { recursive: true });
-mkdirSync(env.LOCALAPPDATA, { recursive: true });
 
 const passo = m => console.log('\n### ' + m);
 const exigir = (certo, m) => { if (!certo) throw new Error('não passou: ' + m); console.log('ok: ' + m); };
@@ -91,21 +90,38 @@ async function abrir(nome, ligar) {
 
 console.log(`${process.platform} ${process.arch}, Node ${process.versions.node}, npm ${execFileSync('npm -v', { shell: true, encoding: 'utf8' }).trim()}`);
 console.log(`De ${antes.slice(0, 7)} (${de}) para ${agora.slice(0, 7)}, em ${raiz}`);
-git(repo, 'clone', '--quiet', '--shared', '--no-checkout', repo, clone);
+function comecarDoZero(versaoGit) {
+  for (const d of [clone, casa]) rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  mkdirSync(env.APPDATA, { recursive: true });
+  mkdirSync(env.LOCALAPPDATA, { recursive: true });
+  git(repo, 'clone', '--quiet', '--shared', '--no-checkout', repo, clone);
+  git(clone, 'checkout', '--quiet', '--detach', versaoGit);
+}
 
 passo('Instalando a versão que a pessoa já tem');
-git(clone, 'checkout', '--quiet', '--detach', antes);
-instalar('--com-app', '--sem-teste');
+comecarDoZero(antes);
+let atualiza = true;
+try {
+  instalar('--com-app', '--sem-teste');
+} catch (e) {
+  // Se a anterior não instala, ninguém a tem para atualizar, e esta pode ser o conserto dela: vale só a instalação limpa da nova.
+  atualiza = false;
+  console.log(`${process.env.GITHUB_ACTIONS === 'true' ? '::warning::' : 'AVISO: '}a versão anterior (${antes.slice(0, 7)}) não instala (${e.message}); a atualização não foi testada, só a instalação limpa`);
+  comecarDoZero(agora);
+}
 const nota = join(base, 'Entrada', 'nota-da-pessoa.md');
-writeFileSync(nota, 'Uma nota que já estava aqui.\n');
-const registro = readFileSync(join(base, '.bedrock', 'entidades.json'), 'utf8');
+let registro = null;
+if (atualiza) {
+  writeFileSync(nota, 'Uma nota que já estava aqui.\n');
+  registro = readFileSync(join(base, '.bedrock', 'entidades.json'), 'utf8');
+  // Sem --force, como o git pull: se a instalação mexeu num arquivo do repositório, a atualização da pessoa também para aqui.
+  exigir(git(clone, 'status', '--porcelain') === '', 'a instalação não mexeu nos arquivos do repositório');
+  git(clone, 'checkout', '--quiet', '--detach', agora);
+}
 
-passo('Atualizando para a versão nova');
-// Sem --force, como o git pull: se a instalação mexeu num arquivo do repositório, a atualização da pessoa também para aqui.
-exigir(git(clone, 'status', '--porcelain') === '', 'a instalação não mexeu nos arquivos do repositório');
-git(clone, 'checkout', '--quiet', '--detach', agora);
+passo(atualiza ? 'Atualizando para a versão nova' : 'Instalando a versão nova do zero');
 instalar(pacote ? '--pacote' : '--com-app');
-exigir(readFileSync(nota, 'utf8') === 'Uma nota que já estava aqui.\n' && readFileSync(join(base, '.bedrock', 'entidades.json'), 'utf8') === registro, 'a base da pessoa ficou como estava');
+if (atualiza) exigir(readFileSync(nota, 'utf8') === 'Uma nota que já estava aqui.\n' && readFileSync(join(base, '.bedrock', 'entidades.json'), 'utf8') === registro, 'a base da pessoa ficou como estava');
 exigir(JSON.parse(readFileSync(join(casa, '.claude.json'), 'utf8')).mcpServers.bedrock && readFileSync(join(casa, '.codex', 'config.toml'), 'utf8').includes('[mcp_servers.bedrock]'), 'o MCP está registrado no Claude Code e no Codex');
 if (!pacote) {
   const electron = join(app, 'node_modules', 'electron');
@@ -116,7 +132,7 @@ if (!pacote) {
 const semSandbox = process.env.SEM_SANDBOX === '1' ? ['--noSandbox'] : [];
 await abrir('o app com npm run dev', (porta, perfil) => {
   const a = ['run', 'dev', '--', '--remoteDebuggingPort', String(porta), ...semSandbox, '--', perfil];
-  return WIN ? spawn('cmd.exe', ['/d', '/s', '/c', ['npm', ...a].join(' ')], { cwd: app, env: envApp }) : spawn('npm', a, { cwd: app, env: envApp, detached: true });
+  return WIN ? spawn(['npm', ...a.map(x => (/\s/.test(x) ? `"${x}"` : x))].join(' '), { shell: true, cwd: app, env: envApp }) : spawn('npm', a, { cwd: app, env: envApp, detached: true });
 });
 
 if (pacote) {
@@ -124,7 +140,8 @@ if (pacote) {
   const instalador = join(app, 'dist', `Bedrock-Setup-${v}.exe`);
   exigir(existsSync(instalador), `o pacote gerou ${instalador}`);
   let exe = join(app, 'dist', 'win-unpacked', 'Bedrock.exe');
-  if (process.env.CI) {
+  // Só na máquina descartável do GitHub: CI=1 também aparece em terminais comuns, e aqui o app instalado de verdade seria trocado.
+  if (process.env.GITHUB_ACTIONS === 'true') {
     const destino = join(raiz, 'instalado');
     // O /D do NSIS é sempre o último e sem aspas.
     exigir(spawnSync(instalador, ['/S', '/D=' + destino], { env, windowsVerbatimArguments: true }).status === 0, 'o instalador do Windows rodou');
