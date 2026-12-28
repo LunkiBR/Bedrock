@@ -21,7 +21,8 @@ const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).tri
 const antes = git(repo, 'rev-parse', de + '^{commit}');
 const agora = git(repo, 'rev-parse', 'HEAD');
 
-const raiz = mkdtempSync(join(realpathSync(tmpdir()), 'bedrock-instalador-'));
+// O native troca o nome curto do Windows (C:\Users\RUNNER~1) pelo inteiro: com o curto, o Vite não acha o index.html dentro da raiz.
+const raiz = mkdtempSync(join(realpathSync.native(tmpdir()), 'bedrock-instalador-'));
 const clone = join(raiz, 'bedrock');
 const app = join(clone, 'app');
 const casa = join(raiz, 'casa');
