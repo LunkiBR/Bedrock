@@ -8,7 +8,7 @@
     "start": "node servidor.mjs",
     "daemon": "node daemon.mjs",
     "build:ui": "node ui/build-ui.mjs",
-    "test": "node ui/build-ui.mjs && node test-escrita.mjs && node test.mjs",
+    "test": "node ui/build-ui.mjs && node test-escrita.mjs && node test-velocidade.mjs && node test.mjs",
     "test:base": "node -e \"import('node:fs').then(fs => fs.existsSync('test-mcp-mvp.mjs') ? import('./test-mcp-mvp.mjs') : console.log('test-mcp-mvp.mjs fica apenas no repositorio privado de desenvolvimento.'))\""
   },
   "dependencies": {

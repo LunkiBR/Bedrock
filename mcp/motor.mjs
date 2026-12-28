@@ -557,7 +557,8 @@ export async function criarMotor(pastaEntrada, {
     );
   `);
   const insFts = db.prepare('INSERT INTO fts (bloco_id, caminho, entidade, titulo, apelidos, secao, corpo) VALUES (?, ?, ?, ?, ?, ?, ?)');
-  const delFtsNota = db.prepare('DELETE FROM fts WHERE caminho = ?');
+  // Pelo rowid: caminho é UNINDEXED, e apagar por ele leria a tabela inteira a cada nota.
+  const delFts = db.prepare('DELETE FROM fts WHERE rowid = ?');
   const qFts = db.prepare(`
     SELECT bloco_id, -bm25(fts, 0, 0, 0, 4.0, 3.5, 2.0, 1.0) AS score
     FROM fts WHERE fts MATCH ?
@@ -936,10 +937,12 @@ export async function criarMotor(pastaEntrada, {
         apelidoUnicoPessoa.set(k, [...ids][0]);
       }
     }
+    const resolvidos = new Map(); // o mesmo link aparece em muitas notas, e nada muda durante esta passada
     for (const [c, n] of notas) {
       n.linksResolvidos = [];
       for (const raw of n.links) {
-        const alvo = resolverAlvo(raw);
+        if (!resolvidos.has(raw)) resolvidos.set(raw, resolverAlvo(raw));
+        const alvo = resolvidos.get(raw);
         if (alvo && alvo !== c) {
           n.linksResolvidos.push(alvo);
           if (!backlinks.has(alvo)) backlinks.set(alvo, new Set());
@@ -957,15 +960,30 @@ export async function criarMotor(pastaEntrada, {
     }
   }
 
+  // Os caminhos já normalizados, na ordem de notas, refeitos só quando uma nota entra ou sai: normalizar todos a cada link
+  // custava links x notas (1,7 s por anotar numa base de 500 notas).
+  const normDe = new Map(); // caminho -> { inteiro, nome }
+  let caminhosNorm = null;
+  function listaCaminhos() {
+    if (caminhosNorm) return caminhosNorm;
+    const lista = [], porInteiro = new Map();
+    for (const c of notas.keys()) {
+      let n = normDe.get(c);
+      if (!n) normDe.set(c, n = { c, inteiro: norm(c.replace(/\.md$/i, '')), nome: norm(basename(c, '.md')) });
+      lista.push(n);
+      if (!porInteiro.has(n.inteiro)) porInteiro.set(n.inteiro, c);
+    }
+    return (caminhosNorm = { lista, porInteiro });
+  }
+
   function resolverAlvo(nome) {
     const limpo = String(nome ?? '').replace(/^[\\/]+/, '').replace(/\\/g, '/').trim();
     if (!limpo) return null;
     if (notas.has(limpo)) return limpo;
     if (notas.has(limpo + '.md')) return limpo + '.md';
     const nLimpo = norm(limpo.replace(/\.md$/i, ''));
-    for (const c of notas.keys()) {
-      if (norm(c.replace(/\.md$/i, '')) === nLimpo) return c;
-    }
+    const { lista, porInteiro } = listaCaminhos();
+    if (porInteiro.has(nLimpo)) return porInteiro.get(nLimpo);
     const base = norm(basename(limpo, '.md'));
     const nSlug = nLimpo.replace(/\s+/g, '-');
     if (porId.has(nLimpo)) return porId.get(nLimpo);
@@ -974,22 +992,19 @@ export async function criarMotor(pastaEntrada, {
     if (porTitulo.has(base)) return porTitulo.get(base);
     const idSameAs = sameAsMap.get(nLimpo) || sameAsMap.get(nSlug) || sameAsMap.get(base) || apelidoUnicoPessoa.get(nLimpo) || apelidoUnicoPessoa.get(base);
     if (idSameAs && porId.has(norm(idSameAs))) return porId.get(norm(idSameAs));
-    for (const c of notas.keys()) {
-      if (norm(c.replace(/\.md$/i, '')).endsWith(nLimpo)) return c;
-    }
-    for (const c of notas.keys()) {
-      if (norm(basename(c, '.md')).includes(base) && base.length >= 4) return c;
-    }
+    for (const n of lista) if (n.inteiro.endsWith(nLimpo)) return n.c;
+    if (base.length >= 4) for (const n of lista) if (n.nome.includes(base)) return n.c;
     return null;
   }
 
   function indexarNotaMemoria(relPath) {
     const abs = join(pasta, relPath);
-    delFtsNota.run(relPath);
     const antiga = notas.get(relPath);
     if (antiga) {
+      for (const r of antiga.linhasFts) delFts.run(r);
       for (const b of antiga.blocos) blocosMap.delete(b.id);
       notas.delete(relPath);
+      caminhosNorm = null;
     }
     if (!existsSync(abs) || ehArquivoIndice(relPath)) return [];
     try {
@@ -1040,10 +1055,11 @@ export async function criarMotor(pastaEntrada, {
     ].join(' ');
     const apelidosFts = textoParaFts(todosApelidos);
     const tituloFts = textoParaFts(titulo);
+    const linhasFts = [];
     for (const b of blocos) {
       blocosMap.set(b.id, b);
       const apBloco = (b.zona === 'hoje' || b.ord === 0) ? apelidosFts : '';
-      insFts.run(b.id, relPath, entidade, tituloFts, apBloco, textoParaFts(b.secao), textoParaFts(b.texto));
+      linhasFts.push(insFts.run(b.id, relPath, entidade, tituloFts, apBloco, textoParaFts(b.secao), textoParaFts(b.texto)).lastInsertRowid);
     }
 
     const nota = {
@@ -1070,9 +1086,11 @@ export async function criarMotor(pastaEntrada, {
       links,
       linksResolvidos: [],
       blocos,
+      linhasFts,
       secaoRecente,
     };
     notas.set(relPath, nota);
+    caminhosNorm = null;
     return blocos;
   }
 
