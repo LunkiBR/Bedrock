@@ -62,12 +62,16 @@ function escolherPortaAlternativa(pastaAlvo) {
 // então pontes antigas e novas concordam e não reiniciam o daemon uma da outra.
 async function daemonAtual(url, s) {
   if (s.codigo === versaoCodigo()) return true;
-  try { await fetch(`${url}/encerrar`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(1000) }); } catch { /* já saindo */ }
+  try { await fetch(`${url}/encerrar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pid: s.pid }), signal: AbortSignal.timeout(1000) }); } catch { /* já saindo */ }
   for (const limite = Date.now() + 4000; Date.now() < limite && (await checarSaude(url, 300)); ) await esperar(100);
   return false;
 }
 
-async function garantirDaemon() {
+// Uma busca por vez: o orientar faz duas consultas juntas, e cada uma trocaria o daemon por conta própria.
+let garantindo = null;
+const garantirDaemon = () => (garantindo ??= acharOuSubirDaemon().finally(() => { garantindo = null; }));
+
+async function acharOuSubirDaemon() {
   if (!autoDaemon) return null;
 
   if (daemonUrlAtiva) {

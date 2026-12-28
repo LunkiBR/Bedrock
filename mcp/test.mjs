@@ -525,7 +525,14 @@ try {
   for (let i = 0; i < 300 && (await saude())?.codigo !== 'velho'; i++) await pausa();
   assert.equal((await saude())?.codigo, 'velho');
   assert.match(textoDe(await client.callTool({ name: 'orientar', arguments: {} })), /\S/);
-  assert.equal((await saude())?.codigo, versaoCodigo(), 'a ponte trocou o daemon antigo pelo do código no disco');
+  const trocado = await fetch(`http://127.0.0.1:${porta}/saude`).then(r => r.json()).catch(e => ({ erro: e.cause?.code || e.message }));
+  // Já falhou uma vez na CI do Linux sem dizer por quê: a mensagem conta quem atendeu, se alguém atendeu.
+  if (trocado.codigo !== versaoCodigo()) assert.fail(`a ponte não trocou o daemon antigo pelo do código no disco. Na porta ${porta}: ${JSON.stringify(trocado)}.`);
+  // O pedido de saída feito para o antigo, se chegar atrasado, não derruba o novo.
+  const atrasado = await fetch(`http://127.0.0.1:${porta}/encerrar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pid: velho.pid }) });
+  assert.equal(atrasado.status, 409);
+  await pausa();
+  assert.equal((await saude())?.codigo, versaoCodigo(), 'o daemon novo continua no ar');
 
   // Um site aberto no navegador não alcança o daemon: nem com Origin, nem por um domínio apontado para cá, nem com text/plain.
   const bater = (headers, rota = '/anotar') => new Promise((ok, erro) => {

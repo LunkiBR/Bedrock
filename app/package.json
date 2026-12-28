@@ -7,15 +7,17 @@
   "main": "out/main/index.js",
   "type": "module",
   "scripts": {
+    "predev": "install-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "prestart": "install-electron",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "oxlint --deny-warnings src",
     "test": "vitest run",
     "build:estado": "rolldown src/estado/cli.ts --platform node --format esm --minify -o out/estado.mjs",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "pacote": "electron-vite build && electron-builder --win"
+    "pacote": "electron-vite build && electron-builder --win --publish never"
   },
   "dependencies": {
     "@ark-ui/react": "^5.40.1",

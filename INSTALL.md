@@ -41,7 +41,7 @@ Opções úteis do instalador:
    - **Antigravity:** `~/.gemini/config/mcp_config.json`
    - **Claude Desktop:** `claude_desktop_config.json` do SO
    - **Codex:** `~/.codex/config.toml` (tabela `[mcp_servers.bedrock]`, com `tool_timeout_sec = 600` para a importação de vaults grandes)
-5. (Com `--com-app` / `--pacote`) Instala `app/`, compila o Electron e o bundle `app/out/estado.mjs` que o hook usa.
+5. (Com `--com-app` / `--pacote`) Instala `app/`, baixa o executável do Electron (com `--pacote` no Windows, quem baixa é o `electron-builder`), compila o app e o bundle `app/out/estado.mjs` que o hook usa.
    (Com `--hooks`) Registra `mcp/hooks/bedrock.mjs` no SessionStart e no SessionEnd do Claude Code, sem mexer nos outros hooks.
 6. Executa `node mcp/test.mjs` para validar todas as 12 ferramentas MCP via protocolo stdio real.
 
@@ -101,4 +101,7 @@ Evite escrever na mesma base em duas máquinas ao mesmo tempo: o serviço de sin
 
 - **`node:sqlite` não encontrado:** atualize o Node.js para a versão 24 ou superior.
 - **Aviso de `allowScripts` no npm (Windows/corporativo):** `onnxruntime-node` e `esbuild` já trazem binários pré-compilados; se os widgets não existirem, rode manualmente `cd mcp && npm run build:ui`.
+- **`Error: Electron uninstall` ao abrir o app com `npm run dev`:** falta o executável do Electron, que desde a versão 42 não vem mais no `npm install` (o pacote perdeu o script `postinstall`).
+  Atualize o repositório com `git pull` e rode `npm run dev` de novo: ele baixa o que falta. Para baixar à mão: `cd app && npx install-electron`.
+  O download vem dos Releases do Electron no GitHub; se a rede bloquear, aponte `ELECTRON_MIRROR` para um espelho.
 - **Primeira busca lenta em modo `hibrido`:** na primeira vez o `Xenova/multilingual-e5-small` (quantizado `q8`) é baixado e os vetores ficam em cache em `~/Bedrock/.bedrock/indice/`. Depois disso, buscas rodam em ~20-30 ms.

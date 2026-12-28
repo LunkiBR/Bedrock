@@ -212,6 +212,8 @@ const srv = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/encerrar') {
+      // O pedido diz qual processo quer trocar: atrasado, ou de outra ponte, ele chegaria ao daemon novo na mesma porta e o derrubaria.
+      if (body.pid && body.pid !== process.pid) return responder(res, 409, { erro: 'este daemon não é o que o pedido quer encerrar' });
       responder(res, 200, { ok: true });
       encerrarLimpo();
       return;

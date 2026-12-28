@@ -95,7 +95,7 @@ If the map of your base shows up, it worked.
 | Obsidian migration | A first-run flow that gets you to value in minutes |
 | Automatic updates on Windows, with a beta channel | Buttons in the app to connect each AI client |
 | Optional cloud on your own server, with sync and access per agent | The agents' site in English |
-| CI on Windows and macOS for every change | |
+| CI on Windows, macOS and Linux for every change | |
 
 ## Privacy
 

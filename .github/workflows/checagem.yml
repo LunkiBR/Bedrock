@@ -1,4 +1,5 @@
-# Testes em todo PR e em todo push na main: o app (typecheck, lint, vitest) e o MCP, no Windows e no Mac.
+# Testes em todo PR e em todo push na main: o app (typecheck, lint, vitest) e o MCP, no Windows, no Mac e no Linux.
+# O job Instalador faz o que uma pessoa faz: instala a versão anterior, atualiza para esta e abre o app.
 # É a checagem que vale antes de juntar na main; o versao.yml repete os testes antes de publicar uma versão.
 name: Checagem
 
@@ -19,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -47,3 +48,30 @@ jobs:
           node nuvem/test.mjs
           # O roteiro do teste com os agentes só existe no bedrock-dev.
           if [ -f site/test-roteiro.mjs ]; then node site/test-roteiro.mjs; fi
+
+  instalador:
+    name: Instalador (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # No repositório aberto, as máquinas são de graça: entram também Windows ARM, Mac Intel e Linux ARM.
+        os: ${{ fromJSON(github.repository == 'LunkiBR/Bedrock' && '["windows-latest","macos-latest","ubuntu-latest","windows-11-arm","macos-15-intel","ubuntu-24.04-arm"]' || '["windows-latest","macos-latest","ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            mcp/package-lock.json
+      # HEAD^1 é a main antes desta mudança, tanto no PR (o commit de junção) quanto no push. O Ubuntu da CI não deixa o Electron usar o sandbox.
+      - name: Instalar, atualizar e abrir o app
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then export SEM_SANDBOX=1; tela="xvfb-run -a"; fi
+          ${tela:-} node app/scripts/testar-instalador.mjs --de 'HEAD^1' --pacote
