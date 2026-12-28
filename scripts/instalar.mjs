@@ -242,6 +242,9 @@ if (comApp) {
     passo('Gerando instalador do app desktop (app/dist/)');
     rodar(npmCmd, ['run', 'pacote'], dirApp);
   } else {
+    // Desde a versão 42 o pacote electron não tem postinstall: o npm install não traz o executável, e o "npm run dev" falharia com "Electron uninstall".
+    passo('Baixando o Electron (só na primeira vez ou quando a versão muda)');
+    rodar(npxCmd, ['install-electron'], dirApp);
     passo('Compilando app desktop (electron-vite build)');
     rodar(npxCmd, ['electron-vite', 'build'], dirApp);
   }
