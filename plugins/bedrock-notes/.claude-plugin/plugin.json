@@ -1,0 +1,14 @@
+{
+  "name": "bedrock-notes",
+  "displayName": "Bedrock Notes",
+  "description": "Skills to resume a project, save what a session produced and change a decision. Needs Bedrock installed on your computer; the connect skill helps with that.",
+  "author": { "name": "The Bedrock contributors", "url": "https://github.com/LunkiBR/Bedrock" },
+  "homepage": "https://github.com/LunkiBR/Bedrock",
+  "repository": "https://github.com/LunkiBR/Bedrock",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/LunkiBR/Bedrock/blob/main/plugins/bedrock-notes/README.md",
+  "supportUrl": "https://github.com/LunkiBR/Bedrock/issues",
+  "privacyPolicyUrl": "https://github.com/LunkiBR/Bedrock/blob/main/plugins/bedrock-notes/README.md#privacy",
+  "license": "AGPL-3.0-only",
+  "keywords": ["memory", "second-brain", "mcp", "knowledge-base", "decisions"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "bedrock",
+  "description": "Bedrock, the memory your AI agents share: decisions, facts and open items per project, in files that are yours.",
+  "owner": { "name": "The Bedrock contributors", "url": "https://github.com/LunkiBR/Bedrock" },
+  "plugins": [
+    {
+      "name": "bedrock-notes",
+      "source": "./plugins/bedrock-notes",
+      "description": "Skills to resume a project, save what a session produced and change a decision. Needs Bedrock installed on your computer; the connect skill helps with that.",
+      "category": "productivity"
+    }
+  ]
+}

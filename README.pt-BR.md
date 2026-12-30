@@ -88,6 +88,19 @@ Se aparecer o mapa da sua base, deu certo.
 - **macOS:** o app roda pelo código, com `cd ~/bedrock/app && npm run dev`, e se atualiza com `git pull`.
   O servidor MCP e o seu agente funcionam sem o app.
 
+### Bedrock Notes, o plugin para o Claude Code (opcional)
+
+Com o Bedrock instalado, o Bedrock Notes acrescenta quatro skills: retomar um projeto, guardar o que a sessão produziu, mudar uma decisão e descobrir por que o Bedrock não responde.
+Rode dentro do Claude Code:
+
+```text
+/plugin marketplace add LunkiBR/Bedrock
+/plugin install bedrock-notes@bedrock
+```
+
+Depois abra uma sessão nova e peça, por exemplo, *retome o meu projeto*.
+O plugin tem só as skills: a sua base continua na sua pasta, e as ferramentas vêm do Bedrock instalado no seu computador.
+
 ## Situação
 
 | Funciona hoje | Vem a seguir |
