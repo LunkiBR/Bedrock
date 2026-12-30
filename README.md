@@ -85,6 +85,19 @@ If the map of your base shows up, it worked.
 - **macOS:** the app runs from source with `cd ~/bedrock/app && npm run dev`, and you update it with `git pull`.
   The MCP server and your agent work without the app.
 
+### Bedrock Notes, the plugin for Claude Code (optional)
+
+With Bedrock installed, Bedrock Notes adds four skills: resume a project, save what a session produced, change a decision and find out why Bedrock is not answering.
+Run these inside Claude Code:
+
+```text
+/plugin marketplace add LunkiBR/Bedrock
+/plugin install bedrock-notes@bedrock
+```
+
+Then open a new session and ask, for example, *resume my project*.
+The plugin has only the skills: your base stays in your folder, and the tools come from the Bedrock installed on your computer.
+
 ## Status
 
 | Works today | Coming next |
