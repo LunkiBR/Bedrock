@@ -7,7 +7,7 @@ Se você é um agente de código (Claude Code, Antigravity, Codex) e o usuário 
 
 - **Node.js 24 ou superior** (obrigatório por usar `node:sqlite` nativo). Verifique com `node -v`.
 - **Git** instalado.
-- Funciona em **Windows, macOS e Linux** (o app desktop empacotado atualmente tem alvo principal no Windows via `electron-builder`, mas roda via `npm run dev` em qualquer SO).
+- Funciona em **Windows, macOS e Linux** (o app desktop tem instalador no Windows e no Mac via `electron-builder`, e roda via `npm run dev` em qualquer SO).
 
 ## 2. Instalação em 1 comando
 
@@ -22,7 +22,7 @@ node scripts/instalar.mjs --com-app
 Opções úteis do instalador:
 - `node scripts/instalar.mjs` - instala apenas o servidor MCP (mais rápido, sem compilar o app Electron).
 - `node scripts/instalar.mjs --com-app` - instala o MCP + compila o app desktop.
-- `node scripts/instalar.mjs --pacote` - instala o MCP + gera o instalador do app desktop em `app/dist/` (Windows; no Mac e no Linux só compila, e o app abre com `cd app && npm run dev`).
+- `node scripts/instalar.mjs --pacote` - instala o MCP + gera o instalador do app desktop em `app/dist/` (Windows e Mac; no Linux só compila, e o app abre com `cd app && npm run dev`). No Mac, o `.dmg` gerado assim vale para este computador: em outro, o sistema o bloqueia por não ter a assinatura da Apple.
 - `node scripts/instalar.mjs --pasta "/caminho/para/Bedrock"` - define uma pasta personalizada para a base (padrão: `~/Bedrock`). Nunca sobrescreve uma base existente.
 - `node scripts/instalar.mjs --clientes claude-code,codex` - registra só nos clientes da lista (`claude-code`, `claude-desktop`, `codex`, `antigravity` ou `nenhum`).
   Sem a opção, o instalador usa os clientes detectados e, num terminal, pergunta quais.

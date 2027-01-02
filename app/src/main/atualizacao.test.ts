@@ -165,3 +165,19 @@ describe('busca por feed', () => {
     expect(a.estado().fase).toBe('sem-github');
   });
 });
+
+describe('quem troca o app sozinho', () => {
+  const plataforma = process.platform;
+  beforeEach(() => () => { Object.defineProperty(process, 'platform', { value: plataforma }); });
+  const fase = (sistema: string, macAssinado: boolean): string => {
+    Object.defineProperty(process, 'platform', { value: sistema });
+    return criarAtualizacao({ macAssinado, token: () => null, beta: () => false, enviar: () => undefined, achou: () => undefined, registrar: () => undefined }).estado().fase;
+  };
+
+  it('o Windows e o Mac assinado pela Apple; o Mac gerado em casa e o Linux, não', () => {
+    expect(fase('win32', false)).toBe('em-dia');
+    expect(fase('darwin', true)).toBe('em-dia');
+    expect(fase('darwin', false)).toBe('indisponivel');
+    expect(fase('linux', true)).toBe('indisponivel');
+  });
+});

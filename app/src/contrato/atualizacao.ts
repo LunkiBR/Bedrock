@@ -2,7 +2,7 @@
 // Só sai do principal para a interface; nada daqui é entrada.
 
 export type FaseAtualizacao =
-  // Fora do instalador do Windows (em desenvolvimento, ou no Mac sem assinatura da Apple) não há como trocar o app sozinho.
+  // Em desenvolvimento, ou num Mac com o app gerado em casa (sem a assinatura da Apple), não há como trocar o app sozinho.
   | 'indisponivel'
   // O repositório é privado: sem o token do GitHub não dá para ler as versões.
   | 'sem-github'

@@ -1,7 +1,8 @@
 // Instala o Bedrock como uma pessoa instalaria e abre o app de verdade, para pegar o que o typecheck e o build não veem.
-// Uso: node app/scripts/testar-instalador.mjs [--de <ref>] [--pacote]
+// Uso: node app/scripts/testar-instalador.mjs [--de <ref>] [--pacote] [--so-pacote]
 //   --de      a versão que a pessoa já tem (padrão: origin/main): instala ela, passa para o HEAD e instala de novo, como no "Atualizar" do README;
-//   --pacote  no Windows, gera também o instalador do app e abre o app que sai dele (no GitHub Actions, instala antes; na sua máquina, não mexe no app instalado).
+//   --pacote  no Windows e no Mac, gera também o instalador do app e abre o app que sai dele (no Windows, só instala no GitHub Actions; na sua máquina, não mexe no app instalado).
+//   --so-pacote  só o pacote, numa instalação limpa: sem a versão anterior e sem o npm run dev, que a CI confere em outra máquina.
 // Só testa o que está no commit. Tudo acontece num clone e numa pasta de usuário descartáveis: nem o repositório nem ~/Bedrock mudam.
 // No Linux sem tela, rode com xvfb-run -a. SEM_SANDBOX=1 abre o Electron sem sandbox (root ou a CI do Ubuntu).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -11,10 +12,12 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const WIN = process.platform === 'win32';
+const WIN = process.platform === 'win32', MAC = process.platform === 'darwin';
 const args = process.argv.slice(2);
 const de = args.includes('--de') ? args[args.indexOf('--de') + 1] : 'origin/main';
-const pacote = WIN && args.includes('--pacote');
+const soPacote = args.includes('--so-pacote');
+if (soPacote && !WIN && !MAC) throw new Error('--so-pacote só existe no Windows e no Mac');
+const pacote = (WIN || MAC) && (soPacote || args.includes('--pacote'));
 
 const repo = resolve(import.meta.dirname, '../..');
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
@@ -32,7 +35,9 @@ const base = join(casa, 'Bedrock');
 const cacheNpm = execFileSync('npm config get cache', { shell: true, encoding: 'utf8' }).trim();
 const env = {
   ...process.env, HOME: casa, USERPROFILE: casa, APPDATA: join(casa, 'AppData', 'Roaming'), LOCALAPPDATA: join(casa, 'AppData', 'Local'),
-  XDG_CONFIG_HOME: join(casa, '.config'), XDG_CACHE_HOME: join(casa, '.cache'), CODEX_HOME: join(casa, '.codex'), npm_config_cache: cacheNpm
+  XDG_CONFIG_HOME: join(casa, '.config'), XDG_CACHE_HOME: join(casa, '.cache'), CODEX_HOME: join(casa, '.codex'), npm_config_cache: cacheNpm,
+  // Num PR o electron-builder pula a assinatura, para não expor um certificado. Aqui ela é a local, sem segredo, e sem ela o Mac não abre o app.
+  ...(MAC ? { CSC_FOR_PULL_REQUEST: 'true' } : {})
 };
 // Só para o app: no instalador, mudariam o teste do MCP que ele roda no fim.
 const envApp = { ...env, BEDROCK_PASTA: base, BEDROCK_CONFIG: join(casa, 'config'), BEDROCK_OCULTA: '1', BEDROCK_SEM_DAEMON: '1' };
@@ -98,10 +103,11 @@ function comecarDoZero(versaoGit) {
   git(clone, 'checkout', '--quiet', '--detach', versaoGit);
 }
 
-passo('Instalando a versão que a pessoa já tem');
-comecarDoZero(antes);
-let atualiza = true;
-try {
+let atualiza = !soPacote;
+if (soPacote) comecarDoZero(agora);
+else try {
+  passo('Instalando a versão que a pessoa já tem');
+  comecarDoZero(antes);
   instalar('--com-app', '--sem-teste');
 } catch (e) {
   // Se a anterior não instala, ninguém a tem para atualizar, e esta pode ser o conserto dela: vale só a instalação limpa da nova.
@@ -130,12 +136,27 @@ if (!pacote) {
 }
 
 const semSandbox = process.env.SEM_SANDBOX === '1' ? ['--noSandbox'] : [];
-await abrir('o app com npm run dev', (porta, perfil) => {
+if (!soPacote) await abrir('o app com npm run dev', (porta, perfil) => {
   const a = ['run', 'dev', '--', '--remoteDebuggingPort', String(porta), ...semSandbox, '--', perfil];
   return WIN ? spawn(['npm', ...a.map(x => (/\s/.test(x) ? `"${x}"` : x))].join(' '), { shell: true, cwd: app, env: envApp }) : spawn('npm', a, { cwd: app, env: envApp, detached: true });
 });
 
-if (pacote) {
+if (pacote && MAC) {
+  const dist = join(app, 'dist'), v = versao(join(app, 'package.json')), dmg = join(dist, `Bedrock-${v}.dmg`);
+  exigir(existsSync(dmg), `o pacote gerou ${dmg}`);
+  exigir(existsSync(join(dist, `Bedrock-${v}.zip`)) && readFileSync(join(dist, 'latest-mac.yml'), 'utf8').includes(`Bedrock-${v}.zip`), 'o zip e o latest-mac.yml da atualização estão lá');
+  // O que a pessoa faz: abre o dmg e arrasta o app. Aqui vai para uma pasta descartável, não para Aplicativos.
+  const volume = join(raiz, 'volume'), instalado = join(raiz, 'instalado', 'Bedrock.app');
+  execFileSync('hdiutil', ['attach', dmg, '-nobrowse', '-readonly', '-mountpoint', volume]);
+  try { execFileSync('ditto', [join(volume, 'Bedrock.app'), instalado]); } finally { execFileSync('hdiutil', ['detach', volume, '-force']); }
+  const exe = join(instalado, 'Contents', 'MacOS', 'Bedrock');
+  const processadores = execFileSync('lipo', ['-archs', exe], { encoding: 'utf8' }).trim();
+  exigir(processadores.includes('arm64') && processadores.includes('x86_64'), `o app serve para Apple Silicon e Intel (${processadores})`);
+  exigir(spawnSync('codesign', ['--verify', '--deep', '--strict', instalado], { stdio: 'inherit' }).status === 0, 'a assinatura do app está inteira');
+  await abrir('o app do dmg', (porta, perfil) => spawn(exe, ['--remote-debugging-port=' + porta, perfil], { cwd: raiz, env: envApp, detached: true }));
+}
+
+if (pacote && WIN) {
   const v = versao(join(app, 'package.json'));
   const instalador = join(app, 'dist', `Bedrock-Setup-${v}.exe`);
   exigir(existsSync(instalador), `o pacote gerou ${instalador}`);

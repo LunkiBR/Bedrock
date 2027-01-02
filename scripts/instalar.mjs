@@ -63,9 +63,10 @@ const pastaBedrock = resolve(expandirHome(valorArg('--pasta', join(homedir(), 'B
 const modoMcp = valorArg('--modo', 'hibrido');
 const clientesRaw = valorArg('--clientes', 'todos');
 const comApp = args.includes('--com-app') || args.includes('--pacote');
-// O pacote é o instalador do Windows (electron-builder --win); no Mac e no Linux o app é compilado e abre com "npm run dev" em app/.
-const gerarPacote = args.includes('--pacote') && platform() === 'win32';
-if (args.includes('--pacote') && !gerarPacote) console.log('\n[aviso] --pacote gera o instalador do Windows; neste sistema o app é só compilado (abra com "cd app && npm run dev").');
+// O pacote é o instalador do Windows ou o .dmg do Mac; no Linux o app é compilado e abre com "npm run dev" em app/.
+const scriptPacote = { win32: 'pacote', darwin: 'pacote:mac' }[platform()];
+const gerarPacote = args.includes('--pacote') && !!scriptPacote;
+if (args.includes('--pacote') && !gerarPacote) console.log('\n[aviso] --pacote gera o instalador do Windows e do Mac; neste sistema o app é só compilado (abra com "cd app && npm run dev").');
 const semTeste = args.includes('--sem-teste');
 const comHooks = args.includes('--hooks');
 
@@ -241,7 +242,7 @@ if (comApp) {
   rodar(npmCmd, ['install'], dirApp);
   if (gerarPacote) {
     passo('Gerando instalador do app desktop (app/dist/)');
-    rodar(npmCmd, ['run', 'pacote'], dirApp);
+    rodar(npmCmd, ['run', scriptPacote], dirApp);
   } else {
     // Desde a versão 42 o pacote electron não tem postinstall: o npm install não traz o executável, e o "npm run dev" falharia com "Electron uninstall".
     passo('Baixando o Electron (só na primeira vez ou quando a versão muda)');

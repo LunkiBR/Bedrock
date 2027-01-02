@@ -1,4 +1,4 @@
-"""Gera o ícone do app (build/icon.png, build/icon.ico e resources/icone.png) a partir da exportação do Figma.
+"""Gera o ícone do app (build/icon.png, build/icon-mac.png, build/icon.ico e resources/icone.png) a partir da exportação do Figma.
 
 O Figma ("Bedrock - identidade", página Ícone do app, nó 4:21) exporta o ícone com os cantos contínuos sobre um chão
 cinza opaco. Aqui o cinza vira transparência: cada pixel da borda é uma mistura do roxo do fundo com o cinza, e a
@@ -16,6 +16,8 @@ CINZA = (41, 41, 51)
 FAIXA = 250
 # No Windows o ícone não encosta na borda: uma margem de 6% em cada lado, como os vizinhos na barra de tarefas.
 MARGEM = 0.06
+# No Mac a Apple desenha o ícone em 824 dos 1024 px: sem essa margem ele fica maior que os vizinhos no Dock.
+LADO_MAC = 824
 TAMANHOS_ICO = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 
 
@@ -39,6 +41,12 @@ def sem_chao(im: Image.Image) -> Image.Image:
     return im
 
 
+def com_margem(icone: Image.Image, lado: int) -> Image.Image:
+    tela = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    tela.paste(icone.resize((lado, lado), Image.LANCZOS), ((1024 - lado) // 2,) * 2)
+    return tela
+
+
 def main() -> None:
     origem = Image.open(sys.argv[1])
     assert origem.size == (1024, 1024), origem.size
@@ -48,13 +56,12 @@ def main() -> None:
     assert icone.getpixel((0, 0))[3] == 0 and icone.getpixel((512, 512))[3] == 255 and icone.getpixel((420, 600)) == (*icone.getpixel((420, 600))[:3], 255)
     assert all(icone.getpixel((x, y))[3] == 255 for x in range(FAIXA, 1024 - FAIXA, 7) for y in range(FAIXA, 1024 - FAIXA, 7))
 
-    lado = round(1024 * (1 - 2 * MARGEM))
-    tela = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-    tela.paste(icone.resize((lado, lado), Image.LANCZOS), ((1024 - lado) // 2,) * 2)
+    tela = com_margem(icone, round(1024 * (1 - 2 * MARGEM)))
 
     (RAIZ / "build").mkdir(exist_ok=True)
     (RAIZ / "resources").mkdir(exist_ok=True)
     icone.save(RAIZ / "build" / "icon.png")
+    com_margem(icone, LADO_MAC).save(RAIZ / "build" / "icon-mac.png")
     # Cada tamanho reduzido com alfa pré-multiplicado: sem isso o fundo fica translúcido nos tamanhos pequenos.
     reduzir = lambda t: tela.convert("RGBa").resize((t, t), Image.LANCZOS).convert("RGBA")
     quadros = [reduzir(t) for t in sorted(TAMANHOS_ICO, reverse=True)]

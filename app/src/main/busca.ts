@@ -1,6 +1,6 @@
 // A busca pelo motor do agente: as decisões e pendências dos estados de projeto e o daemon do MCP (127.0.0.1:4391),
 // que o app liga sozinho como o servidor do MCP faz. Sem daemon, a tela fica com o ranking local.
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -47,7 +47,7 @@ async function saude(url: string, ms = 800): Promise<{ ok?: boolean; pasta?: str
 // O daemon mora ao lado do servidor do MCP que o instalador registrou nos clientes (Claude Code, Claude Desktop).
 async function scriptDoDaemon(): Promise<string | null> {
   if (process.env.BEDROCK_MCP) return join(process.env.BEDROCK_MCP, 'daemon.mjs');
-  const appData = process.env.APPDATA || join(homedir(), 'AppData', 'Roaming');
+  const appData = process.platform === 'darwin' ? join(homedir(), 'Library', 'Application Support') : process.env.APPDATA || join(homedir(), 'AppData', 'Roaming');
   for (const arq of [join(homedir(), '.claude.json'), join(appData, 'Claude', 'claude_desktop_config.json')]) {
     try {
       const a: unknown = (JSON.parse(await readFile(arq, 'utf8')) as { mcpServers?: { bedrock?: { args?: unknown[] } } }).mcpServers?.bedrock?.args?.[0];
@@ -56,6 +56,14 @@ async function scriptDoDaemon(): Promise<string | null> {
   }
   return null;
 }
+
+// Aberto pelo Finder, o app do Mac recebe só as pastas do sistema no PATH, e o node do Homebrew ou do nvm não está nelas.
+// Quem sabe onde ele mora é o terminal da pessoa: pergunta ao shell dela, com os arquivos de início dele, e guarda a resposta.
+let doTerminal: Promise<string | undefined> | null = null;
+const caminhoDoTerminal = (): Promise<string | undefined> => doTerminal ??= new Promise(ok => {
+  const filho = execFile(process.env.SHELL || '/bin/zsh', ['-ilc', '/usr/bin/env'], { timeout: 5000, killSignal: 'SIGKILL' }, (_e, saida) => { ok(/^PATH=(.+)$/m.exec(saida)?.[1] ?? process.env.PATH); });
+  filho.stdin?.end();
+});
 
 // A URL do daemon desta pasta, se ele responde. Se não, liga um (no máximo uma vez por minuto) e devolve null:
 // ele demora a carregar o índice, e a busca seguinte já o encontra.
@@ -76,8 +84,9 @@ export async function ligarDaemon(pasta: string): Promise<string | null> {
   // A porta padrão já ocupada por outra pasta: esta vai para a sua.
   const porta = (await saude('http://127.0.0.1:' + PORTA))?.ok ? portaDa(pasta) : PORTA;
   const modo = process.env.BEDROCK_MODO || 'hibrido';
+  const PATH = process.platform === 'darwin' ? await caminhoDoTerminal() : process.env.PATH;
   const filho = spawn('node', [script, '--pasta', pasta, '--porta', String(porta), '--modo', modo], {
-    detached: true, windowsHide: true, stdio: 'ignore', env: { ...process.env, BEDROCK_PASTA: pasta, BEDROCK_PORTA: String(porta), BEDROCK_MODO: modo }
+    detached: true, windowsHide: true, stdio: 'ignore', env: { ...process.env, ...(PATH ? { PATH } : {}), BEDROCK_PASTA: pasta, BEDROCK_PORTA: String(porta), BEDROCK_MODO: modo }
   });
   filho.on('error', (e: unknown) => console.error('Bedrock: não consegui ligar o daemon do MCP', e));
   filho.unref();

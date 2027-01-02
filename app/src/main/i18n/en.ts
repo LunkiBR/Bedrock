@@ -185,7 +185,7 @@ export const en: typeof ptTextos = {
   },
   atualizacao: {
     emDesenvolvimento: 'In development the app runs from the checkout: update with git pull.',
-    noMac: 'On Mac the app does not update itself yet: run git pull in the Bedrock folder.',
+    noMac: 'This app was built on this computer and does not update itself: run git pull in the Bedrock folder and install it again.',
     tokenDev: 'the GitHub token cannot see LunkiBR/bedrock-dev (it needs read access to Contents)',
     semReleases: "GitHub could not find Bedrock's Releases",
     semConexao: 'no connection to GitHub',

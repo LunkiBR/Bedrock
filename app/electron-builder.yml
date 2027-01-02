@@ -1,4 +1,6 @@
 # Instalador do Windows: npm run pacote gera dist/Bedrock-Setup-<versão>.exe (instala só para o usuário, com atalho no menu Iniciar).
+# App do Mac: npm run pacote:mac gera dist/Bedrock-<versão>.dmg, para Apple Silicon e Intel, com assinatura local: abre em quem
+# gerou, mas o Mac de outra pessoa o bloqueia. O dos Releases é assinado e notarizado pela Apple (job mac do versao.yml).
 appId: com.lunkibr.bedrock
 productName: Bedrock
 directories:
@@ -22,6 +24,21 @@ nsis:
   createDesktopShortcut: false
   shortcutName: Bedrock
   artifactName: Bedrock-Setup-${version}.${ext}
+mac:
+  icon: build/icon-mac.png
+  category: public.app-category.productivity
+  # O pdfjs só usa o canvas nativo para desenhar páginas, e o app só lê o texto. Com ele, o pacote universal não fecha: o npm traz
+  # o binário de um processador só.
+  files:
+    - '!node_modules/@napi-rs/**'
+  # O zip é o que a atualização baixa; o dmg é o que a pessoa baixa.
+  target:
+    - target: dmg
+      arch: universal
+    - target: zip
+      arch: universal
+  # Sem "arm64" no nome: o electron-updater o esconderia dos Macs Intel.
+  artifactName: Bedrock-${version}.${ext}
 # As versões saem nos Releases do repositório público, LunkiBR/Bedrock: o Action .github/workflows/versao.yml publica um beta
 # (pre-release) a cada push na main e uma estável a cada tag v*, e o app instalado as procura lá, sem token (src/main/atualizacao.ts).
 # No repositório de desenvolvimento (LunkiBR/bedrock-dev, privado) o mesmo Action troca o destino por -c.publish.repo e

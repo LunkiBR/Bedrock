@@ -185,7 +185,7 @@ export const pt = {
   },
   atualizacao: {
     emDesenvolvimento: 'Em desenvolvimento o app roda do checkout: atualize com git pull.',
-    noMac: 'No Mac o app ainda não se atualiza sozinho: atualize com git pull na pasta do Bedrock.',
+    noMac: 'Este app foi gerado neste computador e não se atualiza sozinho: rode git pull na pasta do Bedrock e instale de novo.',
     tokenDev: 'o token do GitHub não enxerga LunkiBR/bedrock-dev (precisa de leitura em Contents)',
     semReleases: 'o GitHub não achou os Releases do Bedrock',
     semConexao: 'sem conexão com o GitHub',

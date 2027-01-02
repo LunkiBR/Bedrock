@@ -23,6 +23,7 @@ interface Dependencias {
   // Só o feed de desenvolvimento usa o token do GitHub do perfil.
   token: () => string | null;
   feed?: Feed;
+  macAssinado?: boolean;
   // O ajuste "receber versões beta" (Configurações > Sobre).
   beta: () => boolean;
   enviar: (e: EstadoAtualizacao) => void;
@@ -32,14 +33,15 @@ interface Dependencias {
   registrar: (texto: string) => void;
 }
 
-// O Windows instalado é o único que troca o app sozinho: o Mac recusa atualizar um app sem a assinatura da Apple,
-// e em desenvolvimento o app roda do checkout.
-const motivo = (): string | null =>
+// Troca o app sozinho quem veio dos Releases: o Windows e o Mac assinado pela Apple. O Mac recusa atualizar um app sem essa
+// assinatura, então só o build do versao.yml, que assina, liga MAIN_VITE_MAC_ASSINADO. Em desenvolvimento o app roda do checkout.
+const MAC_ASSINADO = import.meta.env.MAIN_VITE_MAC_ASSINADO === 'sim';
+const motivo = (macAssinado: boolean): string | null =>
   !app.isPackaged ? tm().atualizacao.emDesenvolvimento
-    : process.platform !== 'win32' ? tm().atualizacao.noMac
-      : null;
+    : process.platform === 'win32' || (process.platform === 'darwin' && macAssinado) ? null
+      : tm().atualizacao.noMac;
 
-// Com o feed privado o electron-updater ignora o canal e só lê latest.yml: o que separa beta de estável é a flag
+// Com o feed privado o electron-updater ignora o canal e só lê latest.yml (latest-mac.yml no Mac): o que separa beta de estável é a flag
 // de pre-release do Release. Com allowPrerelease ele escolhe o pre-release mais novo mesmo havendo uma estável mais nova,
 // então o beta olha antes só a estável (que só entra se for mais nova que a instalada) e depois os pre-releases.
 // Não se usa autoUpdater.channel: ele liga allowDowngrade, e a estável rebaixaria quem está no beta.
@@ -56,9 +58,9 @@ export function frase(e: unknown, feed: Feed = FEED): string {
 }
 
 export function criarAtualizacao(dep: Dependencias): { estado: () => EstadoAtualizacao; procurar: () => Promise<void>; reiniciar: () => void } {
-  const feed = dep.feed ?? FEED;
+  const feed = dep.feed ?? FEED, semTroca = (): string | null => motivo(dep.macAssinado ?? MAC_ASSINADO);
   let e: EstadoAtualizacao = { fase: 'em-dia', versao: app.getVersion(), nova: null, pct: 0, procurouEm: null, mensagem: null };
-  if (motivo()) e.fase = 'indisponivel';
+  if (semTroca()) e.fase = 'indisponivel';
   const mudar = (p: Partial<EstadoAtualizacao>): void => { e = { ...e, ...p }; dep.enviar(e); };
 
   // Beta desligado com uma -beta baixada (ou terminando de baixar): ela não pode instalar ao fechar o app.
@@ -114,7 +116,7 @@ export function criarAtualizacao(dep: Dependencias): { estado: () => EstadoAtual
   }
 
   return {
-    estado: () => e.fase === 'indisponivel' ? { ...e, mensagem: motivo() } : e,
+    estado: () => e.fase === 'indisponivel' ? { ...e, mensagem: semTroca() } : e,
     procurar,
     // Fecha, instala em silêncio e abre de novo.
     reiniciar: () => { if (e.fase === 'pronta') autoUpdater.quitAndInstall(true, true); }
